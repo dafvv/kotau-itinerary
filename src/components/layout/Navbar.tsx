@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTheme } from '@/hooks/useTheme'
 import { useIsMobile } from '@/hooks/useMediaQuery'
 import { useAuth } from '@/features/auth/useAuth'
+import kotauLogo from '@/assets/logo/kotauLogo.webp'
 
 export function Navbar() {
   const location = useLocation()
@@ -231,10 +232,7 @@ interface IconProps { className?: string }
 
 function KotaULogo() {
   return (
-    <span className="font-display font-black text-lg tracking-tight">
-      <span className="text-brand-blue">Kota</span>
-      <span className="text-brand-red">U</span>
-    </span>
+    <img src={kotauLogo} alt="KotaU Logo" className="h-9 w-auto" />
   )
 }
 

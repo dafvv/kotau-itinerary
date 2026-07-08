@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTheme } from '@/hooks/useTheme'
+import kotauLogo from '@/assets/logo/kotauLogo.webp'
 
 export function LandingNavbar() {
   const { theme, toggleTheme } = useTheme()
@@ -33,10 +34,7 @@ interface IconProps { className?: string }
 
 function KotaULogo() {
   return (
-    <span className="font-display font-black text-2xl tracking-tight">
-      <span className="text-brand-blue">Kota</span>
-      <span className="text-brand-red">U</span>
-    </span>
+    <img src={kotauLogo} alt="KotaU Logo" className="h-12 w-auto" />
   )
 }
 
