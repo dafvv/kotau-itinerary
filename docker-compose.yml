@@ -1,0 +1,23 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      # Mount the current directory into /app to enable hot-reloading
+      - .:/app
+      # Use an anonymous volume for node_modules to avoid cross-OS conflicts
+      - /app/node_modules
+      # Ignore the host's dist directory
+      - /app/dist
+    environment:
+      # Enable polling for environments where standard file watching fails (like WSL/Windows)
+      - CHOKIDAR_USEPOLLING=true
+      - NODE_ENV=development
+    env_file:
+      - .env
+    # Keep standard in open and allocate a tty to allow interaction (if needed)
+    stdin_open: true
+    tty: true

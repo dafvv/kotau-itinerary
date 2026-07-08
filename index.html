@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- SEO -->
+    <title>KotaU — Eksplorasi & Itinerary Kota Indonesia</title>
+    <meta
+      name="description"
+      content="Platform komunitas untuk merencanakan perjalanan ke kota-kota Indonesia. Temukan destinasi, susun itinerary harian, dan bagikan pengalaman bersama ribuan traveler."
+    />
+    <meta name="keywords" content="itinerary, wisata indonesia, perjalanan, kota, traveler, kuliner, destinasi" />
+    <meta name="author" content="KotaU" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kotau.id/" />
+    <meta property="og:title" content="KotaU — Eksplorasi & Itinerary Kota Indonesia" />
+    <meta property="og:description" content="Platform komunitas untuk merencanakan perjalanan ke kota-kota Indonesia." />
+    <meta property="og:image" content="https://kotau.id/og-image.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KotaU — Eksplorasi & Itinerary Kota Indonesia" />
+    <meta name="twitter:description" content="Platform komunitas untuk merencanakan perjalanan ke kota-kota Indonesia." />
+
+    <!-- Content Security Policy
+         Allows: self, Supabase domain, Google Fonts, and Leaflet tile providers.
+         Adjust 'connect-src' to add your actual Supabase project URL before deploying. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self' 'unsafe-inline';
+        style-src 'self' 'unsafe-inline';
+        font-src 'self';
+        img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://*.tile.opentopomap.org;
+        connect-src 'self' https://*.supabase.co https://*.supabase.io wss://*.supabase.co;
+        frame-src 'none';
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+      "
+    />
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://kotau.id/" />
+
+    <!-- Theme color (matches KotaU blue) -->
+    <meta name="theme-color" content="#0055C0" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
