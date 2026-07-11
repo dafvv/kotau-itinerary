@@ -48,20 +48,20 @@ export function Button({
 
   const variants: Record<ButtonVariant, string> = {
     primary:
-      'bg-kotau-blue text-white shadow-[0_4px_24px_oklch(0.40_0.19_258/0.3)] ' +
-      'hover:bg-kotau-blue-light hover:shadow-[0_8px_32px_oklch(0.40_0.19_258/0.4)] ' +
-      'focus-visible:outline-kotau-blue disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none',
+      'bg-brand-blue text-white shadow-[0_4px_24px_oklch(0.40_0.19_258/0.3)] ' +
+      'hover:bg-brand-blue/90 hover:shadow-[0_8px_32px_oklch(0.40_0.19_258/0.4)] ' +
+      'focus-visible:outline-brand-blue disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none',
     secondary:
       'bg-surface-secondary text-text-primary border border-border ' +
-      'hover:border-kotau-blue hover:text-kotau-blue ' +
-      'focus-visible:outline-kotau-blue disabled:opacity-50 disabled:cursor-not-allowed',
+      'hover:border-brand-blue hover:text-brand-blue ' +
+      'focus-visible:outline-brand-blue disabled:opacity-50 disabled:cursor-not-allowed',
     ghost:
       'bg-transparent text-text-secondary hover:bg-surface-secondary hover:text-text-primary ' +
-      'focus-visible:outline-kotau-blue disabled:opacity-50 disabled:cursor-not-allowed',
+      'focus-visible:outline-brand-blue disabled:opacity-50 disabled:cursor-not-allowed',
     outline:
-      'bg-transparent border-2 border-kotau-blue text-kotau-blue ' +
-      'hover:bg-kotau-blue hover:text-white ' +
-      'focus-visible:outline-kotau-blue disabled:opacity-50 disabled:cursor-not-allowed',
+      'bg-transparent border-2 border-brand-blue text-brand-blue ' +
+      'hover:bg-brand-blue hover:text-white ' +
+      'focus-visible:outline-brand-blue disabled:opacity-50 disabled:cursor-not-allowed',
     danger:
       'bg-red-600 text-white hover:bg-red-700 ' +
       'shadow-[0_4px_24px_theme(colors.red.600/30%)] ' +

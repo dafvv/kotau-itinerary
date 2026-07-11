@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { EASE_OUT } from '@/lib/motion'
 import { useTheme } from '@/hooks/useTheme'
 import { useIsMobile } from '@/hooks/useMediaQuery'
 import { useAuth } from '@/features/auth/useAuth'
@@ -40,10 +42,15 @@ export function Navbar() {
   const isActive = (path: string) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
 
+  const isProfilePage = location.pathname === '/profile'
+
+  // Don't render the navbar on the profile page — the page has its own back button
+  if (isProfilePage) return null
+
   return (
     <>
       {!isMobile && (
-        <header className="absolute top-0 left-0 right-0 z-[--z-sticky] flex justify-between p-4 sm:p-6 pointer-events-none">
+        <header className="absolute top-0 left-0 right-0 z-40 flex justify-between p-4 sm:p-6 pointer-events-none">
           {/* Top-Left Navbar */}
           <nav
             className="pointer-events-auto flex items-center gap-1 px-2 py-2 rounded-full bg-surface-card/80 backdrop-blur-xl border border-border shadow-sm transition-all duration-500"
@@ -99,31 +106,37 @@ export function Navbar() {
                   </div>
                 </button>
                 
-                {/* Google-like Dropdown Menu */}
-                {dropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-64 bg-surface-card border border-border rounded-2xl shadow-xl overflow-hidden animate-fade-up origin-top-right">
-                    <div className="p-4 border-b border-border/50 bg-surface-secondary/50">
-                      <p className="font-bold text-text-primary text-sm">{profile?.full_name || 'Traveler'}</p>
-                      <p className="text-xs text-text-secondary truncate mt-0.5">{profile?.username || 'traveler'}@kotau.id</p>
-                    </div>
-                    <div className="p-2 space-y-1">
-                      <button className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer">
-                        <UserIcon className="w-4 h-4" /> Profil
-                      </button>
-                      <button className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer">
-                        <SettingsIcon className="w-4 h-4" /> Pengaturan
-                      </button>
-                    </div>
-                    <div className="p-2 border-t border-border/50">
-                      <button 
-                        onClick={() => logout()}
-                        className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-bold text-brand-red hover:bg-brand-red/10 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <LogoutIcon className="w-4 h-4" /> Keluar
-                      </button>
-                    </div>
-                  </div>
-                )}
+                {/* Animated Dropdown Menu */}
+                <AnimatePresence>
+                  {dropdownOpen && (
+                    <motion.div
+                      key="profile-dropdown"
+                      initial={{ opacity: 0, scale: 0.92, y: -8 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.94, y: -4 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT }}
+                      style={{ transformOrigin: 'top right' }}
+                      className="absolute right-0 mt-2 w-64 bg-surface-card border border-border rounded-2xl shadow-xl overflow-hidden origin-top-right"
+                    >
+                      <div className="p-4 border-b border-border/50 bg-surface-secondary/50">
+                        <p className="font-bold text-text-primary text-sm">{profile?.full_name || 'Traveler'}</p>
+                        <p className="text-xs text-text-secondary truncate mt-0.5">{profile?.username || 'traveler'}@kotau.id</p>
+                      </div>
+                      <div className="p-2 space-y-1">
+                        <Link to="/profile" onClick={() => setDropdownOpen(false)} className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer"><UserIcon className="w-4 h-4" /> Profil</Link>
+                        <button className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer"><SettingsIcon className="w-4 h-4" /> Pengaturan</button>
+                      </div>
+                      <div className="p-2 border-t border-border/50">
+                        <button 
+                          onClick={() => logout()}
+                          className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-bold text-brand-red hover:bg-brand-red/10 rounded-lg transition-colors cursor-pointer"
+                        >
+                          <LogoutIcon className="w-4 h-4" /> Keluar
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ) : (
               <Link
@@ -137,10 +150,44 @@ export function Navbar() {
         </header>
       )}
 
-      {/* Mobile implementation matches the old behavior for simplicity in App mode */}
+      {/* ── Mobile Bottom Navigation ──────────────────────────────────────────────── */}
+      {isMobile && (
+        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-surface-card/95 backdrop-blur-xl border-t border-border shadow-[0_-4px_24px_rgba(0,0,0,0.05)] px-6 py-3 flex justify-between items-center pb-safe-area">
+          {NAV_LINKS.slice(0, 4).map(({ to, label, icon: Icon }) => {
+            const active = isActive(to)
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={`flex flex-col items-center gap-1 min-w-[64px] transition-colors ${active ? 'text-brand-blue' : 'text-text-secondary hover:text-text-primary'}`}
+              >
+                <div className={`flex items-center justify-center w-10 h-8 rounded-xl transition-colors ${active ? 'bg-brand-blue/10' : ''}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <span className="text-[10px] font-bold tracking-wide">{label}</span>
+              </Link>
+            )
+          })}
+          {/* Profile tab */}
+          <Link
+            to={isAuthenticated ? "/profile" : "/auth"}
+            className={`flex flex-col items-center gap-1 min-w-[64px] transition-colors ${isActive('/profile') ? 'text-brand-blue' : 'text-text-secondary hover:text-text-primary'}`}
+          >
+            <div className={`flex items-center justify-center w-10 h-8 rounded-xl transition-colors ${isActive('/profile') ? 'bg-brand-blue/10' : ''}`}>
+              {isAuthenticated && profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="Profile" className="w-6 h-6 rounded-full" />
+              ) : (
+                <UserIcon className="w-6 h-6" />
+              )}
+            </div>
+            <span className="text-[10px] font-bold tracking-wide">Profil</span>
+          </Link>
+        </nav>
+      )}
+
       {isMobile && (
         <header
-          className="fixed top-0 left-0 right-0 z-[--z-sticky] flex items-center justify-between px-4 py-3 bg-surface-card/95 backdrop-blur-xl border-b border-border shadow-sm transition-all duration-300"
+          className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 py-3 bg-surface-card/95 backdrop-blur-xl border-b border-border shadow-sm transition-all duration-300"
         >
           <Link to="/" className="flex items-center" aria-label="KotaU — Beranda">
             <KotaULogo />
@@ -172,7 +219,7 @@ export function Navbar() {
 
       {isMobile && menuOpen && (
         <div
-          className="fixed inset-0 z-[--z-overlay] bg-surface-card/95 backdrop-blur-3xl flex flex-col items-center justify-center gap-2"
+          className="fixed inset-0 z-50 bg-surface-card/95 backdrop-blur-3xl flex flex-col items-center justify-center gap-2"
           role="dialog"
           aria-modal="true"
         >
@@ -254,17 +301,6 @@ function CalendarIcon({ className }: IconProps) {
   )
 }
 
-function StoreIcon({ className }: IconProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 9.5l1.5-5.5h15l1.5 5.5" />
-      <path d="M3 9.5a2.5 2.5 0 005 0 2.5 2.5 0 005 0 2.5 2.5 0 005 0" />
-      <path d="M5 21V10.5M19 21V10.5" />
-      <rect x="9" y="14" width="6" height="7" rx="1" />
-    </svg>
-  )
-}
-
 function SunIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
@@ -310,8 +346,20 @@ function LogoutIcon({ className }: IconProps) {
   )
 }
 
+function ArticleIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+      <polyline points="10 9 9 9 8 9" />
+    </svg>
+  )
+}
+
 const NAV_LINKS = [
   { to: '/explore', label: 'Jelajahi', icon: CompassIcon },
   { to: '/itinerary', label: 'Itinerary', icon: CalendarIcon },
-  { to: '/listing', label: 'Listing', icon: StoreIcon },
+  { to: '/articles', label: 'Artikel', icon: ArticleIcon },
 ]

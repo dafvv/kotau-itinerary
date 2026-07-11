@@ -8,9 +8,10 @@
  * This prevents XSS from article content, listing descriptions, etc.
  */
 import DOMPurify from 'dompurify'
+import type { Config } from 'dompurify'
 
 /** DOMPurify config for rich article content */
-const ARTICLE_CONFIG: DOMPurify.Config = {
+const ARTICLE_CONFIG: Config = {
   ALLOWED_TAGS: [
     'p', 'br', 'strong', 'em', 'u', 's',
     'h1', 'h2', 'h3', 'h4',
@@ -34,7 +35,7 @@ const ARTICLE_CONFIG: DOMPurify.Config = {
 }
 
 /** DOMPurify config for plain text content (no HTML tags allowed) */
-const TEXT_CONFIG: DOMPurify.Config = {
+const TEXT_CONFIG: Config = {
   ALLOWED_TAGS: [],
   ALLOWED_ATTR: [],
 }

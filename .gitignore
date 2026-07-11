@@ -31,3 +31,10 @@ dist-ssr
 # Agent files
 .agents/
 MEMORY.md
+
+# Local scripts and tests
+fix.js
+test.cjs
+test-jsdom.cjs
+download-assets.mjs
+update-mockdata.mjs

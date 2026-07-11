@@ -89,7 +89,7 @@ export function CardHeader({ eyebrow, title, subtitle, action }: CardHeaderProps
     <div className="flex items-start justify-between gap-4 mb-4">
       <div>
         {eyebrow && (
-          <span className="inline-block rounded-full bg-kotau-blue/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-kotau-blue mb-2">
+          <span className="inline-block rounded-full bg-brand-blue/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-blue mb-2">
             {eyebrow}
           </span>
         )}

@@ -32,7 +32,7 @@ export function AuthGuard({
     return (
       <div className="min-h-[100dvh] flex items-center justify-center">
         <div
-          className="h-8 w-8 animate-spin rounded-full border-2 border-kotau-blue border-t-transparent"
+          className="h-8 w-8 animate-spin rounded-full border-2 border-brand-blue border-t-transparent"
           role="status"
           aria-label="Memuat..."
         />

@@ -1,5 +1,6 @@
 import type { POIMarker } from '@/types/poi'
 import { POI_CATEGORY_COLORS, POI_CATEGORY_LABELS } from '@/types/poi'
+import { Link } from 'react-router-dom'
 
 interface POIPopupProps {
   poi: POIMarker
@@ -59,13 +60,12 @@ export function POIPopup({ poi }: POIPopupProps) {
       )}
 
       {/* Actions */}
-      <a
-        href={`/poi/${poi.id}`}
-        className="block w-full text-center py-2 px-3 rounded-lg bg-kotau-blue text-white text-xs font-semibold hover:bg-kotau-blue-light transition-colors duration-200 cursor-pointer"
-        rel="noopener"
+      <Link
+        to={`/listing?id=${poi.id}`}
+        className="block w-full text-center py-2 px-3 rounded-lg bg-brand-blue text-white text-xs font-semibold hover:bg-brand-blue/80 transition-colors duration-200 cursor-pointer"
       >
         Lihat Detail
-      </a>
+      </Link>
     </div>
   )
 }

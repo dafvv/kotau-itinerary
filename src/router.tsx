@@ -1,18 +1,31 @@
 import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { LandingShell } from '@/components/layout/LandingShell'
+import { MapLayout } from '@/components/layout/MapLayout'
 import { AuthGuard } from '@/features/auth/AuthGuard'
 import { HomePage } from '@/pages/HomePage'
 import { ExplorePage } from '@/pages/ExplorePage'
 import { ItineraryPage } from '@/pages/ItineraryPage'
 import { ListingPage } from '@/pages/ListingPage'
 import { AuthPage } from '@/pages/AuthPage'
+import { ArticlesPage } from '@/pages/ArticlesPage'
+import { WriteArticlePage } from '@/pages/WriteArticlePage'
+import { DashboardLC } from '@/pages/DashboardLC'
+import { ProfilePage } from '@/pages/ProfilePage'
 
 // ─── Layout Wrappers ───────────────────────────────────────────
 function AppLayout() {
   return (
     <AppShell>
       <Outlet />
+    </AppShell>
+  )
+}
+
+function MapAppLayout() {
+  return (
+    <AppShell disableTransitions>
+      <MapLayout />
     </AppShell>
   )
 }
@@ -72,13 +85,11 @@ const router = createBrowserRouter([
     ]
   },
   {
-    element: <AppLayout />,
+    element: <MapAppLayout />,
     children: [
       {
         path: 'explore',
-        element: (
-          <ExplorePage />
-        ),
+        element: <ExplorePage />,
       },
       {
         path: 'itinerary',
@@ -91,6 +102,39 @@ const router = createBrowserRouter([
       {
         path: 'listing',
         element: <ListingPage />,
+      },
+    ],
+  },
+  {
+    element: <AppLayout />,
+    children: [
+      {
+        path: 'articles',
+        element: <ArticlesPage />,
+      },
+      {
+        path: 'write-article',
+        element: (
+          <AuthGuard>
+            <WriteArticlePage />
+          </AuthGuard>
+        ),
+      },
+      {
+        path: 'dashboard-lc',
+        element: (
+          <AuthGuard>
+            <DashboardLC />
+          </AuthGuard>
+        ),
+      },
+      {
+        path: 'profile',
+        element: (
+          <AuthGuard>
+            <ProfilePage />
+          </AuthGuard>
+        ),
       },
       {
         path: 'auth/callback',

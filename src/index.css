@@ -218,11 +218,120 @@
 
   /* Patterns */
   .pattern-dots {
-    background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+    background-image: radial-gradient(var(--color-border) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+  }
+  
+  .pattern-grid {
+    background-image: 
+      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
     background-size: 24px 24px;
   }
-  .dark .pattern-dots {
-    background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  .dark .pattern-grid {
+    background-image: 
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  }
+
+  .pattern-diagonal {
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(0, 0, 0, 0.03) 10px,
+      rgba(0, 0, 0, 0.03) 12px
+    );
+  }
+  .dark .pattern-diagonal {
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.02) 10px,
+      rgba(255, 255, 255, 0.02) 12px
+    );
+  }
+
+  .pattern-topography-contour {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 10c20-5 35 15 50 15s25-25 50-25M0 30c25 0 35 20 50 20s20-15 50-15M0 50c15 5 25 15 50 15s30-20 50-15M0 70c20 0 35 25 50 25s25-20 50-20M0 90c25-5 30 15 50 15s30-10 50-10' stroke='rgba(0,0,0,0.06)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+  .dark .pattern-topography-contour {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 10c20-5 35 15 50 15s25-25 50-25M0 30c25 0 35 20 50 20s20-15 50-15M0 50c15 5 25 15 50 15s30-20 50-15M0 70c20 0 35 25 50 25s25-20 50-20M0 90c25-5 30 15 50 15s30-10 50-10' stroke='rgba(255,255,255,0.04)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  }
+  
+  .bg-topography {
+    background-color: var(--color-accent-yellow);
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z' fill='%23000000' fill-opacity='0.08' fill-rule='nonzero'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .bg-mesh-gradient {
+    background: 
+      radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+      radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+      radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+    background-color: hsla(253,16%,7%,1);
+  }
+
+  /* Animations */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-marquee {
+    animation: marquee 20s linear infinite;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .animate-float {
+    animation: float 4s ease-in-out infinite;
+  }
+
+  /* Shimmer — premium skeleton sweep replacing generic pulse */
+  @keyframes shimmer {
+    0% {
+      background-position: -200% center;
+    }
+    100% {
+      background-position: 200% center;
+    }
+  }
+
+  .animate-shimmer {
+    background-image: linear-gradient(
+      105deg,
+      var(--color-border) 0%,
+      var(--color-border) 35%,
+      color-mix(in oklab, var(--color-surface-card) 70%, var(--color-border)) 50%,
+      var(--color-border) 65%,
+      var(--color-border) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  /* Fade-in utility (backdrop overlays, etc.) */
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.25s var(--ease-out-expo) both;
   }
 }
 

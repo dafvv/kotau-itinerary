@@ -23,6 +23,7 @@ interface MapContainerProps {
   zoom?: number
   height?: string
   onPOIClick?: (poi: POIMarker) => void
+  routePoints?: LatLng[]
   className?: string
 }
 
@@ -32,16 +33,16 @@ export function KotaUMap({
   zoom,
   height = '500px',
   onPOIClick,
+  routePoints,
   className = '',
 }: MapContainerProps) {
   const mapRef = useRef<Map | null>(null)
 
   return (
     /* Double-Bezel wrapper for the map */
-    <div className={`bezel-shell ${className}`}>
+    <div className={`bezel-shell ${height === '100%' ? 'w-full h-full' : ''} ${className}`} style={height !== '100%' ? { height } : undefined}>
       <div
-        className="rounded-[--radius-inner] overflow-hidden"
-        style={{ height }}
+        className="rounded-[--radius-inner] overflow-hidden w-full h-full"
       >
         <Suspense fallback={<MapSkeleton />}>
           <LeafletMap
@@ -50,6 +51,7 @@ export function KotaUMap({
             zoom={zoom}
             height={height}
             onPOIClick={onPOIClick}
+            routePoints={routePoints}
             mapRef={mapRef}
           />
         </Suspense>

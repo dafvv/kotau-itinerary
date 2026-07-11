@@ -2,7 +2,7 @@ import type { POIMarker } from '@/types/poi'
 import type { LatLng } from '@/types/geo'
 import { parsePostGISPoint } from '@/types/geo'
 import { POI_CATEGORY_COLORS } from '@/types/poi'
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup, useMap, ZoomControl, Polyline } from 'react-leaflet'
 import { divIcon, type Map } from 'leaflet'
 import L from 'leaflet'
 import { useEffect, useRef } from 'react'
@@ -25,6 +25,7 @@ interface LeafletMapProps {
   onPOIClick?: (poi: POIMarker) => void
   /** Expose the Leaflet map instance to parent */
   mapRef?: RefObject<Map | null>
+  routePoints?: LatLng[]
   className?: string
 }
 
@@ -52,6 +53,7 @@ export function LeafletMap({
   height = '100%',
   onPOIClick,
   mapRef,
+  routePoints,
   className = '',
 }: LeafletMapProps) {
   return (
@@ -60,9 +62,19 @@ export function LeafletMap({
       zoom={zoom}
       style={{ height, width: '100%' }}
       className={`rounded-[--radius-inner] ${className}`}
+      zoomControl={false}
     >
+      <ZoomControl position="bottomright" />
       {/* MapRef injector — exposes Leaflet Map instance to parent */}
       {mapRef && <MapRefSetter mapRef={mapRef} />}
+
+      {/* Polyline for Routing */}
+      {routePoints && routePoints.length > 1 && (
+        <Polyline
+          positions={routePoints.map(p => [p.lat, p.lng])}
+          pathOptions={{ color: '#0055C0', weight: 4, opacity: 0.7, dashArray: '8, 8' }}
+        />
+      )}
 
       {/* OpenStreetMap tiles */}
       <TileLayer

@@ -38,7 +38,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           >
             {label}
             {props.required && (
-              <span className="ml-1 text-kotau-red" aria-hidden="true">*</span>
+              <span className="ml-1 text-brand-red" aria-hidden="true">*</span>
             )}
           </label>
         )}
@@ -51,7 +51,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               bg-surface-card border transition-all duration-200
               ${error
                 ? 'border-red-500 focus-within:ring-2 focus-within:ring-red-500/30'
-                : 'border-border focus-within:border-kotau-blue focus-within:ring-2 focus-within:ring-kotau-blue/20'
+                : 'border-border focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20'
               }
             `}
           >

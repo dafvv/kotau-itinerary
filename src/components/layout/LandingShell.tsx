@@ -1,30 +1,55 @@
 import type { ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { LandingNavbar } from './LandingNavbar'
-import { BottomNav } from './BottomNav'
+import { Footer } from './Footer'
+import { EASE_OUT } from '@/lib/motion'
 
 interface LandingShellProps {
   children: ReactNode
 }
 
 /**
- * KotaU Landing Shell — responsive layout container for the home page.
+ * KotaU Landing Shell
  *
- * Desktop: Top floating island navbar + scrollable content (80px top padding)
- * Mobile:  No top nav (hamburger button only) + bottom tab nav (80px bottom padding)
+ * Dedicated layout for the landing/marketing page.
+ * Uses a transparent/blur navbar that becomes solid on scroll.
+ * Desktop-only page transitions: snappy slide-up entrance.
  */
+
+const PAGE_TRANSITION = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -10 },
+  transition: { duration: 0.38, ease: EASE_OUT },
+}
+
 export function LandingShell({ children }: LandingShellProps) {
+  const location = useLocation()
+
   return (
-    <div className="noise-overlay min-h-[100dvh] bg-surface text-text-primary">
+    <div className="min-h-screen bg-surface flex flex-col font-sans text-text-primary">
       <LandingNavbar />
 
-      <main
-        className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-28 md:pt-24 md:pb-12"
-        id="main-content"
-      >
-        {children}
+      <main className="flex-1 w-full flex flex-col">
+        {/* Desktop-only AnimatePresence page transitions */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={location.pathname}
+            className="flex-1 w-full flex-col hidden lg:flex"
+            {...PAGE_TRANSITION}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Mobile: no transition wrapper for performance */}
+        <div className="flex-1 w-full flex flex-col lg:hidden">
+          {children}
+        </div>
       </main>
 
-      <BottomNav />
+      <Footer />
     </div>
   )
 }
