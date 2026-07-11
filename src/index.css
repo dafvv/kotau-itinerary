@@ -1,11 +1,6 @@
-/* ============================================================
-   KotaU — Global Styles & Design System
-   Tailwind CSS v4 CSS-first configuration (@theme directive)
-   ============================================================ */
 
 @import "tailwindcss";
 
-/* ─── Local Fonts & CSS ────────────────────────────────────── */
 @import "@fontsource/montserrat/400.css";
 @import "@fontsource/montserrat/500.css";
 @import "@fontsource/montserrat/600.css";
@@ -15,14 +10,12 @@
 @import "material-symbols/outlined.css";
 @import "leaflet/dist/leaflet.css";
 
-/* ─── Typography ──────────────────────────────────────────── */
 @theme {
   --font-display: "Montserrat", system-ui, sans-serif;
   --font-body: "Montserrat", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", monospace;
 }
 
-/* ─── Brand Colors ─────────── */
 @theme {
   --color-brand-blue: #0055C0;
   --color-brand-red: #FE0000;
@@ -31,14 +24,12 @@
   --color-primary: #003f92;
   --color-secondary: #bc0100;
 
-  /* Semantic surface tokens — light mode */
   --color-surface: #f9f9f9;
   --color-surface-secondary: #f0f0f0;
   --color-surface-card: #ffffff;
   --color-border: #E5E5E5;
   --color-border-subtle: #f0f0f0;
 
-  /* Text tokens */
   --color-text-primary: #111111;
   --color-text-secondary: #444444;
   --color-text-muted: #777777;
@@ -64,14 +55,12 @@
   --ease-in-back:  cubic-bezier(0.36, 0, 0.66, -0.56);
 }
 
-/* ─── Spacing & Radius Extensions ────────────────────────── */
 @theme {
-  --radius-card:   0.5rem;    /* 8px */
-  --radius-pill:   9999px;   /* fully rounded pills */
-  --radius-inner:  calc(var(--radius-card) - 0.125rem); /* concentric */
+  --radius-card:   0.5rem;
+  --radius-pill:   9999px;
+  --radius-inner:  calc(var(--radius-card) - 0.125rem);
 }
 
-/* ─── Dark Mode Tokens ────────────────────────────────────── */
 @variant dark (&:where(.dark, .dark *));
 
 @layer base {
@@ -91,7 +80,6 @@
   }
 }
 
-/* ─── Global Base Styles ──────────────────────────────────── */
 @layer base {
   *, *::before, *::after {
     box-sizing: border-box;
@@ -99,7 +87,7 @@
 
   html {
     font-family: var(--font-body);
-    font-size: 16px; /* minimum 16px for mobile readability — ui-ux-pro-max skill */
+    font-size: 16px;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
   }
@@ -121,19 +109,16 @@
     letter-spacing: -0.02em;
   }
 
-  /* Focus styles — WCAG AA accessibility */
   :focus-visible {
     outline: 2px solid var(--color-brand-blue);
     outline-offset: 3px;
     border-radius: 4px;
   }
 
-  /* External links security — noopener enforced via CSS attribute */
   a[target="_blank"]::after {
     content: "";
   }
 
-  /* Smooth scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
   }
@@ -172,7 +157,6 @@
   }
 }
 
-/* ─── Utility: Grain noise overlay (fixed, non-scrolling) ─── */
 @layer utilities {
   .noise-overlay::after {
     content: "";
@@ -199,7 +183,6 @@
     transform: translateY(0);
   }
 
-  /* Double-Bezel card shell utility */
   .bezel-shell {
     background: oklch(0 0 0 / 0.04);
     border: 1px solid oklch(0 0 0 / 0.06);
@@ -211,12 +194,10 @@
     border-color: oklch(1 0 0 / 0.08);
   }
 
-  /* GPU-safe will-change — applied sparingly, only on actively animating elements */
   .will-transform {
     will-change: transform;
   }
 
-  /* Patterns */
   .pattern-dots {
     background-image: radial-gradient(var(--color-border) 1.5px, transparent 1.5px);
     background-size: 20px 20px;
@@ -301,7 +282,6 @@
     animation: float 4s ease-in-out infinite;
   }
 
-  /* Shimmer — premium skeleton sweep replacing generic pulse */
   @keyframes shimmer {
     0% {
       background-position: -200% center;
@@ -324,7 +304,6 @@
     animation: shimmer 1.6s ease-in-out infinite;
   }
 
-  /* Fade-in utility (backdrop overlays, etc.) */
   @keyframes fade-in {
     from { opacity: 0; }
     to   { opacity: 1; }
@@ -335,7 +314,6 @@
   }
 }
 
-/* ─── Reduced motion — accessibility (prefers-reduced-motion) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

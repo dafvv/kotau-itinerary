@@ -7,7 +7,6 @@ import type { POIMarker } from '@/types/poi'
 
 type ProfileTab = 'itinerary' | 'disimpan' | 'artikel'
 
-/** Inline POI Detail Modal — shown when a saved destination card is clicked */
 function SavedPOIDetailModal({
   poi,
   onClose,
@@ -17,14 +16,14 @@ function SavedPOIDetailModal({
 }) {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 pointer-events-auto">
-      {/* Backdrop */}
+      {}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
         onClick={onClose}
       />
-      {/* Card */}
+      {}
       <div className="relative w-full max-w-md bg-surface-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-300">
-        {/* Cover Image */}
+        {}
         <div className="relative h-48 bg-surface-secondary">
           {poi.cover_image_url ? (
             <img src={poi.cover_image_url} alt={poi.name} className="w-full h-full object-cover" />
@@ -33,11 +32,11 @@ function SavedPOIDetailModal({
               <span className="material-symbols-outlined text-[64px]">landscape</span>
             </div>
           )}
-          {/* Category Badge */}
+          {}
           <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/50 backdrop-blur text-white text-[10px] font-bold uppercase tracking-wider rounded-full">
             {POI_CATEGORY_LABELS[poi.category]}
           </span>
-          {/* Close Button */}
+          {}
           <button
             onClick={onClose}
             className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 backdrop-blur text-white flex items-center justify-center hover:bg-black/70 transition-colors cursor-pointer"
@@ -46,7 +45,7 @@ function SavedPOIDetailModal({
           </button>
         </div>
 
-        {/* Body */}
+        {}
         <div className="p-5">
           <div className="flex items-start justify-between gap-3 mb-3">
             <h2 className="font-display font-black text-xl text-text-primary leading-tight">{poi.name}</h2>
@@ -58,13 +57,13 @@ function SavedPOIDetailModal({
             )}
           </div>
 
-          {/* Tags / coords placeholder */}
+          {}
           <div className="flex items-center gap-1.5 text-xs text-text-secondary mb-4">
             <span className="material-symbols-outlined text-[14px]">location_on</span>
             <span>Yogyakarta, Indonesia</span>
           </div>
 
-          {/* Actions */}
+          {}
           <div className="flex gap-3">
             <Link
               to={`/listing?id=${poi.id}`}
@@ -90,12 +89,10 @@ export function ProfilePage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Read navigation state so WriteArticlePage's Batal/publish can open the right tab
   const initialTab: ProfileTab = (location.state as any)?.tab ?? 'itinerary'
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab)
   const [selectedPOI, setSelectedPOI] = useState<POIMarker | null>(null)
 
-  // Sync tab if navigation state changes (e.g. browser back/forward)
   useEffect(() => {
     const tab = (location.state as any)?.tab
     if (tab) setActiveTab(tab)
@@ -128,12 +125,12 @@ export function ProfilePage() {
   return (
     <div className="w-full h-full overflow-y-auto bg-surface pb-24 md:pb-8">
 
-      {/* POI Detail Modal */}
+      {}
       {selectedPOI && (
         <SavedPOIDetailModal poi={selectedPOI} onClose={() => setSelectedPOI(null)} />
       )}
 
-      {/* ── Back Button ─ */}
+      {}
       <button
         onClick={() => navigate(-1)}
         className="absolute top-6 left-4 z-20 w-10 h-10 rounded-full bg-surface-card/80 backdrop-blur-xl border border-border shadow-sm flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-secondary transition-all duration-200 cursor-pointer"
@@ -142,7 +139,7 @@ export function ProfilePage() {
         <span className="material-symbols-outlined text-[20px]">arrow_back</span>
       </button>
 
-      {/* ── Profile Banner ─ */}
+      {}
       <div className="relative w-full h-48 bg-brand-blue/10 border-b border-border">
         <div
           className="absolute inset-0 opacity-20 pointer-events-none"
@@ -170,7 +167,7 @@ export function ProfilePage() {
         </div>
       </div>
 
-      {/* ── Sticky Section Tabs ─ */}
+      {}
       <div className="sticky top-0 z-10 mt-16 bg-surface border-b border-border px-6 md:px-12">
         <div className="max-w-5xl mx-auto flex items-center gap-1">
           {tabs.map((tab) => (
@@ -195,10 +192,10 @@ export function ProfilePage() {
         </div>
       </div>
 
-      {/* ── Section Content ─ */}
+      {}
       <div className="px-6 md:px-12 max-w-5xl mx-auto pt-8 flex flex-col gap-12">
 
-        {/* Itinerary Section */}
+        {}
         {activeTab === 'itinerary' && (
           <section id="itinerary">
             <div className="flex items-center justify-between mb-4">
@@ -228,7 +225,7 @@ export function ProfilePage() {
           </section>
         )}
 
-        {/* Saved Listings Section */}
+        {}
         {activeTab === 'disimpan' && (
           <section id="disimpan">
             <div className="flex items-center justify-between mb-4">
@@ -239,7 +236,6 @@ export function ProfilePage() {
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {savedListings.map((poi) => (
-                // Use button instead of Link — opens an in-page modal
                 <button
                   key={poi.id}
                   onClick={() => setSelectedPOI(poi)}
@@ -274,7 +270,7 @@ export function ProfilePage() {
           </section>
         )}
 
-        {/* Articles Section */}
+        {}
         {activeTab === 'artikel' && (
           <section id="artikel">
             <div className="flex items-center justify-between mb-4">

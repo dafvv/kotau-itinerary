@@ -1,11 +1,4 @@
-/**
- * Central type exports for KotaU
- *
- * Import from '@/types' for clean, aliased imports.
- * Direct imports from submodules are also fine to avoid barrel-import cost.
- */
 export type {
-  // Geo
   PostGISPoint,
   PostGISLineString,
   PostGISPolygon,
@@ -20,7 +13,6 @@ export {
 } from './geo'
 
 export type {
-  // User
   UserCategory,
   Profile,
   CreateProfilePayload,
@@ -31,7 +23,6 @@ export type {
 export { USER_CATEGORY_LABELS } from './user'
 
 export type {
-  // POI
   POICategory,
   POI,
   POIMarker,
@@ -45,7 +36,6 @@ export {
 } from './poi'
 
 export type {
-  // Itinerary
   ItineraryVisibility,
   MobilityMode,
   ItineraryItem,
@@ -57,7 +47,6 @@ export type {
 } from './itinerary'
 
 export type {
-  // Listing
   ListingType,
   PriceRange,
   Listing,
@@ -71,7 +60,6 @@ export type {
 export { LISTING_TYPE_LABELS } from './listing'
 
 export type {
-  // Article
   ArticleStatus,
   ContentBlockType,
   ArticleTag,

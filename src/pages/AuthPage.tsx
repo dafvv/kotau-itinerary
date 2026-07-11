@@ -9,11 +9,6 @@ import { Card } from '@/components/ui/Card'
 
 type AuthTab = 'login' | 'register'
 
-/**
- * Auth page — tabbed login/register interface.
- * Redirects authenticated users back to their intended destination.
- * Tab panels animate with a crossfade + slight horizontal slide.
- */
 export function AuthPage() {
   const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
@@ -37,7 +32,7 @@ export function AuthPage() {
   return (
     <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-28 md:pt-28 md:pb-12 min-h-[calc(100dvh-200px)] flex items-center justify-center py-12">
       <div className="w-full max-w-md">
-        {/* Brand header */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -48,7 +43,7 @@ export function AuthPage() {
             <span className="text-brand-blue">Kota</span>
             <span className="text-brand-red">U</span>
           </h1>
-          {/* Subtitle crossfades when tab changes */}
+          {}
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={tab}
@@ -71,7 +66,7 @@ export function AuthPage() {
           transition={{ duration: 0.42, delay: 0.06, ease: EASE_OUT }}
         >
           <Card bezel padding="lg">
-            {/* Tab switcher */}
+            {}
             <div
               className="flex rounded-xl bg-surface-secondary p-1 mb-6"
               role="tablist"
@@ -99,7 +94,7 @@ export function AuthPage() {
               ))}
             </div>
 
-            {/* Animated Tab panels — crossfade + horizontal slide */}
+            {}
             <AnimatePresence mode="wait" initial={false}>
               {tab === 'login' ? (
                 <motion.div
@@ -113,7 +108,7 @@ export function AuthPage() {
                   transition={{ duration: 0.24, ease: EASE_OUT }}
                 >
                   <LoginForm
-                    onSuccess={() => { /* AuthProvider's onAuthStateChange handles redirect */ }}
+                    onSuccess={() => {  }}
                     onSwitchToRegister={() => setTab('register')}
                   />
                 </motion.div>

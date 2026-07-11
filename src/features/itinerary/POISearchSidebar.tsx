@@ -50,9 +50,8 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
   });
 
   return (
-    // Absolutely fills the same layer as the itinerary panel, uses flex to push the sidebar right next to the main panel
     <div className="absolute inset-0 z-20 pointer-events-none flex items-stretch">
-      {/* Spacer matching the main panel width + its left offset (left-6 = 24px, w-[480px]) */}
+      {}
       <div className="hidden lg:block shrink-0" style={{ width: 'calc(24px + 480px + 8px)' }} />
 
       <AnimatePresence>
@@ -66,14 +65,12 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
               pointer-events-auto flex flex-col
               bg-surface-card/95 backdrop-blur-xl border border-border shadow-2xl
               rounded-3xl lg:rounded-2xl overflow-hidden
-              /* mobile: full-width bottom sheet */
               w-full mx-2 mt-[40%] mb-[80px]
-              /* desktop: same vertical bounds as the main panel */
               lg:w-[380px] lg:mx-0 lg:mt-[120px] lg:mb-6 lg:self-start lg:max-h-[calc(100%-126px)]
               p-5
             `}
           >
-            {/* Header */}
+            {}
             <div className="flex items-center justify-between mb-4 shrink-0">
               <h2 className="font-display font-black text-xl text-text-primary">Tambah Destinasi</h2>
               <motion.button
@@ -86,7 +83,7 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
               </motion.button>
             </div>
 
-            {/* Search */}
+            {}
             <div className="relative mb-4 shrink-0">
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-[18px]">search</span>
               <input
@@ -117,7 +114,7 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
               ))}
             </div>
 
-            {/* Results List */}
+            {}
             <div className="flex-1 overflow-y-auto space-y-3 scrollbar-thin">
               {isLoading ? (
                 <>

@@ -45,10 +45,6 @@ export const queryClient = new QueryClient({
       refetchOnWindowFocus: true,
     },
     mutations: {
-      /**
-       * Don't auto-retry mutations — user actions should fail fast
-       * and surface an error message.
-       */
       retry: false,
     },
   },

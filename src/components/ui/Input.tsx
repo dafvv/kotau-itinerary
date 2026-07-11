@@ -9,13 +9,6 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   rightAddon?: ReactNode
 }
 
-/**
- * KotaU Input — accessible form field with:
- * - Always-visible <label> element (form-labels — ui-ux-pro-max rule)
- * - Error/hint messaging with aria-describedby
- * - Double-Bezel nested container feel
- * - No innerHTML — all text content via textContent/JSX
- */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, hint, leftAddon, rightAddon, className = '', id, ...props }, ref) => {
     const inputId = id ?? `input-${Math.random().toString(36).slice(2, 9)}`
@@ -43,7 +36,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </label>
         )}
 
-        {/* Double-Bezel outer shell */}
+        {}
         <div className="bezel-shell">
           <div
             className={`
@@ -80,7 +73,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </div>
         </div>
 
-        {/* Error message — near the input (ui-ux-pro-max: error-feedback rule) */}
+        {}
         {error && (
           <p id={errorId} className="text-xs text-red-500" role="alert">
             {error}

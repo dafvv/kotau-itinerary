@@ -8,9 +8,6 @@ interface LoginFormProps {
   onSwitchToRegister?: () => void
 }
 
-/**
- * KotaU Login Form (Dummy State).
- */
 export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -76,7 +73,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
         </Button>
       </form>
 
-      {/* Divider */}
+      {}
       <div className="relative my-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border" />
@@ -86,7 +83,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
         </div>
       </div>
 
-      {/* Google OAuth */}
+      {}
       <Button
         type="button"
         variant="secondary"
@@ -108,7 +105,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
         Masuk dengan Google
       </Button>
 
-      {/* Switch to Register */}
+      {}
       {onSwitchToRegister && (
         <p className="mt-6 text-center text-sm text-text-secondary">
           Belum punya akun?{' '}

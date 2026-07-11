@@ -2,12 +2,6 @@ interface SkeletonProps {
   className?: string
 }
 
-/**
- * Skeleton loading placeholder — enhanced with a directional shimmer sweep
- * instead of the generic `animate-pulse`, for a more premium loading feel.
- *
- * Reserves space for async content to prevent layout jumps (content-jumping rule).
- */
 export function Skeleton({ className = '' }: SkeletonProps) {
   return (
     <div
@@ -17,7 +11,6 @@ export function Skeleton({ className = '' }: SkeletonProps) {
   )
 }
 
-/** Skeleton preset for a POI/listing card */
 export function CardSkeleton() {
   return (
     <div className="bezel-shell">

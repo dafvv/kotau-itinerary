@@ -4,21 +4,10 @@ import { useAuth } from './useAuth'
 
 interface AuthGuardProps {
   children: ReactNode
-  /** Redirect unauthenticated users here. Defaults to '/auth' */
   redirectTo?: string
-  /** Optional: require a specific user category */
   requiredCategory?: 'traveler' | 'lc' | 'lg'
 }
 
-/**
- * Route guard for authenticated-only pages.
- *
- * Shows nothing during the initial auth state resolution (isLoading).
- * Redirects unauthenticated users to /auth, preserving the intended URL
- * as state so they can be redirected back post-login.
- *
- * Optional category check for role-specific routes (e.g. listing form → lc only).
- */
 export function AuthGuard({
   children,
   redirectTo = '/auth',
@@ -50,7 +39,6 @@ export function AuthGuard({
     )
   }
 
-  // Category-level authorization
   if (requiredCategory && profile?.category !== requiredCategory) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center gap-4 text-center px-4">

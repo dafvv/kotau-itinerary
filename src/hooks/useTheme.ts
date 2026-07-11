@@ -13,10 +13,8 @@ const STORAGE_KEY = 'kotau-theme'
  */
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(() => {
-    // Read cached preference first (lazy state init — react-best-practices skill)
     const stored = localStorage.getItem(STORAGE_KEY) as Theme | null
     if (stored === 'light' || stored === 'dark') return stored
-    // Fall back to system preference
     return window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
       : 'light'

@@ -57,7 +57,6 @@ function sortArticles(articles: any[], filter: FeedFilter): any[] {
 
   switch (filter) {
     case 'new':
-      // Newest published_at first
       return sorted.sort((a, b) =>
         new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime()
       )
@@ -69,8 +68,6 @@ function sortArticles(articles: any[], filter: FeedFilter): any[] {
         .sort((a, b) => b.like_count - a.like_count)
 
     case 'hot': {
-      // Engagement velocity score — rewards high recent engagement
-      // Score = (likes*2 + comments*3 + views) / hours_since_published
       const score = (a: any) =>
         (a.like_count * 2 + a.comment_count * 3 + a.view_count) / hoursSince(a.published_at)
       return sorted.sort((a, b) => score(b) - score(a))
@@ -78,7 +75,6 @@ function sortArticles(articles: any[], filter: FeedFilter): any[] {
   }
 }
 
-// ── Page Component ───────────────────────────────────────────────────────────
 
 export function ArticlesPage() {
   const [activeFilter, setActiveFilter] = useState<FeedFilter>('new')
@@ -97,9 +93,9 @@ export function ArticlesPage() {
 
   return (
     <div className="w-full h-[100dvh] overflow-y-auto bg-surface">
-      {/* ── Page Header ─────────────────────────────────────────── */}
+      {}
       <div className="sticky top-0 z-30 bg-surface-card/95 backdrop-blur-xl border-b border-border">
-        {/* Title row */}
+        {}
         <div className="max-w-2xl mx-auto flex items-center justify-between px-4 pt-20 pb-3 gap-3">
           <div>
             <h1 className="font-display font-black text-2xl text-text-primary leading-tight">
@@ -156,10 +152,9 @@ export function ArticlesPage() {
         </div>
       </div>
 
-      {/* ── Feed ────────────────────────────────────────────────── */}
+      {}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
         {isLoading ? (
-          // Skeleton placeholders
           <>
             {[1, 2, 3].map(i => (
               <div key={i} className="bg-surface-card border border-border rounded-2xl overflow-hidden animate-pulse">

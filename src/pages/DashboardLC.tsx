@@ -11,7 +11,6 @@ export function DashboardLC() {
   
   const [showForm, setShowForm] = useState(false)
   
-  // Form states
   const [name, setName] = useState('')
   const [type, setType] = useState<ListingType>('accommodation')
   const [address, setAddress] = useState('')
@@ -28,7 +27,6 @@ export function DashboardLC() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['listings'] })
       setShowForm(false)
-      // Reset form
       setName('')
       setAddress('')
       setPriceFrom('')
@@ -36,7 +34,6 @@ export function DashboardLC() {
   })
 
   if (!isAuthenticated || profile?.category !== 'lc' && profile?.category !== 'traveler') {
-    // Note: Checking for traveler just for testing purposes so we can view it
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4">
         <h2 className="font-display text-3xl font-black text-text-primary mb-4">Akses Terbatas</h2>
@@ -54,7 +51,7 @@ export function DashboardLC() {
       type,
       description: null,
       address,
-      city: 'Yogyakarta', // Default for demo
+      city: 'Yogyakarta',
       location: { type: 'Point', coordinates: [110.3695, -7.7956] },
       cover_image_url: null,
       images: [],

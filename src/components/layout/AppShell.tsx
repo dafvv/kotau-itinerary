@@ -19,7 +19,6 @@ interface AppShellProps {
  * Mobile transitions are suppressed for perf on lower-end devices.
  */
 
-/** Snappy editorial easing — matches the brand aesthetic */
 const PAGE_TRANSITION = {
   initial: { opacity: 0, y: 16 },
   animate: { opacity: 1, y: 0 },

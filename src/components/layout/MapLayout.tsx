@@ -18,7 +18,7 @@ export function MapLayout() {
           <GlobalMapConnector />
         </div>
         
-        {/* Page Overlays (Explore, Itinerary, Listing Panels) */}
+        {}
         <div className="absolute inset-0 z-10 pointer-events-none">
           <Outlet />
         </div>

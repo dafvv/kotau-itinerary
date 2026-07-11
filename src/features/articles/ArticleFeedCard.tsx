@@ -27,7 +27,6 @@ interface ArticleFeedCardProps {
   }
 }
 
-/** Human-readable relative timestamp in Indonesian */
 function timeAgo(isoString: string | null): string {
   if (!isoString) return ''
   const seconds = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000)
@@ -42,13 +41,11 @@ function timeAgo(isoString: string | null): string {
   return `${months} bulan yang lalu`
 }
 
-/** Avatar initials circle */
 function AvatarCircle({ name, src }: { name: string; src: string | null }) {
   if (src) {
     return <img src={src} alt={name} className="w-9 h-9 rounded-full object-cover border border-border" />
   }
   const initials = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
-  // Derive a deterministic color from the name
   const hue = name.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 360
   return (
     <div
@@ -93,7 +90,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
   return (
     <article className="bg-surface-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group">
 
-      {/* ── Header: Author + Meta ─────────────────────────────── */}
+      {}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
         <AvatarCircle name={article.author_name} src={article.author_avatar} />
         <div className="flex-1 min-w-0">
@@ -109,7 +106,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
             <span>{timeAgo(article.published_at)}</span>
           </div>
         </div>
-        {/* Tags */}
+        {}
         <div className="flex gap-1.5 shrink-0">
           {article.tags.slice(0, 1).map(tag => (
             <span
@@ -122,7 +119,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
         </div>
       </div>
 
-      {/* ── Cover Image ───────────────────────────────────────── */}
+      {}
       {article.cover_image_url && (
         <div className="relative overflow-hidden bg-surface-secondary" style={{ aspectRatio: '16/9' }}>
           <img
@@ -134,9 +131,9 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
         </div>
       )}
 
-      {/* ── Action Bar ────────────────────────────────────────── */}
+      {}
       <div className="flex items-center gap-1 px-3 pt-3 pb-1">
-        {/* Like button */}
+        {}
         <button
           onClick={handleLike}
           className={`flex items-center gap-1.5 px-3 py-2 rounded-full font-bold text-sm transition-all duration-200 cursor-pointer active:scale-90 ${
@@ -158,7 +155,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
           <span className="text-xs font-bold tabular-nums">{likeCount.toLocaleString('id-ID')}</span>
         </button>
 
-        {/* Comment button */}
+        {}
         <button
           onClick={() => setCommentsOpen(v => !v)}
           className="flex items-center gap-1.5 px-3 py-2 rounded-full font-bold text-text-secondary hover:text-text-primary hover:bg-surface-secondary transition-colors duration-200 cursor-pointer"
@@ -168,23 +165,23 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
           <span className="text-xs font-bold tabular-nums">{localComments.length.toLocaleString('id-ID')}</span>
         </button>
 
-        {/* Spacer */}
+        {}
         <div className="flex-1" />
 
-        {/* Read time */}
+        {}
         <div className="flex items-center gap-1 text-text-muted text-xs font-medium mr-1">
           <span className="material-symbols-outlined text-[14px]">schedule</span>
           <span>{article.read_time_minutes} mnt baca</span>
         </div>
 
-        {/* Views */}
+        {}
         <div className="flex items-center gap-1 text-text-muted text-xs font-medium">
           <span className="material-symbols-outlined text-[14px]">visibility</span>
           <span>{article.view_count.toLocaleString('id-ID')}</span>
         </div>
       </div>
 
-      {/* ── Caption (Title + Excerpt) ─────────────────────────── */}
+      {}
       <div className="px-4 pb-4">
         <h2 className="font-display font-black text-base text-text-primary leading-snug mb-1 group-hover:text-brand-blue transition-colors">
           {article.title}
@@ -194,7 +191,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
         )}
       </div>
 
-      {/* ── Comments Panel (collapsible) ─────────────────────── */}
+      {}
       {commentsOpen && (
         <div className="border-t border-border/60 px-4 py-3 space-y-3 bg-surface/50">
           {localComments.length === 0 ? (
@@ -216,7 +213,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
             </div>
           )}
 
-          {/* New comment input */}
+          {}
           <div className="flex gap-2 items-center pt-1">
             <AvatarCircle name="Kamu" src={null} />
             <div className="flex-1 flex items-center gap-2 bg-surface-secondary rounded-full px-3 py-2 border border-border focus-within:border-brand-blue transition-colors">

@@ -32,13 +32,12 @@ export function ExplorePage() {
   // Sync POIs to the global map context
   useEffect(() => {
     setPois(filteredPOIs)
-    // Clear selection when search/category changes
     setSelectedPOI(null)
   }, [filteredPOIs, setPois, setSelectedPOI])
 
   return (
     <div className="relative w-full h-full">
-      {/* ── Floating Panel (Bottom Sheet on Mobile, Floating Card on Desktop) ──────────────── */}
+      {}
       <div className="absolute z-10 pointer-events-none flex flex-col left-2 right-2 bottom-[72px] top-[50%] lg:top-[120px] lg:bottom-6 lg:left-6 lg:w-[480px]">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -81,7 +80,7 @@ export function ExplorePage() {
             </div>
           </div>
 
-          {/* Scrollable content inside panel */}
+          {}
           <div className="flex-1 overflow-y-auto p-4 scrollbar-thin">
             <AnimatePresence mode="wait" initial={false}>
               {selectedPOI ? (
@@ -136,7 +135,7 @@ export function ExplorePage() {
                     </p>
                   </div>
       
-                  {/* POI List */}
+                  {}
                   <div className="grid grid-cols-1 gap-4">
                     {isLoading ? (
                       <div className="p-4 bg-surface rounded-xl border border-border">Mencari destinasi...</div>

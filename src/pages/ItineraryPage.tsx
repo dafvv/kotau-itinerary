@@ -26,7 +26,6 @@ export function ItineraryPage() {
 
   const { setPois, setRoutePoints } = useMapContext()
 
-  // 2. Manage local state
   const { itinerary, setItinerary, updateTitle, addDay, addItemToDay, removeItemFromDay, moveItem, updateItemDetails, cycleTransitMode } = useItinerary(null)
   
   // Sync when fetch completes
@@ -36,7 +35,6 @@ export function ItineraryPage() {
     }
   }, [initialItineraries, itinerary, setItinerary])
 
-  // UI States
   const [isEditMode, setIsEditMode] = useState(false)
   const [activeDayIdForAdding, setActiveDayIdForAdding] = useState<string | null>(null)
   const [isExportModalOpen, setIsExportModalOpen] = useState(false)
@@ -44,7 +42,7 @@ export function ItineraryPage() {
   const handleAddPOI = (poi: POIMarker) => {
     if (activeDayIdForAdding) {
       addItemToDay(activeDayIdForAdding, poi)
-      setActiveDayIdForAdding(null) // close sidebar
+      setActiveDayIdForAdding(null)
     }
   }
 
@@ -101,21 +99,21 @@ export function ItineraryPage() {
   return (
     <div className="relative w-full h-full overflow-hidden">
       
-      {/* Sidebar for POI Search */}
+      {}
       <POISearchSidebar
         isOpen={!!activeDayIdForAdding}
         onClose={() => setActiveDayIdForAdding(null)}
         onSelectPOI={handleAddPOI}
       />
 
-      {/* Export Modal */}
+      {}
       <ExportModal 
         isOpen={isExportModalOpen} 
         onClose={() => setIsExportModalOpen(false)} 
         itineraryTitle={itinerary.title} 
       />
 
-      {/* ── Floating Itinerary Panel (Bottom Sheet on Mobile, Floating Card on Desktop) ──────────────── */}
+      {}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -124,7 +122,7 @@ export function ItineraryPage() {
       >
         <div className="pointer-events-auto flex-1 w-full bg-surface-card/95 backdrop-blur-xl border border-border shadow-2xl rounded-3xl lg:rounded-2xl flex flex-col overflow-hidden">
           
-          {/* Header */}
+          {}
           <div className="p-5 border-b border-border/50 shrink-0 bg-surface-card/95 backdrop-blur-md relative">
             <span className="inline-block px-2 py-1 bg-brand-blue/10 text-brand-blue text-[10px] font-bold tracking-widest uppercase rounded mb-2">
               {isEditMode ? 'Mode Edit' : 'Itinerary Saya'}
@@ -166,7 +164,7 @@ export function ItineraryPage() {
             </div>
           </div>
 
-          {/* Scrollable Itinerary Content */}
+          {}
           <div id="itinerary-content" className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin">
             {itinerary.days.map((day) => (
               <motion.div layout key={day.id} className={`bg-surface rounded-xl border ${isEditMode ? 'border-brand-blue ring-1 ring-brand-blue/20' : 'border-border'} p-4 shadow-sm relative overflow-hidden transition-colors`}>
@@ -195,7 +193,7 @@ export function ItineraryPage() {
                   ) : (
                     day.items.map((item) => (
                       <motion.div layout key={item.id} className="flex gap-3 group">
-                        {/* Timeline Line & Badge */}
+                        {}
                         <div className="flex flex-col items-center shrink-0 w-14">
                           <div className="w-14 h-8 rounded-lg bg-surface-secondary border border-border flex items-center justify-center font-bold text-xs text-text-primary z-10 shadow-sm group-hover:border-brand-blue transition-colors overflow-hidden">
                             {isEditMode ? (
@@ -210,7 +208,7 @@ export function ItineraryPage() {
                             )}
                           </div>
                           <div className="w-[2px] min-h-[40px] flex-1 bg-border mt-1 mb-1 group-last:hidden flex items-center justify-center relative">
-                            {/* Mobility Option Bubble */}
+                            {}
                             <div onClick={() => isEditMode && cycleTransitMode(day.id, item.id)} className={`w-6 h-6 rounded-full bg-surface border border-border flex items-center justify-center absolute z-10 ${isEditMode ? 'text-text-primary hover:text-brand-blue hover:border-brand-blue hover:scale-110 cursor-pointer shadow-sm transition-all' : 'text-text-muted'} `} title={isEditMode ? "Ubah Pilihan Transportasi" : "Pilihan Transportasi"}>
                               <span className="material-symbols-outlined text-[12px]">
                                 {item.transit_to_next?.mode === 'rental' ? 'directions_car' 
@@ -222,7 +220,7 @@ export function ItineraryPage() {
                           </div>
                         </div>
                         
-                        {/* Content Card */}
+                        {}
                         <div className="flex-1 pb-4 group-last:pb-0 relative">
                           <div className="bg-surface-card rounded-lg border border-border p-3 shadow-sm hover:border-brand-blue/50 hover:shadow-md transition-all relative">
                             <div className="flex flex-col sm:flex-row gap-3">
@@ -309,7 +307,7 @@ export function ItineraryPage() {
         </div>
       </motion.div>
 
-      {/* Floating Action Button "Edit Trip" */}
+      {}
       {profile && itinerary.creator_id === profile.id && (
         <motion.button
           layout

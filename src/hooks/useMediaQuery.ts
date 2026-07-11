@@ -10,7 +10,6 @@ import { useEffect, useState } from 'react'
  */
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState<boolean>(() => {
-    // Server-safe default (lazy init)
     if (typeof window === 'undefined') return false
     return window.matchMedia(query).matches
   })
@@ -28,12 +27,10 @@ export function useMediaQuery(query: string): boolean {
   return matches
 }
 
-/** Convenience: matches mobile breakpoint (< 768px) */
 export function useIsMobile(): boolean {
   return useMediaQuery('(max-width: 767px)')
 }
 
-/** Convenience: matches desktop breakpoint (≥ 1024px) */
 export function useIsDesktop(): boolean {
   return useMediaQuery('(min-width: 1024px)')
 }

@@ -2,13 +2,11 @@ import { useState, useCallback } from 'react';
 import type { Itinerary, ItineraryItem, ItineraryDay } from '@/types/itinerary';
 import type { POIMarker } from '@/types/poi';
 
-/** Convert "HH:MM" to total minutes from midnight */
 function timeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
   return (h ?? 9) * 60 + (m ?? 0);
 }
 
-/** Convert total minutes from midnight to "HH:MM" */
 function minutesToTime(totalMinutes: number): string {
   const safeMinutes = Math.max(0, Math.min(totalMinutes, 23 * 60 + 59));
   const h = Math.floor(safeMinutes / 60);
@@ -164,7 +162,6 @@ export function useItinerary(initialData: Itinerary | null) {
             if (changedIdx >= 0) {
               const before = updatedItems.slice(0, changedIdx + 1);
               const after = updatedItems.slice(changedIdx + 1);
-              // Cascade only items after the changed one
               let cursor = timeToMinutes(before[before.length - 1].start_time || '09:00')
                 + (before[before.length - 1].duration_minutes ?? 60)
                 + (before[before.length - 1].transit_to_next?.duration_minutes ?? 15);

@@ -9,7 +9,6 @@
 /** Raw PostGIS Point output from Supabase (GeoJSON format) */
 export interface PostGISPoint {
   type: 'Point'
-  /** [longitude, latitude] — note: GeoJSON is [lng, lat], NOT [lat, lng] */
   coordinates: [longitude: number, latitude: number]
   crs?: {
     type: 'name'
@@ -31,14 +30,11 @@ export interface BoundingBox {
   west: number
 }
 
-/** GeoJSON LineString — used for itinerary route visualization */
 export interface PostGISLineString {
   type: 'LineString'
-  /** Array of [longitude, latitude] pairs */
   coordinates: Array<[longitude: number, latitude: number]>
 }
 
-/** GeoJSON Polygon — used for city/district boundaries */
 export interface PostGISPolygon {
   type: 'Polygon'
   coordinates: Array<Array<[longitude: number, latitude: number]>>
@@ -53,10 +49,6 @@ export function parsePostGISPoint(point: PostGISPoint): LatLng {
   return { lat, lng }
 }
 
-/**
- * Safely parses a PostGIS point that may be null/undefined.
- * Returns null if input is falsy — useful for optional location fields.
- */
 export function parsePostGISPointSafe(
   point: PostGISPoint | null | undefined
 ): LatLng | null {

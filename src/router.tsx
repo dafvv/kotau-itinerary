@@ -13,7 +13,6 @@ import { WriteArticlePage } from '@/pages/WriteArticlePage'
 import { DashboardLC } from '@/pages/DashboardLC'
 import { ProfilePage } from '@/pages/ProfilePage'
 
-// ─── Layout Wrappers ───────────────────────────────────────────
 function AppLayout() {
   return (
     <AppShell>
@@ -38,7 +37,6 @@ function LandingLayout() {
   )
 }
 
-// ─── Utility Pages ─────────────────────────────────────────────
 function AuthCallbackPage() {
   return (
     <div className="min-h-[50vh] flex items-center justify-center">
@@ -70,9 +68,6 @@ function NotFoundPage() {
   )
 }
 
-/**
- * KotaU application router
- */
 const router = createBrowserRouter([
   {
     element: <LandingLayout />,

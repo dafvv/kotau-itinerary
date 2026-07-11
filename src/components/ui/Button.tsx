@@ -86,7 +86,7 @@ export function Button({
 
       <span>{children}</span>
 
-      {/* Button-in-Button trailing icon — High-End Visual Design skill */}
+      {}
       {rightIcon && !isLoading && (
         <span
           className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/5 dark:bg-white/10 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-px"

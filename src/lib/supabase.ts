@@ -28,7 +28,6 @@ if (!supabaseUrl || !supabaseAnonKey) {
  */
 export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey)
 
-// ─── Auth Helpers ──────────────────────────────────────────────
 
 /**
  * Get the current session. Returns null if not authenticated.
@@ -53,7 +52,6 @@ export async function getCurrentUser() {
   return user
 }
 
-// ─── Storage Helpers ───────────────────────────────────────────
 
 /** Supabase Storage bucket names */
 export const STORAGE_BUCKETS = {
@@ -78,7 +76,6 @@ export function getStorageUrl(
   return publicUrl
 }
 
-// ─── Error Helper ──────────────────────────────────────────────
 
 /** Extracts a human-readable message from a Supabase error */
 export function getSupabaseErrorMessage(error: unknown): string {

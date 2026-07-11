@@ -1,29 +1,19 @@
-/**
- * Article type definitions for KotaU
- *
- * Articles are community-written content (F10, F11).
- * They support embedded itineraries in view-only mode (F11).
- * Videos are embed-only (YouTube/TikTok/Instagram) — no direct upload.
- */
 
-/** Article publication status */
 export type ArticleStatus = 'draft' | 'published' | 'archived'
 
-/** Content block types within the article body */
 export type ContentBlockType =
   | 'paragraph'
   | 'heading'
   | 'image'
-  | 'embed_video'     // YouTube, TikTok, Instagram embed
-  | 'embed_itinerary' // Embedded itinerary (F11)
+  | 'embed_video'
+  | 'embed_itinerary'
   | 'divider'
   | 'quote'
 
-/** A tag for categorizing articles */
 export interface ArticleTag {
   id: string
-  name: string         // e.g. "kuliner", "sejarah", "budget-trip"
-  slug: string         // URL-safe version of name
+  name: string
+  slug: string
   article_count: number
 }
 
@@ -33,60 +23,42 @@ export interface ArticleTag {
  * (Backend sanitizes; frontend never uses innerHTML directly)
  */
 export interface ContentBlock {
-  id: string // Client-side UUID for React key
+  id: string
   type: ContentBlockType
-  /** Paragraph/heading text content */
   text?: string
-  /** Heading level (1–4) — only for type='heading' */
   level?: 1 | 2 | 3 | 4
   /** Image URL from Supabase Storage */
   image_url?: string
-  /** Image alt text — required for accessibility */
   image_alt?: string
-  /** Caption for image/quote */
   caption?: string
-  /**
-   * Embed URL for video — must be from allowlisted domains:
-   * youtube.com, youtu.be, tiktok.com, instagram.com
-   */
   embed_url?: string
-  /** Embed provider name */
   embed_provider?: 'youtube' | 'tiktok' | 'instagram'
-  /** Itinerary ID — only for type='embed_itinerary' (F11) */
   itinerary_id?: string
 }
 
 /** An article — maps to public.articles table */
 export interface Article {
   id: string
-  author_id: string      // FK → profiles.id
+  author_id: string
   title: string
-  slug: string           // URL-safe title, unique
-  excerpt: string | null // Short summary for cards/SEO
+  slug: string
+  excerpt: string | null
   cover_image_url: string | null
   status: ArticleStatus
-  city: string | null    // Primary city tag
-  cities: string[]       // All cities mentioned
+  city: string | null
+  cities: string[]
   tags: ArticleTag[]
-  /** Structured content — array of content blocks */
   content: ContentBlock[]
-  /**
-   * Estimated reading time in minutes.
-   * Computed from content on server-side.
-   */
   read_time_minutes: number | null
   like_count: number
   view_count: number
   comment_count: number
-  /** ISO 8601 — set when status changes to 'published' */
   published_at: string | null
-  /** Shown in UI when article is edited after initial publish (PRD §6) */
   last_edited_at: string | null
   created_at: string
   updated_at: string
 }
 
-/** Slim article for list/feed views */
 export interface ArticleSummary {
   id: string
   author_id: string
@@ -103,7 +75,6 @@ export interface ArticleSummary {
   last_edited_at: string | null
 }
 
-/** Payload for creating/saving an article draft */
 export type CreateArticlePayload = Pick<
   Article,
   'title' | 'excerpt' | 'cover_image_url' | 'city' | 'cities' | 'content' | 'status'
@@ -111,10 +82,8 @@ export type CreateArticlePayload = Pick<
   tag_ids: string[]
 }
 
-/** Validated embed URL — only allowed providers */
 export type AllowedEmbedProvider = 'youtube' | 'tiktok' | 'instagram'
 
-/** Allowlisted embed domains — security: only these are iframe-rendered */
 export const ALLOWED_EMBED_DOMAINS: Record<AllowedEmbedProvider, string[]> = {
   youtube:   ['youtube.com', 'youtu.be'],
   tiktok:    ['tiktok.com'],

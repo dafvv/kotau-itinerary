@@ -386,7 +386,6 @@ export const MOCK_ARTICLES: any[] = [
     like_count: 178,
     view_count: 950,
     comment_count: 28,
-    // Very recent — perfect "Hot" candidate
     published_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
     last_edited_at: null,
     created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
@@ -413,7 +412,6 @@ export const MOCK_ARTICLES: any[] = [
     like_count: 63,
     view_count: 510,
     comment_count: 9,
-    // Published just now — newest
     published_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
     last_edited_at: null,
     created_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),

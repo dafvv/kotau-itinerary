@@ -19,7 +19,7 @@ export function POIPopup({ poi }: POIPopupProps) {
 
   return (
     <div className="p-1 min-w-[200px] max-w-[260px]">
-      {/* Cover Image */}
+      {}
       {poi.cover_image_url && (
         <div className="mb-3 -mx-1 -mt-1 overflow-hidden rounded-t-xl">
           <img
@@ -31,7 +31,7 @@ export function POIPopup({ poi }: POIPopupProps) {
         </div>
       )}
 
-      {/* Category Badge */}
+      {}
       <span
         className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white mb-2"
         style={{ backgroundColor: categoryColor }}
@@ -39,12 +39,12 @@ export function POIPopup({ poi }: POIPopupProps) {
         {categoryLabel}
       </span>
 
-      {/* POI Name */}
+      {}
       <h3 className="font-display font-bold text-sm text-text-primary leading-tight mb-1">
         {poi.name}
       </h3>
 
-      {/* Rating */}
+      {}
       {poi.rating !== null && (
         <div className="flex items-center gap-1 text-xs text-text-secondary mb-3">
           <svg
@@ -59,7 +59,7 @@ export function POIPopup({ poi }: POIPopupProps) {
         </div>
       )}
 
-      {/* Actions */}
+      {}
       <Link
         to={`/listing?id=${poi.id}`}
         className="block w-full text-center py-2 px-3 rounded-lg bg-brand-blue text-white text-xs font-semibold hover:bg-brand-blue/80 transition-colors duration-200 cursor-pointer"

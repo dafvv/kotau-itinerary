@@ -2,21 +2,11 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
-  /** Applies the Double-Bezel (Doppelrand) nested architecture */
   bezel?: boolean
-  /** Adds hover lift effect */
   hoverable?: boolean
   padding?: 'none' | 'sm' | 'md' | 'lg'
 }
 
-/**
- * KotaU Card — implements the Double-Bezel (Doppelrand) nested architecture
- * from the High-End Visual Design skill:
- *   Outer shell: subtle bg + hairline border + padding
- *   Inner core: actual content + inset highlight shadow
- *
- * Use `bezel={false}` for simple flat cards.
- */
 export function Card({
   children,
   bezel = true,
@@ -49,7 +39,6 @@ export function Card({
   }
 
   return (
-    /* Outer Bezel Shell */
     <div
       className={`
         bezel-shell
@@ -61,7 +50,7 @@ export function Card({
       `}
       {...props}
     >
-      {/* Inner Core — with inset highlight for depth */}
+      {}
       <div
         className={`
           rounded-[--radius-inner] bg-surface-card
@@ -76,7 +65,6 @@ export function Card({
   )
 }
 
-/** Convenience: Card header with eyebrow tag + heading pattern */
 interface CardHeaderProps {
   eyebrow?: string
   title: string

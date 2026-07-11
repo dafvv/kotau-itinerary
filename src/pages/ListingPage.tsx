@@ -12,7 +12,7 @@ import { EASE_OUT } from '@/lib/motion'
  */
 export function ListingPage() {
   const [searchParams] = useSearchParams()
-  const id = searchParams.get('id') || 'poi-1' // Fallback to 'poi-1' for demo
+  const id = searchParams.get('id') || 'poi-1'
   const navigate = useNavigate()
   const { setPois, setCenter, setZoom } = useMapContext()
   const [isSaved, setIsSaved] = useState(false)
@@ -47,13 +47,12 @@ export function ListingPage() {
     )
   }
 
-  // Use a fallback image if cover_image_url is not available
   const coverImage = poi.cover_image_url || 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&q=80&w=1000'
 
   return (
     <div className="relative w-full h-full overflow-hidden">
       
-      {/* ── Floating Card (Bottom Sheet on Mobile, Left Card on Desktop) ──────────────── */}
+      {}
       <div className="absolute z-10 pointer-events-none flex flex-col left-2 right-2 bottom-[72px] top-[40%] lg:top-[120px] lg:bottom-6 lg:left-6 lg:right-auto lg:w-[480px]">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -62,10 +61,10 @@ export function ListingPage() {
           className="pointer-events-auto flex-1 w-full bg-surface-card/95 backdrop-blur-xl border border-border shadow-2xl rounded-3xl lg:rounded-2xl flex flex-col overflow-hidden"
         >
           
-          {/* Scrollable Detail Content */}
+          {}
           <div className="flex-1 overflow-y-auto scrollbar-thin">
             
-            {/* Hero Image */}
+            {}
             <div className="relative h-64 w-full shrink-0">
               <img src={coverImage} alt={poi.name} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -118,10 +117,10 @@ export function ListingPage() {
               </div>
             </div>
 
-            {/* Content Body */}
+            {}
             <div className="p-5 flex flex-col gap-6">
               
-              {/* Quick Actions */}
+              {}
               <div className="flex gap-2">
                 <button className="flex-1 py-3 bg-brand-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-blue/90 shadow-md transition-transform active:scale-95 cursor-pointer">
                   <span className="material-symbols-outlined text-[18px]">directions</span>
@@ -133,7 +132,7 @@ export function ListingPage() {
                 </button>
               </div>
 
-              {/* Info Grid */}
+              {}
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-surface-secondary rounded-xl p-4 border border-border/50 flex flex-col">
                   <span className="material-symbols-outlined text-accent-orange mb-2">schedule</span>
@@ -147,7 +146,7 @@ export function ListingPage() {
                 </div>
               </div>
 
-              {/* About */}
+              {}
               <div>
                 <h3 className="font-display font-black text-lg text-text-primary mb-3">Tentang</h3>
                 <p className="text-text-secondary text-sm leading-relaxed">

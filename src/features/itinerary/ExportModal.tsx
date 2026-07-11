@@ -80,7 +80,7 @@ export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProp
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pointer-events-auto">
-          {/* Animated Backdrop */}
+          {}
           <motion.div
             key="export-backdrop"
             variants={backdropVariants}
@@ -91,7 +91,7 @@ export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProp
             onClick={onClose}
           />
           
-          {/* Animated Modal */}
+          {}
           <motion.div
             key="export-modal"
             variants={modalVariants}

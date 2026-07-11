@@ -21,7 +21,6 @@ interface LeafletMapProps {
   zoom?: number
   /** Height of the map container */
   height?: string
-  /** Callback when a POI marker is clicked */
   onPOIClick?: (poi: POIMarker) => void
   /** Expose the Leaflet map instance to parent */
   mapRef?: RefObject<Map | null>
@@ -29,7 +28,6 @@ interface LeafletMapProps {
   className?: string
 }
 
-/** Default center: Yogyakarta (central demo city from PRD) */
 const DEFAULT_CENTER: LatLng = { lat: -7.7956, lng: 110.3695 }
 const DEFAULT_ZOOM = 13
 
@@ -68,7 +66,7 @@ export function LeafletMap({
       {/* MapRef injector — exposes Leaflet Map instance to parent */}
       {mapRef && <MapRefSetter mapRef={mapRef} />}
 
-      {/* Polyline for Routing */}
+      {}
       {routePoints && routePoints.length > 1 && (
         <Polyline
           positions={routePoints.map(p => [p.lat, p.lng])}
@@ -83,7 +81,7 @@ export function LeafletMap({
         maxZoom={19}
       />
 
-      {/* POI Markers */}
+      {}
       {pois.map((poi) => {
         const latLng = parsePostGISPoint(poi.location)
         const color = POI_CATEGORY_COLORS[poi.category]
@@ -112,11 +110,6 @@ export function LeafletMap({
   )
 }
 
-/**
- * Creates a custom SVG div icon for a POI marker.
- * Uses the category color from POI_CATEGORY_COLORS.
- * Inline SVG — no external image requests for markers.
- */
 function createPOIIcon(color: string) {
   const svg = `
     <svg width="32" height="40" viewBox="0 0 32 40" xmlns="http://www.w3.org/2000/svg">

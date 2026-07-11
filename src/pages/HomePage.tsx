@@ -9,11 +9,6 @@ import avatarBudi from '../assets/images/avatar-budi.webp'
 import avatarSiti from '../assets/images/avatar-siti.webp'
 import avatarAgus from '../assets/images/avatar-agus.webp'
 
-/**
- * KotaU Home Page
- *
- * Layout: 3-Column Bentofolio Grid
- */
 
 const cardVariants = {
   hidden: { opacity: 0, y: 40, scale: 0.98 },
@@ -27,7 +22,6 @@ export function HomePage() {
   const [windowHeight, setWindowHeight] = useState(window.innerHeight)
   const { scrollY } = useScroll()
 
-  // Morphing values based on scroll (0px to 450px)
   const px = useTransform(scrollY, [0, 450], [0, 32])
   const pt = useTransform(scrollY, [0, 450], [0, 32])
   const borderRadius = useTransform(scrollY, [0, 450], [0, 32])
@@ -50,7 +44,7 @@ export function HomePage() {
   return (
     <div className="w-full min-h-screen noise-overlay flex flex-col">
       
-      {/* ── Sticky Morphing Hero ── */}
+      {}
       <div className="relative w-full h-[140vh] pointer-events-none z-10">
         <div className="sticky top-0 w-full h-screen flex items-start justify-center overflow-hidden">
           <motion.div
@@ -104,7 +98,7 @@ export function HomePage() {
               </div>
             </motion.div>
 
-            {/* Tagline Bridge Text */}
+            {}
             <motion.div
               style={{ opacity: textOpacity }}
               className="w-full text-center mt-20 md:mt-24 px-6 pointer-events-auto"
@@ -120,12 +114,12 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* ── Bento Grid Contents (starts below the sticky space) ── */}
+      {}
       <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 pb-16 flex flex-col gap-5 sm:gap-8 relative z-20">
         
-        {/* ── Band 1: Core Ecosystem (Spatial, Itinerary, Companion) ── */}
+        {}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5 sm:gap-8">
-          {/* Spatial (1 col) */}
+          {}
           <Link to="/explore" className="block md:col-span-1">
             <motion.div 
               variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
@@ -149,7 +143,7 @@ export function HomePage() {
             </motion.div>
           </Link>
 
-          {/* Itinerary Builder (2 cols) */}
+          {}
           <Link to="/itinerary" className="block md:col-span-2">
             <motion.div 
               variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
@@ -182,7 +176,7 @@ export function HomePage() {
             </motion.div>
           </Link>
 
-          {/* Companion Image (1 col) */}
+          {}
           <motion.div 
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="md:col-span-1 min-h-[350px] rounded-[32px] overflow-hidden relative group hover:scale-[0.98] transition-transform duration-500 cursor-pointer"
@@ -192,9 +186,9 @@ export function HomePage() {
           </motion.div>
         </div>
 
-        {/* ── Band 2: Conversion, Stats, Local Community ── */}
+        {}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5 sm:gap-8">
-          {/* Local Community (1 col) */}
+          {}
           <motion.div 
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="md:col-span-1 h-full min-h-[350px] bg-accent-orange rounded-[32px] p-8 md:p-10 relative flex flex-col group hover:shadow-lg transition-all duration-500 cursor-default overflow-hidden"
@@ -218,7 +212,7 @@ export function HomePage() {
             </div>
           </motion.div>
 
-          {/* CTA (2 cols) */}
+          {}
           <motion.div 
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="md:col-span-2 min-h-[350px] bg-brand-red rounded-[32px] p-8 md:p-12 flex flex-col justify-center text-white relative overflow-hidden group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"
@@ -239,7 +233,7 @@ export function HomePage() {
              <div className="absolute -bottom-10 -right-10 w-64 h-64 bg-white/20 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-1000" />
           </motion.div>
 
-          {/* Stats combined (1 col) */}
+          {}
           <motion.div 
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="md:col-span-1 min-h-[350px] bg-brand-blue rounded-[32px] p-8 md:p-12 flex flex-col justify-center text-white relative overflow-hidden group hover:scale-[0.98] transition-transform duration-500 cursor-default"
@@ -278,9 +272,9 @@ export function HomePage() {
           </motion.div>
         </div>
 
-        {/* ── Band 3: Inspiration & AI ── */}
+        {}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
-          {/* Artikel & Cerita (1 col) */}
+          {}
           <motion.div 
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="md:col-span-1 min-h-[400px] rounded-[32px] overflow-hidden relative group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"
@@ -305,7 +299,7 @@ export function HomePage() {
             </div>
           </motion.div>
 
-          {/* AI Trip Planner (1 col) */}
+          {}
           <motion.div 
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="md:col-span-1 min-h-[400px] bg-mesh-gradient rounded-[32px] p-8 md:p-10 flex flex-col justify-between relative group hover:shadow-xl transition-all duration-500 cursor-default overflow-hidden text-white border border-white/10"
@@ -333,9 +327,9 @@ export function HomePage() {
           </motion.div>
         </div>
 
-        {/* ── Band 4: Partnerships & Utilities ── */}
+        {}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 sm:gap-8">
-          {/* Local Community Hub (3 cols) */}
+          {}
           <motion.div 
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="lg:col-span-3 min-h-[350px] bg-brand-blue rounded-[32px] overflow-hidden relative flex flex-col justify-center group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"

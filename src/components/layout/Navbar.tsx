@@ -19,7 +19,6 @@ export function Navbar() {
   useEffect(() => setMenuOpen(false), [location.pathname])
   useEffect(() => setDropdownOpen(false), [location.pathname])
 
-  // Click outside to close dropdown
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -44,14 +43,13 @@ export function Navbar() {
 
   const isProfilePage = location.pathname === '/profile'
 
-  // Don't render the navbar on the profile page — the page has its own back button
   if (isProfilePage) return null
 
   return (
     <>
       {!isMobile && (
         <header className="absolute top-0 left-0 right-0 z-40 flex justify-between p-4 sm:p-6 pointer-events-none">
-          {/* Top-Left Navbar */}
+          {}
           <nav
             className="pointer-events-auto flex items-center gap-1 px-2 py-2 rounded-full bg-surface-card/80 backdrop-blur-xl border border-border shadow-sm transition-all duration-500"
             aria-label="Navigasi utama"
@@ -84,7 +82,7 @@ export function Navbar() {
             ))}
           </nav>
 
-          {/* Top-Right Tools */}
+          {}
           <div className="pointer-events-auto flex items-center gap-3">
             <button
               onClick={toggleTheme}
@@ -106,7 +104,7 @@ export function Navbar() {
                   </div>
                 </button>
                 
-                {/* Animated Dropdown Menu */}
+                {}
                 <AnimatePresence>
                   {dropdownOpen && (
                     <motion.div
@@ -150,7 +148,7 @@ export function Navbar() {
         </header>
       )}
 
-      {/* ── Mobile Bottom Navigation ──────────────────────────────────────────────── */}
+      {}
       {isMobile && (
         <nav className="fixed bottom-0 left-0 right-0 z-40 bg-surface-card/95 backdrop-blur-xl border-t border-border shadow-[0_-4px_24px_rgba(0,0,0,0.05)] px-6 py-3 flex justify-between items-center pb-safe-area">
           {NAV_LINKS.slice(0, 4).map(({ to, label, icon: Icon }) => {
@@ -168,7 +166,7 @@ export function Navbar() {
               </Link>
             )
           })}
-          {/* Profile tab */}
+          {}
           <Link
             to={isAuthenticated ? "/profile" : "/auth"}
             className={`flex flex-col items-center gap-1 min-w-[64px] transition-colors ${isActive('/profile') ? 'text-brand-blue' : 'text-text-secondary hover:text-text-primary'}`}

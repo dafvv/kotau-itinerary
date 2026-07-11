@@ -27,7 +27,7 @@ export function useIntersectionObserver(
   const {
     threshold = 0.15,
     root = null,
-    rootMargin = '0px 0px -64px 0px', // Trigger slightly before element enters viewport bottom
+    rootMargin = '0px 0px -64px 0px',
     triggerOnce = false,
   } = options
 

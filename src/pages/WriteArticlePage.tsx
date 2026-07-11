@@ -47,7 +47,7 @@ export function WriteArticlePage() {
       content: [{ id: 'b1', type: 'paragraph', text: content }],
       cover_image_url: null,
       status: 'published',
-      city: 'Yogyakarta', // Defaulting for demo
+      city: 'Yogyakarta',
       cities: ['Yogyakarta'],
       tag_ids: [],
     }
