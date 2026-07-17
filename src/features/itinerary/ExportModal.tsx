@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EASE_OUT, EASE_IN } from '@/lib/motion'
-import html2canvas from 'html2canvas'
-import { jsPDF } from 'jspdf'
 
 interface ExportModalProps {
   isOpen: boolean
@@ -43,6 +41,13 @@ export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProp
     try {
       const input = document.getElementById('itinerary-content')
       if (!input) throw new Error('Content not found')
+      
+      const [html2canvasModule, jspdfModule] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf')
+      ])
+      const html2canvas = html2canvasModule.default
+      const jsPDF = jspdfModule.jsPDF
       
       const canvas = await html2canvas(input, {
         scale: 2,

@@ -15,8 +15,8 @@ export function WriteArticlePage() {
   
   const location = useLocation()
   
-  const returnTo = location.state?.returnTo || '/profile'
-  const returnState = returnTo === '/profile' ? { tab: 'artikel' } : undefined
+  const returnTo = location.state?.returnTo || '/account'
+  const returnState = returnTo === '/account' ? { tab: 'artikel' } : undefined
 
   const mutation = useMutation({
     mutationFn: (payload: CreateArticlePayload) => createArticle(payload),

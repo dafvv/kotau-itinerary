@@ -10,7 +10,10 @@ export async function fetchPOIs(
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 500));
 
-  let filtered = MOCK_POIS;
+  // Merge MOCK_POIS with custom landmarks from localStorage
+  const savedCustom = localStorage.getItem('kotau_custom_pois');
+  const customPois = savedCustom ? JSON.parse(savedCustom) : [];
+  let filtered = [...MOCK_POIS, ...customPois];
 
   if (searchQuery) {
     filtered = filtered.filter(poi => 
@@ -45,7 +48,10 @@ export async function fetchPOIs(
 
 export async function fetchPOIById(id: string): Promise<POIMarker | null> {
   await new Promise(resolve => setTimeout(resolve, 300));
-  return MOCK_POIS.find(poi => poi.id === id) || null;
+  const savedCustom = localStorage.getItem('kotau_custom_pois');
+  const customPois = savedCustom ? JSON.parse(savedCustom) : [];
+  const allPois = [...MOCK_POIS, ...customPois];
+  return allPois.find(poi => poi.id === id) || null;
 
   /*
   // REAL BACKEND LOGIC:

@@ -1,22 +1,29 @@
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { LandingShell } from '@/components/layout/LandingShell'
 import { MapLayout } from '@/components/layout/MapLayout'
 import { AuthGuard } from '@/features/auth/AuthGuard'
-import { HomePage } from '@/pages/HomePage'
-import { ExplorePage } from '@/pages/ExplorePage'
-import { ItineraryPage } from '@/pages/ItineraryPage'
-import { ListingPage } from '@/pages/ListingPage'
-import { AuthPage } from '@/pages/AuthPage'
-import { ArticlesPage } from '@/pages/ArticlesPage'
-import { WriteArticlePage } from '@/pages/WriteArticlePage'
-import { DashboardLC } from '@/pages/DashboardLC'
-import { ProfilePage } from '@/pages/ProfilePage'
+import { PageLoading } from '@/components/ui/PageLoading'
+
+// Lazy-loaded page components for bundle size optimization
+const HomePage = lazy(() => import('@/pages/HomePage').then(m => ({ default: m.HomePage })))
+const ExplorePage = lazy(() => import('@/pages/ExplorePage').then(m => ({ default: m.ExplorePage })))
+const ItineraryPage = lazy(() => import('@/pages/ItineraryPage').then(m => ({ default: m.ItineraryPage })))
+const ListingPage = lazy(() => import('@/pages/ListingPage').then(m => ({ default: m.ListingPage })))
+const AuthPage = lazy(() => import('@/pages/AuthPage').then(m => ({ default: m.AuthPage })))
+const ArticlesPage = lazy(() => import('@/pages/ArticlesPage').then(m => ({ default: m.ArticlesPage })))
+const WriteArticlePage = lazy(() => import('@/pages/WriteArticlePage').then(m => ({ default: m.WriteArticlePage })))
+const DashboardLC = lazy(() => import('@/pages/DashboardLC').then(m => ({ default: m.DashboardLC })))
+const DashboardLG = lazy(() => import('@/pages/DashboardLG').then(m => ({ default: m.DashboardLG })))
+const AccountPage = lazy(() => import('@/pages/AccountPage').then(m => ({ default: m.AccountPage })))
 
 function AppLayout() {
   return (
     <AppShell>
-      <Outlet />
+      <Suspense fallback={<PageLoading />}>
+        <Outlet />
+      </Suspense>
     </AppShell>
   )
 }
@@ -32,7 +39,9 @@ function MapAppLayout() {
 function LandingLayout() {
   return (
     <LandingShell>
-      <Outlet />
+      <Suspense fallback={<PageLoading />}>
+        <Outlet />
+      </Suspense>
     </LandingShell>
   )
 }
@@ -118,16 +127,24 @@ const router = createBrowserRouter([
       {
         path: 'dashboard-lc',
         element: (
-          <AuthGuard>
+          <AuthGuard requiredCategory="lc">
             <DashboardLC />
           </AuthGuard>
         ),
       },
       {
-        path: 'profile',
+        path: 'dashboard-lg',
+        element: (
+          <AuthGuard requiredCategory="lg">
+            <DashboardLG />
+          </AuthGuard>
+        ),
+      },
+      {
+        path: 'account',
         element: (
           <AuthGuard>
-            <ProfilePage />
+            <AccountPage />
           </AuthGuard>
         ),
       },

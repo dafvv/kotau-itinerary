@@ -78,16 +78,39 @@ function sortArticles(articles: any[], filter: FeedFilter): any[] {
 
 export function ArticlesPage() {
   const [activeFilter, setActiveFilter] = useState<FeedFilter>('new')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const { data: articles, isLoading, isError } = useQuery({
     queryKey: ['articles'],
     queryFn: fetchArticles,
   })
 
-  const filteredArticles = useMemo(
-    () => (articles ? sortArticles(articles, activeFilter) : []),
-    [articles, activeFilter]
-  )
+  const filteredArticles = useMemo(() => {
+    if (!articles) return []
+    let result = [...articles]
+    
+    // 1. Filter by Search Query
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase()
+      if (q.startsWith('#')) {
+        const tagQuery = q.substring(1)
+        result = result.filter(art => 
+          art.tags?.some((t: any) => t.name.toLowerCase().includes(tagQuery) || t.slug.toLowerCase().includes(tagQuery))
+        )
+      } else {
+        result = result.filter(art => 
+          art.title.toLowerCase().includes(q) ||
+          (art.excerpt && art.excerpt.toLowerCase().includes(q)) ||
+          (art.city && art.city.toLowerCase().includes(q)) ||
+          (art.author_name && art.author_name.toLowerCase().includes(q)) ||
+          art.tags?.some((t: any) => t.name.toLowerCase().includes(q))
+        )
+      }
+    }
+
+    // 2. Sort by Active Filter
+    return sortArticles(result, activeFilter)
+  }, [articles, activeFilter, searchQuery])
 
   const activeFilterMeta = FILTERS.find(f => f.id === activeFilter)!
 
@@ -113,6 +136,28 @@ export function ArticlesPage() {
             <span className="material-symbols-outlined text-[18px]">edit</span>
             Tulis
           </Link>
+        </div>
+
+        {/* Search Bar */}
+        <div className="max-w-2xl mx-auto px-4 pb-3">
+          <div className="relative">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted text-[18px]">search</span>
+            <input
+              type="text"
+              placeholder="Cari cerita, kota, atau #tag..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-muted text-xs font-medium focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/10 transition-all shadow-sm"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary cursor-pointer flex items-center justify-center border-none bg-transparent"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Filter Tabs */}

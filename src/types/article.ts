@@ -40,6 +40,8 @@ export interface ContentBlock {
 export interface Article {
   id: string
   author_id: string
+  author_name?: string
+  author_avatar?: string | null
   title: string
   slug: string
   excerpt: string | null

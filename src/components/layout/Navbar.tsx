@@ -41,9 +41,9 @@ export function Navbar() {
   const isActive = (path: string) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
 
-  const isProfilePage = location.pathname === '/profile'
-
-  if (isProfilePage) return null
+  const isAccountPage = location.pathname === '/account'
+ 
+  if (isAccountPage) return null
 
   return (
     <>
@@ -121,8 +121,19 @@ export function Navbar() {
                         <p className="text-xs text-text-secondary truncate mt-0.5">{profile?.username || 'traveler'}@kotau.id</p>
                       </div>
                       <div className="p-2 space-y-1">
-                        <Link to="/profile" onClick={() => setDropdownOpen(false)} className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer"><UserIcon className="w-4 h-4" /> Profil</Link>
-                        <button className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer"><SettingsIcon className="w-4 h-4" /> Pengaturan</button>
+                        <Link to="/account" onClick={() => setDropdownOpen(false)} className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer"><UserIcon className="w-4 h-4" /> Akun</Link>
+                        {profile?.category === 'lc' && (
+                          <Link to="/dashboard-lc" onClick={() => setDropdownOpen(false)} className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer">
+                            <StoreIcon className="w-4 h-4" /> 
+                            Dashboard Mitra
+                          </Link>
+                        )}
+                        {profile?.category === 'lg' && (
+                          <Link to="/dashboard-lg" onClick={() => setDropdownOpen(false)} className="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors cursor-pointer">
+                            <GovernmentIcon className="w-4 h-4" /> 
+                            Dashboard Pemda
+                          </Link>
+                        )}
                       </div>
                       <div className="p-2 border-t border-border/50">
                         <button 
@@ -168,17 +179,17 @@ export function Navbar() {
           })}
           {}
           <Link
-            to={isAuthenticated ? "/profile" : "/auth"}
-            className={`flex flex-col items-center gap-1 min-w-[64px] transition-colors ${isActive('/profile') ? 'text-brand-blue' : 'text-text-secondary hover:text-text-primary'}`}
+            to={isAuthenticated ? "/account" : "/auth"}
+            className={`flex flex-col items-center gap-1 min-w-[64px] transition-colors ${isActive('/account') ? 'text-brand-blue' : 'text-text-secondary hover:text-text-primary'}`}
           >
-            <div className={`flex items-center justify-center w-10 h-8 rounded-xl transition-colors ${isActive('/profile') ? 'bg-brand-blue/10' : ''}`}>
+            <div className={`flex items-center justify-center w-10 h-8 rounded-xl transition-colors ${isActive('/account') ? 'bg-brand-blue/10' : ''}`}>
               {isAuthenticated && profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt="Profile" className="w-6 h-6 rounded-full" />
+                <img src={profile.avatar_url} alt="Account" className="w-6 h-6 rounded-full" />
               ) : (
                 <UserIcon className="w-6 h-6" />
               )}
             </div>
-            <span className="text-[10px] font-bold tracking-wide">Profil</span>
+            <span className="text-[10px] font-bold tracking-wide">Akun</span>
           </Link>
         </nav>
       )}
@@ -325,11 +336,19 @@ function UserIcon({ className }: IconProps) {
   )
 }
 
-function SettingsIcon({ className }: IconProps) {
+function StoreIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <polyline points="9 22 9 12 15 12 15 22" />
+    </svg>
+  )
+}
+
+function GovernmentIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M15 10v11M4 10l8-6 8 6M12 10v11" />
     </svg>
   )
 }

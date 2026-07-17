@@ -214,6 +214,8 @@ export function ItineraryPage() {
                                 {item.transit_to_next?.mode === 'rental' ? 'directions_car' 
                                   : item.transit_to_next?.mode === 'walking' ? 'directions_walk' 
                                   : item.transit_to_next?.mode === 'bus' ? 'directions_bus'
+                                  : item.transit_to_next?.mode === 'angkot' ? 'airport_shuttle'
+                                  : item.transit_to_next?.mode === 'train' ? 'train'
                                   : 'two_wheeler'}
                               </span>
                             </div>
@@ -286,6 +288,80 @@ export function ItineraryPage() {
                               )}
                             </div>
                           </div>
+
+                          {/* Transit Row between POI Cards */}
+                          {item.transit_to_next && (
+                            <div className="mt-2 pl-4 py-1.5 flex flex-wrap items-center gap-2 text-xs text-text-secondary border-l border-dashed border-border/80 ml-4 animate-in fade-in duration-300">
+                              <span className="material-symbols-outlined text-[16px] text-brand-blue shrink-0">
+                                {item.transit_to_next.mode === 'rental' ? 'directions_car' 
+                                  : item.transit_to_next.mode === 'walking' ? 'directions_walk' 
+                                  : item.transit_to_next.mode === 'bus' ? 'directions_bus'
+                                  : item.transit_to_next.mode === 'angkot' ? 'airport_shuttle'
+                                  : item.transit_to_next.mode === 'train' ? 'train'
+                                  : 'two_wheeler'}
+                              </span>
+                              <span className="font-semibold uppercase tracking-wider text-[9px] px-2 py-0.5 bg-surface-secondary border border-border rounded text-text-primary">
+                                {item.transit_to_next.mode === 'rental' ? 'Rental'
+                                  : item.transit_to_next.mode === 'walking' ? 'Jalan Kaki'
+                                  : item.transit_to_next.mode === 'bus' ? 'Bus Kota'
+                                  : item.transit_to_next.mode === 'angkot' ? 'Angkot'
+                                  : item.transit_to_next.mode === 'train' ? 'Kereta'
+                                  : 'Motor'}
+                              </span>
+                              <span>•</span>
+                              <span>{item.transit_to_next.duration_minutes || 15} Menit</span>
+
+                              {/* Transit Route Selector for Bus/Angkot/Train */}
+                              {['bus', 'angkot', 'train'].includes(item.transit_to_next.mode) && (
+                                <>
+                                  <span>•</span>
+                                  <span className="font-bold text-[9px] text-brand-blue uppercase">Rute Resmi:</span>
+                                  {isEditMode ? (
+                                    <select
+                                      value={item.transit_to_next.transport_route_id || ''}
+                                      onChange={(e) => {
+                                        const routeId = e.target.value;
+                                        const savedRoutes = localStorage.getItem('kotau_custom_transport_routes');
+                                        const customRoutes = savedRoutes ? JSON.parse(savedRoutes) : [];
+                                        const matchedRoute = customRoutes.find((r: any) => r.id === routeId);
+                                        
+                                        if (item.transit_to_next) {
+                                          updateItemDetails(day.id, item.id, {
+                                            transit_to_next: {
+                                              ...item.transit_to_next,
+                                              transport_route_id: routeId || null,
+                                              notes: matchedRoute ? `Menggunakan ${matchedRoute.route_name}` : null
+                                            }
+                                          });
+                                        }
+                                      }}
+                                      className="bg-surface border border-border rounded px-1.5 py-0.5 text-[10px] focus:outline-none focus:border-brand-blue cursor-pointer max-w-[150px] truncate"
+                                    >
+                                      <option value="">-- Pilih Rute --</option>
+                                      {(() => {
+                                        const savedRoutes = localStorage.getItem('kotau_custom_transport_routes');
+                                        const customRoutes = savedRoutes ? JSON.parse(savedRoutes) : [];
+                                        return customRoutes
+                                          .filter((r: any) => r.transport_type === (item.transit_to_next?.mode === 'angkot' ? 'angkot' : item.transit_to_next?.mode === 'train' ? 'train' : 'bus'))
+                                          .map((r: any) => (
+                                            <option key={r.id} value={r.id}>{r.route_name}</option>
+                                          ));
+                                      })()}
+                                    </select>
+                                  ) : (
+                                    <span className="font-bold text-text-primary text-[10px]">
+                                      {(() => {
+                                        const savedRoutes = localStorage.getItem('kotau_custom_transport_routes');
+                                        const customRoutes = savedRoutes ? JSON.parse(savedRoutes) : [];
+                                        const r = customRoutes.find((r: any) => r.id === item.transit_to_next?.transport_route_id);
+                                        return r ? r.route_name : 'Rute Standar';
+                                      })()}
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </motion.div>
                     ))

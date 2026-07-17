@@ -1,6 +1,8 @@
 import { Outlet } from 'react-router-dom'
+import { Suspense } from 'react'
 import { MapProvider, useMapContext } from '@/contexts/MapContext'
 import { KotaUMap } from '@/components/map/MapContainer'
+import { PageLoading } from '@/components/ui/PageLoading'
 
 /**
  * A global map layout that keeps the Map component mounted persistently.
@@ -18,9 +20,10 @@ export function MapLayout() {
           <GlobalMapConnector />
         </div>
         
-        {}
         <div className="absolute inset-0 z-10 pointer-events-none">
-          <Outlet />
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
         </div>
       </div>
     </MapProvider>

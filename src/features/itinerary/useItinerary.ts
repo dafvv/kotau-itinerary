@@ -186,7 +186,7 @@ export function useItinerary(initialData: Itinerary | null) {
     setItinerary(prev => {
       if (!prev) return prev;
 
-      const modes = ['car', 'walking', 'bus', 'rental'] as const;
+      const modes = ['car', 'walking', 'bus', 'angkot', 'train', 'rental'] as const;
 
       const newDays = prev.days.map(day => {
         if (day.id === dayId) {
