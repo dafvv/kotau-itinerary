@@ -35,8 +35,10 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('node_modules')) {
             if (id.includes('leaflet') || id.includes('react-leaflet')) return 'vendor-map'
+            if (id.includes('html2canvas') || id.includes('jspdf')) return 'vendor-pdf'
             if (id.includes('@supabase')) return 'vendor-supabase'
             if (id.includes('@tanstack') || id.includes('zustand')) return 'vendor-query'
+            if (id.includes('framer-motion')) return 'vendor-motion'
             if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) return 'vendor-react'
           }
         },

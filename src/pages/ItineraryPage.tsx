@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '@/features/auth/useAuth'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { EASE_OUT } from '@/lib/motion'
 import { useMapContext } from '@/contexts/MapContext'
@@ -12,6 +12,7 @@ import { useItinerary } from '@/features/itinerary/useItinerary'
 import { POISearchSidebar } from '@/features/itinerary/POISearchSidebar'
 import { ExportModal } from '@/features/itinerary/ExportModal'
 import { parsePostGISPoint } from '@/types/geo'
+import { handleImageError } from '@/lib/imageFallback'
 
 /**
  * Itinerary page — Full Screen Map with Right Floating Panel
@@ -19,6 +20,8 @@ import { parsePostGISPoint } from '@/types/geo'
 export function ItineraryPage() {
   const { isAuthenticated, profile } = useAuth()
   const queryClient = useQueryClient()
+  const location = useLocation()
+  const navigate = useNavigate()
   
   // 1. Fetch data
   const { data: initialItineraries, isLoading: isFetching } = useQuery({
@@ -47,12 +50,50 @@ export function ItineraryPage() {
       alert(`Gagal menyimpan itinerary: ${err.message || 'Terjadi kesalahan'}`)
     }
   })
-  
+
+  const processedPoiRef = useRef<string | null>(null)
   const isInitializedRef = useRef(false)
 
-  // Sync initial fetch to local state ONLY ONCE upon load
+  // Sync itinerary changes to localStorage so user changes persist across page reloads
+  useEffect(() => {
+    if (itinerary) {
+      localStorage.setItem('kotau_active_itinerary', JSON.stringify(itinerary))
+    }
+  }, [itinerary])
+
+  // Handle incoming POI added from ListingPage (runs ONCE per addition)
+  useEffect(() => {
+    const state = location.state as { addPoi?: POIMarker; targetDayIndex?: number; timestamp?: number } | null
+    if (!state?.addPoi || !itinerary || !itinerary.days || itinerary.days.length === 0) return
+
+    const key = `${state.addPoi.id}-${state.targetDayIndex ?? 0}-${state.timestamp ?? ''}`
+    if (processedPoiRef.current === key) return
+
+    processedPoiRef.current = key
+    const targetDayIndex = state.targetDayIndex ?? 0
+    const day = itinerary.days[targetDayIndex] || itinerary.days[0]
+    
+    addItemToDay(day.id, state.addPoi)
+    navigate('.', { replace: true, state: {} })
+  }, [location.state, itinerary, addItemToDay, navigate])
+
+  // Sync initial fetch / localStorage to local state ONLY ONCE upon load
   useEffect(() => {
     if (isInitializedRef.current || isFetching) return
+
+    const savedLocal = localStorage.getItem('kotau_active_itinerary')
+    if (savedLocal) {
+      try {
+        const parsed = JSON.parse(savedLocal)
+        if (parsed && parsed.days && parsed.days.length > 0) {
+          setItinerary(parsed)
+          isInitializedRef.current = true
+          return
+        }
+      } catch (err) {
+        console.warn('[KotaU] Failed to parse local active itinerary:', err)
+      }
+    }
 
     if (initialItineraries?.[0]) {
       setItinerary(initialItineraries[0])
@@ -314,25 +355,24 @@ export function ItineraryPage() {
                         <div className="flex-1 pb-4 group-last:pb-0 relative">
                           <div className="bg-surface-card rounded-lg border border-border p-3 shadow-sm hover:border-brand-blue/50 hover:shadow-md transition-all relative">
                             <div className="flex flex-col sm:flex-row gap-3">
-                              {item.poi_snapshot?.cover_image_url ? (
-                                <div className="w-full sm:w-20 h-16 shrink-0 rounded overflow-hidden border border-border relative">
-                                  <img 
-                                    src={item.poi_snapshot.cover_image_url} 
-                                    alt={item.title}
-                                    referrerPolicy="no-referrer"
-                                    onError={(e) => {
-                                      const target = e.currentTarget
-                                      target.onerror = null
-                                      target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-                                    }}
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                              ) : (
-                                <div className="w-full sm:w-20 h-16 shrink-0 rounded overflow-hidden border border-border relative bg-surface-secondary flex items-center justify-center">
-                                  <span className="material-symbols-outlined text-text-muted text-xl">landscape</span>
-                                </div>
-                              )}
+                              {(() => {
+                                const itemCoverImage = item.poi_snapshot?.cover_image_url || (item.poi_id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.poi_id) ? `https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/${item.poi_id}.jpg` : null)
+                                return itemCoverImage ? (
+                                  <div className="w-full sm:w-20 h-16 shrink-0 rounded overflow-hidden border border-border relative">
+                                    <img 
+                                      src={itemCoverImage} 
+                                      alt={item.title}
+                                      referrerPolicy="no-referrer"
+                                      onError={handleImageError}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </div>
+                                ) : (
+                                  <div className="w-full sm:w-20 h-16 shrink-0 rounded overflow-hidden border border-border relative bg-surface-secondary flex items-center justify-center">
+                                    <span className="material-symbols-outlined text-text-muted text-xl">landscape</span>
+                                  </div>
+                                )
+                              })()}
                               <div className="flex-1 min-w-0 flex flex-col justify-center">
                                 <h4 className="font-display font-bold text-sm text-text-primary leading-tight mb-1">{item.title}</h4>
                                 <div className="flex items-center gap-2 mb-1">

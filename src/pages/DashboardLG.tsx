@@ -29,6 +29,9 @@ export function DashboardLG() {
   // Landmark Form
   const [landmarkName, setLandmarkName] = useState('')
   const [landmarkCategory, setLandmarkCategory] = useState<'destination' | 'culinary' | 'accommodation' | 'transport' | 'activity' | 'shopping' | 'rental'>('destination')
+  const [landmarkCity, setLandmarkCity] = useState('Yogyakarta')
+  const [landmarkAddress, setLandmarkAddress] = useState('')
+  const [landmarkFee, setLandmarkFee] = useState('')
   const [landmarkDesc, setLandmarkDesc] = useState('')
   const [landmarkLat, setLandmarkLat] = useState('-7.8052')
   const [landmarkLng, setLandmarkLng] = useState('110.3647')
@@ -71,6 +74,9 @@ export function DashboardLG() {
       queryClient.invalidateQueries({ queryKey: ['pois'] })
       setShowForm(false)
       setLandmarkName('')
+      setLandmarkCity('Yogyakarta')
+      setLandmarkAddress('')
+      setLandmarkFee('')
       setLandmarkDesc('')
       setLandmarkCover('')
       alert('Landmark Resmi berhasil disimpan ke peta!')
@@ -123,11 +129,13 @@ export function DashboardLG() {
       id: `poi-custom-${Date.now()}`,
       name: landmarkName,
       category: landmarkCategory,
+      city: landmarkCity || 'Yogyakarta',
+      address: landmarkAddress || null,
+      entrance_fee: landmarkCategory === 'destination' ? (parseInt(landmarkFee) || 0) : null,
       location: { type: 'Point' as const, coordinates: [parseFloat(landmarkLng) || 110.364203, parseFloat(landmarkLat) || -7.805284] },
       rating: 5.0,
       cover_image_url: landmarkCover || null,
       description: landmarkDesc,
-      city: 'Yogyakarta',
       is_official: true // Official landmark tag
     }
     landmarkMutation.mutate(payload)
@@ -253,6 +261,37 @@ export function DashboardLG() {
                       ))}
                     </select>
                   </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-text-primary">Kota</label>
+                    <input required type="text" value={landmarkCity} onChange={e => setLandmarkCity(e.target.value)} placeholder="Contoh: Yogyakarta / Sleman / Bantul" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-text-primary">Alamat Lengkap</label>
+                    <input type="text" value={landmarkAddress} onChange={e => setLandmarkAddress(e.target.value)} placeholder="Contoh: Jl. Alun-Alun Utara, Kraton, Yogyakarta" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                  </div>
+
+                  {/* Entrance fee ONLY for Destinasi category */}
+                  {landmarkCategory === 'destination' && (
+                    <div className="space-y-1 md:col-span-2 bg-brand-red/5 p-4 rounded-xl border border-brand-red/20 animate-in fade-in duration-200">
+                      <label className="text-xs font-bold text-brand-red flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
+                        Biaya Tiket Masuk / Entrance Fee Resmi (Rp)
+                      </label>
+                      <input
+                        type="number"
+                        value={landmarkFee}
+                        onChange={e => setLandmarkFee(e.target.value)}
+                        placeholder="Contoh: 15000 (Isi 0 jika gratis / bebas tiket)"
+                        min="0"
+                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue outline-none"
+                      />
+                      <p className="text-[11px] text-text-muted mt-1">
+                        Berlaku khusus untuk kategori <strong>Destinasi Wisata</strong>. Tentukan retribusi/tiket resmi Pemda per orang (dalam Rupiah).
+                      </p>
+                    </div>
+                  )}
 
                   <div className="space-y-1 md:col-span-2">
                     <label className="text-xs font-bold text-text-primary">Keterangan Sejarah & Deskripsi Resmi</label>

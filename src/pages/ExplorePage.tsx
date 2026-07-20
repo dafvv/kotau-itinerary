@@ -8,6 +8,7 @@ import { POI_CATEGORY_LABELS } from '@/types/poi'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EASE_OUT } from '@/lib/motion'
+import { handleImageError } from '@/lib/imageFallback'
 
 const CATEGORIES: POICategory[] = ['destination', 'culinary', 'accommodation', 'transport', 'activity', 'shopping', 'rental']
 
@@ -102,11 +103,7 @@ export function ExplorePage() {
                         src={selectedPOI.cover_image_url}
                         alt={selectedPOI.name}
                         referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          const target = e.currentTarget
-                          target.onerror = null
-                          target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-                        }}
+                        onError={handleImageError}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -119,13 +116,28 @@ export function ExplorePage() {
                     </div>
                   </div>
                   <h2 className="font-display font-black text-2xl mb-2 text-text-primary leading-tight">{selectedPOI.name}</h2>
-                  <div className="flex items-center gap-2 mb-6 text-sm font-medium text-text-secondary">
+                  <div className="flex items-center gap-2 mb-4 text-sm font-medium text-text-secondary">
                     <span className="material-symbols-outlined text-[16px] text-accent-yellow fill-current" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                     {selectedPOI.rating !== null ? selectedPOI.rating.toFixed(1) : 'Belum ada rating'}
                     <span className="text-border">•</span>
                     <span className="material-symbols-outlined text-[16px]">location_on</span>
-                    Yogyakarta
+                    {selectedPOI.city || 'Yogyakarta'}
                   </div>
+
+                  {selectedPOI.category === 'destination' && (
+                    <div className="mb-6 p-3 bg-brand-blue/5 border border-brand-blue/20 rounded-xl flex items-center justify-between text-xs">
+                      <span className="font-bold text-text-secondary flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[16px] text-brand-blue">confirmation_number</span>
+                        Tiket Masuk:
+                      </span>
+                      <span className="font-bold text-brand-blue">
+                        {selectedPOI.entrance_fee && selectedPOI.entrance_fee > 0
+                          ? `Rp ${selectedPOI.entrance_fee.toLocaleString('id-ID')}`
+                          : 'Gratis / Bebas Tiket'}
+                      </span>
+                    </div>
+                  )}
+
                   <Link to={`/listing?id=${selectedPOI.id}`} className="w-full py-3.5 bg-brand-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-blue/90 shadow-md transition-colors">
                     <span className="material-symbols-outlined text-[18px]">info</span>
                     Lihat Detail Penuh
@@ -167,11 +179,7 @@ export function ExplorePage() {
                                 src={poi.cover_image_url}
                                 alt={poi.name}
                                 referrerPolicy="no-referrer"
-                                onError={(e) => {
-                                  const target = e.currentTarget
-                                  target.onerror = null
-                                  target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-                                }}
+                                onError={handleImageError}
                                 className="w-full h-full object-cover"
                               />
                             ) : (

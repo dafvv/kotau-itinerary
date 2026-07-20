@@ -7,6 +7,7 @@ import {
   fetchArticleComments,
   addArticleComment,
 } from '@/lib/api/articles'
+import { handleImageError } from '@/lib/imageFallback'
 
 interface Comment {
   id: string
@@ -80,7 +81,6 @@ function AvatarCircle({ name, src }: { name: string; src: string | null }) {
 export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
   const queryClient = useQueryClient()
 
-  // 1. Liked Query & Mutation
   const { data: liked = false } = useQuery({
     queryKey: ['article-liked', article.id],
     queryFn: () => checkIsArticleLiked(article.id),
@@ -106,7 +106,6 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
     likeMutation.mutate()
   }
 
-  // 2. Comments Query & Mutation
   const { data: localComments = article.comments ?? [] } = useQuery({
     queryKey: ['article-comments', article.id],
     queryFn: () => fetchArticleComments(article.id),
@@ -180,11 +179,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
               src={article.cover_image_url}
               alt={article.title}
               referrerPolicy="no-referrer"
-              onError={(e) => {
-                const target = e.currentTarget
-                target.onerror = null
-                target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-              }}
+              onError={handleImageError}
               className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
               loading="lazy"
             />
@@ -295,11 +290,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
                     src={article.cover_image_url}
                     alt={article.title}
                     referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      const target = e.currentTarget
-                      target.onerror = null
-                      target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-                    }}
+                    onError={handleImageError}
                     className="w-full h-full object-cover"
                   />
                 </div>

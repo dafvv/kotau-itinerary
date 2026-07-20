@@ -66,6 +66,8 @@ export interface POI {
   images: string[]
   rating: number | null
   rating_count: number
+  /** Entrance fee (Tiket Masuk) in IDR — applicable for 'destination' category */
+  entrance_fee?: number | null
   /** Google Maps Place ID — for "Open in Google Maps" feature (F07) */
   google_place_id: string | null
   created_by: string | null
@@ -84,6 +86,9 @@ export interface POIMarker {
   rating: number | null
   cover_image_url: string | null
   description?: string | null
+  city?: string
+  address?: string | null
+  entrance_fee?: number | null
 }
 
 export type CreatePOIPayload = Omit<

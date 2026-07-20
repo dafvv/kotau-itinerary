@@ -1,5 +1,6 @@
 import type { POIMarker } from '@/types/poi'
 import { POI_CATEGORY_COLORS, POI_CATEGORY_LABELS } from '@/types/poi'
+import { handleImageError } from '@/lib/imageFallback'
 
 interface POIPopupProps {
   poi: POIMarker
@@ -25,11 +26,7 @@ export function POIPopup({ poi }: POIPopupProps) {
             src={poi.cover_image_url}
             alt={`Foto ${poi.name}`}
             referrerPolicy="no-referrer"
-            onError={(e) => {
-              const target = e.currentTarget
-              target.onerror = null
-              target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-            }}
+            onError={handleImageError}
             className="w-full h-28 object-cover"
             loading="lazy"
           />
@@ -48,8 +45,7 @@ export function POIPopup({ poi }: POIPopupProps) {
       <h3 className="font-display font-bold text-sm text-text-primary leading-tight mb-1">
         {poi.name}
       </h3>
-
-      {}
+      {/* Rating */}
       {poi.rating !== null && (
         <div className="flex items-center gap-1 text-xs text-text-secondary mb-1">
           <svg
@@ -61,6 +57,13 @@ export function POIPopup({ poi }: POIPopupProps) {
             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
           </svg>
           <span>{poi.rating.toFixed(1)}</span>
+        </div>
+      )}
+
+      {/* Entrance Fee for Destination */}
+      {poi.category === 'destination' && (
+        <div className="text-[11px] font-medium text-text-secondary mt-1 border-t border-border/50 pt-1">
+          Tiket: <span className="font-bold text-brand-blue">{poi.entrance_fee && poi.entrance_fee > 0 ? `Rp ${poi.entrance_fee.toLocaleString('id-ID')}` : 'Gratis'}</span>
         </div>
       )}
     </div>

@@ -6,6 +6,7 @@ import { fetchItineraries } from '@/lib/api/itinerary'
 import { fetchSavedPOIs } from '@/lib/api/saved'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
 import type { POIMarker } from '@/types/poi'
+import { handleImageError } from '@/lib/imageFallback'
 
 type AccountTab = 'itinerary' | 'disimpan' | 'artikel' | 'pengaturan'
 
@@ -29,11 +30,7 @@ function SavedPOIDetailModal({
               src={poi.cover_image_url}
               alt={poi.name}
               referrerPolicy="no-referrer"
-              onError={(e) => {
-                const target = e.currentTarget
-                target.onerror = null
-                target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-              }}
+              onError={handleImageError}
               className="w-full h-full object-cover"
             />
           ) : (
@@ -112,15 +109,37 @@ export function AccountPage() {
   const [lcPhone, setLcPhone] = useState('')
   const [lcTos, setLcTos] = useState(false)
 
-  // Mock settings state variables
-  const [emailNotif, setEmailNotif] = useState(true)
-  const [guideUpdates, setGuideUpdates] = useState(false)
-  const [publicLocation, setPublicLocation] = useState(true)
+  // Persistent settings state variables
+  const [emailNotif, setEmailNotif] = useState(() => {
+    const saved = localStorage.getItem('kotau_settings')
+    return saved ? JSON.parse(saved).emailNotif ?? true : true
+  })
+  const [guideUpdates, setGuideUpdates] = useState(() => {
+    const saved = localStorage.getItem('kotau_settings')
+    return saved ? JSON.parse(saved).guideUpdates ?? false : false
+  })
+  const [publicLocation, setPublicLocation] = useState(() => {
+    const saved = localStorage.getItem('kotau_settings')
+    return saved ? JSON.parse(saved).publicLocation ?? true : true
+  })
+
+  const updateSetting = (key: string, val: boolean) => {
+    const saved = localStorage.getItem('kotau_settings')
+    const current = saved ? JSON.parse(saved) : {}
+    const updated = { ...current, [key]: val }
+    localStorage.setItem('kotau_settings', JSON.stringify(updated))
+  }
 
   useEffect(() => {
     const tab = (location.state as any)?.tab
     if (tab) setActiveTab(tab)
   }, [location.state])
+
+  const { data: savedListings = [] } = useQuery({
+    queryKey: ['saved-pois'],
+    queryFn: fetchSavedPOIs,
+    enabled: isAuthenticated,
+  })
 
   if (!isAuthenticated) {
     return (
@@ -138,11 +157,6 @@ export function AccountPage() {
     lg: 'Instansi Pemerintah (LG)',
   }
 
-  const { data: savedListings = [] } = useQuery({
-    queryKey: ['saved-pois'],
-    queryFn: fetchSavedPOIs,
-  })
-
   const tabs: { id: AccountTab; label: string; icon: string }[] = [
     { id: 'itinerary', label: 'Itinerary', icon: 'route' },
     { id: 'disimpan',  label: 'Disimpan',  icon: 'bookmark' },
@@ -150,9 +164,18 @@ export function AccountPage() {
     { id: 'pengaturan', label: 'Pengaturan', icon: 'settings' }
   ]
 
+  const handleClearSearchHistory = () => {
+    localStorage.removeItem('kotau_search_history')
+    alert('Riwayat pencarian berhasil dibersihkan!')
+  }
+
   const handleDemoReset = async () => {
-    if (confirm('Apakah Anda yakin ingin keluar dari akun ini?')) {
+    if (confirm('Apakah Anda yakin ingin mereset semua data demo, custom POI, dan keluar dari akun ini?')) {
+      localStorage.removeItem('kotau_custom_pois')
+      localStorage.removeItem('kotau_settings')
+      localStorage.removeItem('kotau_search_history')
       await logout()
+      alert('Semua data demo berhasil di-reset!')
     }
   }
 
@@ -448,11 +471,7 @@ export function AccountPage() {
                             src={poi.cover_image_url}
                             alt={poi.name}
                             referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              const target = e.currentTarget
-                              target.onerror = null
-                              target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-                            }}
+                            onError={handleImageError}
                             className="w-full h-full object-cover"
                           />
                         ) : (
@@ -524,7 +543,15 @@ export function AccountPage() {
                     <p className="text-xs font-bold text-text-primary">Notifikasi Email</p>
                     <p className="text-[10px] text-text-secondary mt-0.5">Dapatkan rangkuman perjalanan mingguan.</p>
                   </div>
-                  <input type="checkbox" checked={emailNotif} onChange={(e) => setEmailNotif(e.target.checked)} className="rounded border-border text-brand-blue focus:ring-brand-blue/20" />
+                  <input
+                    type="checkbox"
+                    checked={emailNotif}
+                    onChange={(e) => {
+                      setEmailNotif(e.target.checked)
+                      updateSetting('emailNotif', e.target.checked)
+                    }}
+                    className="rounded border-border text-brand-blue focus:ring-brand-blue/20 cursor-pointer"
+                  />
                 </label>
 
                 <label className="flex items-center justify-between cursor-pointer">
@@ -532,7 +559,15 @@ export function AccountPage() {
                     <p className="text-xs font-bold text-text-primary">Pembaruan Panduan Kota</p>
                     <p className="text-[10px] text-text-secondary mt-0.5">Dapatkan notifikasi jika ada rute resmi baru.</p>
                   </div>
-                  <input type="checkbox" checked={guideUpdates} onChange={(e) => setGuideUpdates(e.target.checked)} className="rounded border-border text-brand-blue focus:ring-brand-blue/20" />
+                  <input
+                    type="checkbox"
+                    checked={guideUpdates}
+                    onChange={(e) => {
+                      setGuideUpdates(e.target.checked)
+                      updateSetting('guideUpdates', e.target.checked)
+                    }}
+                    className="rounded border-border text-brand-blue focus:ring-brand-blue/20 cursor-pointer"
+                  />
                 </label>
               </div>
 
@@ -548,12 +583,23 @@ export function AccountPage() {
                     <p className="text-xs font-bold text-text-primary">Bagikan Lokasi Publik</p>
                     <p className="text-[10px] text-text-secondary mt-0.5">Izinkan kontributor melihat kota asal Anda.</p>
                   </div>
-                  <input type="checkbox" checked={publicLocation} onChange={(e) => setPublicLocation(e.target.checked)} className="rounded border-border text-brand-blue focus:ring-brand-blue/20" />
+                  <input
+                    type="checkbox"
+                    checked={publicLocation}
+                    onChange={(e) => {
+                      setPublicLocation(e.target.checked)
+                      updateSetting('publicLocation', e.target.checked)
+                    }}
+                    className="rounded border-border text-brand-blue focus:ring-brand-blue/20 cursor-pointer"
+                  />
                 </label>
 
                 <div className="pt-2">
                   <p className="text-xs font-bold text-text-primary mb-1">Riwayat Pencarian</p>
-                  <button className="px-3 py-1.5 border border-border hover:bg-surface-secondary text-text-secondary font-bold text-[10px] rounded-lg transition-colors cursor-pointer">
+                  <button
+                    onClick={handleClearSearchHistory}
+                    className="px-3 py-1.5 border border-border hover:bg-surface-secondary text-text-secondary font-bold text-[10px] rounded-lg transition-colors cursor-pointer"
+                  >
                     Hapus Riwayat
                   </button>
                 </div>

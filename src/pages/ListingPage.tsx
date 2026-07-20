@@ -5,9 +5,10 @@ import { checkIsPOISaved, toggleSavePOI } from '@/lib/api/saved'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
 import { parsePostGISPoint } from '@/types/geo'
 import { useMapContext } from '@/contexts/MapContext'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { EASE_OUT } from '@/lib/motion'
+import { handleImageError, DEFAULT_IMAGE_FALLBACK } from '@/lib/imageFallback'
 
 /**
  * Listing page (POI Detail) — Full Screen Map with Floating Detail Card
@@ -39,6 +40,9 @@ export function ListingPage() {
     }
   })
 
+  const [showItinModal, setShowItinModal] = useState(false)
+  const [selectedDayNumber, setSelectedDayNumber] = useState(1)
+
   useEffect(() => {
     if (poi) {
       const latLng = parsePostGISPoint(poi.location)
@@ -47,6 +51,27 @@ export function ListingPage() {
       setPois([poi])
     }
   }, [poi, setCenter, setZoom, setPois])
+
+  const handleOpenDirections = () => {
+    if (!poi) return
+    const dest = poi.address
+      ? `${poi.name}, ${poi.address}`
+      : `${poi.name}, ${poi.city || 'Yogyakarta'}`
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`, '_blank', 'noopener,noreferrer')
+  }
+
+  const handleConfirmAddToItinerary = () => {
+    if (!poi) return
+    setShowItinModal(false)
+    alert(`Berhasil menambahkan "${poi.name}" ke Hari ${selectedDayNumber}!`)
+    navigate('/itinerary', {
+      state: {
+        addPoi: poi,
+        targetDayIndex: selectedDayNumber - 1,
+        timestamp: Date.now()
+      }
+    })
+  }
 
   if (isLoading) {
     return (
@@ -65,7 +90,7 @@ export function ListingPage() {
     )
   }
 
-  const coverImage = poi.cover_image_url || 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&q=80&w=1000'
+  const coverImage = poi.cover_image_url || DEFAULT_IMAGE_FALLBACK
 
   return (
     <div className="relative w-full h-full overflow-hidden">
@@ -88,11 +113,7 @@ export function ListingPage() {
                 src={coverImage}
                 alt={poi.name}
                 referrerPolicy="no-referrer"
-                onError={(e) => {
-                  const target = e.currentTarget
-                  target.onerror = null
-                  target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-                }}
+                onError={handleImageError}
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -141,41 +162,55 @@ export function ListingPage() {
                 </h1>
                 <div className="flex items-center gap-1 mt-1 text-white/90 text-xs font-medium">
                   <span className="material-symbols-outlined text-[14px]">location_on</span>
-                  Yogyakarta, Indonesia
+                  {poi.address ? `${poi.address}, ${poi.city || 'Yogyakarta'}` : `${poi.city || 'Yogyakarta'}, Indonesia`}
                 </div>
               </div>
             </div>
 
-            {}
             <div className="p-5 flex flex-col gap-6">
               
-              {}
               <div className="flex gap-2">
-                <button className="flex-1 py-3 bg-brand-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-blue/90 shadow-md transition-transform active:scale-95 cursor-pointer">
+                <button
+                  onClick={handleOpenDirections}
+                  className="flex-1 py-3 bg-brand-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-blue/90 shadow-md transition-transform active:scale-95 cursor-pointer"
+                >
                   <span className="material-symbols-outlined text-[18px]">directions</span>
                   Rute
                 </button>
-                <button className="flex-1 py-3 bg-surface border border-border text-text-primary rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-surface-secondary shadow-sm transition-transform active:scale-95 cursor-pointer">
+                <button
+                  onClick={() => setShowItinModal(true)}
+                  className="flex-1 py-3 bg-surface border border-border text-text-primary rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-surface-secondary shadow-sm transition-transform active:scale-95 cursor-pointer"
+                >
                   <span className="material-symbols-outlined text-[18px]">add</span>
                   Ke Itinerary
                 </button>
               </div>
 
-              {}
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-surface-secondary rounded-xl p-4 border border-border/50 flex flex-col">
                   <span className="material-symbols-outlined text-accent-orange mb-2">schedule</span>
-                  <span className="text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1">Jam Buka</span>
-                  <span className="font-bold text-sm text-text-primary">08:00 - 16:00</span>
+                  <span className="text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1">Jam Operasional</span>
+                  <span className="font-bold text-sm text-text-primary">08:00 - 17:00 WIB</span>
                 </div>
-                <div className="bg-surface-secondary rounded-xl p-4 border border-border/50 flex flex-col">
-                  <span className="material-symbols-outlined text-brand-blue mb-2">payments</span>
-                  <span className="text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1">Tiket Masuk</span>
-                  <span className="font-bold text-sm text-text-primary">Rp 25.000</span>
-                </div>
+                {poi.category === 'destination' ? (
+                  <div className="bg-surface-secondary rounded-xl p-4 border border-border/50 flex flex-col">
+                    <span className="material-symbols-outlined text-brand-blue mb-2">confirmation_number</span>
+                    <span className="text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1">Tiket Masuk</span>
+                    <span className="font-bold text-sm text-text-primary">
+                      {poi.entrance_fee && poi.entrance_fee > 0
+                        ? `Rp ${poi.entrance_fee.toLocaleString('id-ID')}`
+                        : 'Gratis / Bebas Tiket'}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="bg-surface-secondary rounded-xl p-4 border border-border/50 flex flex-col">
+                    <span className="material-symbols-outlined text-brand-blue mb-2">category</span>
+                    <span className="text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1">Kategori</span>
+                    <span className="font-bold text-sm text-text-primary">{POI_CATEGORY_LABELS[poi.category]}</span>
+                  </div>
+                )}
               </div>
 
-              {}
               <div>
                 <h3 className="font-display font-black text-lg text-text-primary mb-3">Tentang</h3>
                 <p className="text-text-secondary text-sm leading-relaxed">
@@ -194,6 +229,62 @@ export function ListingPage() {
           </div>
         </motion.div>
       </div>
+
+      {/* Add to Itinerary Modal */}
+      {showItinModal && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 pointer-events-auto">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200" onClick={() => setShowItinModal(false)} />
+          <div className="relative w-full max-w-sm bg-surface-card border border-border rounded-2xl shadow-2xl overflow-hidden p-6 animate-in fade-in slide-in-from-bottom-6 duration-300">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display font-black text-lg text-text-primary flex items-center gap-2">
+                <span className="material-symbols-outlined text-brand-blue">add_location</span>
+                Tambah ke Itinerary
+              </h3>
+              <button onClick={() => setShowItinModal(false)} className="w-8 h-8 rounded-full bg-surface-secondary flex items-center justify-center hover:bg-border transition-colors cursor-pointer">
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <p className="text-xs text-text-secondary mb-4">
+              Pilih hari untuk menambahkan <strong>{poi.name}</strong> ke perencana perjalanan Anda:
+            </p>
+
+            <div className="space-y-2 mb-6">
+              {[1, 2, 3].map((dayNum) => (
+                <button
+                  key={dayNum}
+                  onClick={() => setSelectedDayNumber(dayNum)}
+                  className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
+                    selectedDayNumber === dayNum
+                      ? 'border-brand-blue bg-brand-blue/10 text-brand-blue font-bold'
+                      : 'border-border bg-surface text-text-primary hover:bg-surface-secondary'
+                  }`}
+                >
+                  <span className="text-sm font-bold">Hari {dayNum}</span>
+                  {selectedDayNumber === dayNum && (
+                    <span className="material-symbols-outlined text-[18px] text-brand-blue">check_circle</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                onClick={() => setShowItinModal(false)}
+                className="flex-1 py-2.5 border border-border rounded-full font-bold text-xs text-text-secondary hover:bg-surface-secondary"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleConfirmAddToItinerary}
+                className="flex-1 py-2.5 bg-brand-blue text-white rounded-full font-bold text-xs hover:bg-brand-blue/90 shadow-md"
+              >
+                Tambahkan
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

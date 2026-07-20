@@ -35,6 +35,9 @@ export function DashboardLC() {
   // Landmark Form
   const [landmarkName, setLandmarkName] = useState('')
   const [landmarkCategory, setLandmarkCategory] = useState<'destination' | 'culinary' | 'accommodation' | 'transport' | 'activity' | 'shopping' | 'rental'>('destination')
+  const [landmarkCity, setLandmarkCity] = useState('Yogyakarta')
+  const [landmarkAddress, setLandmarkAddress] = useState('')
+  const [landmarkFee, setLandmarkFee] = useState('')
   const [landmarkDesc, setLandmarkDesc] = useState('')
   const [landmarkLat, setLandmarkLat] = useState('-7.7956')
   const [landmarkLng, setLandmarkLng] = useState('110.3695')
@@ -81,14 +84,28 @@ export function DashboardLC() {
   })
 
   const landmarkMutation = useMutation({
-    mutationFn: (payload: any) => addCustomPOI(payload),
+    mutationFn: async (payload: any) => {
+      try {
+        await addCustomPOI(payload)
+      } catch (err) {
+        console.warn('Supabase POI insert failed, saving to local storage fallback:', err)
+      }
+      const saved = localStorage.getItem('kotau_custom_pois')
+      const customPois = saved ? JSON.parse(saved) : []
+      customPois.unshift(payload)
+      localStorage.setItem('kotau_custom_pois', JSON.stringify(customPois))
+      return payload
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pois'] })
       setShowForm(false)
       setLandmarkName('')
+      setLandmarkCity('Yogyakarta')
+      setLandmarkAddress('')
+      setLandmarkFee('')
       setLandmarkDesc('')
       setLandmarkCover('')
-      alert('Landmark/Destinasi baru berhasil disimpan ke peta!')
+      alert('Landmark / POI baru berhasil didaftarkan!')
     }
   })
 
@@ -165,11 +182,13 @@ export function DashboardLC() {
       id: `poi-custom-${Date.now()}`,
       name: landmarkName,
       category: landmarkCategory,
+      city: landmarkCity || 'Yogyakarta',
+      address: landmarkAddress || null,
+      entrance_fee: landmarkCategory === 'destination' ? (parseInt(landmarkFee) || 0) : null,
       location: { type: 'Point' as const, coordinates: [parseFloat(landmarkLng) || 110.365839, parseFloat(landmarkLat) || -7.792784] },
       rating: 5.0,
       cover_image_url: landmarkCover || null,
       description: landmarkDesc,
-      city: 'Yogyakarta'
     }
     landmarkMutation.mutate(payload)
   }
@@ -331,6 +350,37 @@ export function DashboardLC() {
                       ))}
                     </select>
                   </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-text-primary">Kota</label>
+                    <input required type="text" value={landmarkCity} onChange={e => setLandmarkCity(e.target.value)} placeholder="Contoh: Yogyakarta / Sleman / Bantul" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-text-primary">Alamat Lengkap</label>
+                    <input type="text" value={landmarkAddress} onChange={e => setLandmarkAddress(e.target.value)} placeholder="Contoh: Jl. Rotowijan No.1, Panembahan, Kraton" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                  </div>
+
+                  {/* Entrance fee ONLY for Destinasi category */}
+                  {landmarkCategory === 'destination' && (
+                    <div className="space-y-1 md:col-span-2 bg-brand-blue/5 p-4 rounded-xl border border-brand-blue/20 animate-in fade-in duration-200">
+                      <label className="text-xs font-bold text-brand-blue flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
+                        Biaya Tiket Masuk / Entrance Fee (Rp)
+                      </label>
+                      <input
+                        type="number"
+                        value={landmarkFee}
+                        onChange={e => setLandmarkFee(e.target.value)}
+                        placeholder="Contoh: 15000 (Isi 0 jika gratis / bebas tiket)"
+                        min="0"
+                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue outline-none"
+                      />
+                      <p className="text-[11px] text-text-muted mt-1">
+                        Berlaku khusus untuk kategori <strong>Destinasi Wisata</strong>. Tentukan nominal tiket per orang (dalam Rupiah).
+                      </p>
+                    </div>
+                  )}
 
                   <div className="space-y-1 md:col-span-2">
                     <label className="text-xs font-bold text-text-primary">Deskripsi Singkat</label>

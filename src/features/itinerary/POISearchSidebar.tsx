@@ -7,6 +7,7 @@ import type { POIMarker, POICategory } from '@/types/poi';
 import { POI_CATEGORY_LABELS } from '@/types/poi';
 import { useDebounce } from '@/hooks/useDebounce';
 import { CardSkeleton } from '@/components/ui/Skeleton';
+import { handleImageError } from '@/lib/imageFallback';
 
 interface POISearchSidebarProps {
   isOpen: boolean;
@@ -138,11 +139,7 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
                         src={poi.cover_image_url}
                         alt={poi.name}
                         referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          const target = e.currentTarget
-                          target.onerror = null
-                          target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
-                        }}
+                        onError={handleImageError}
                         className="w-16 h-16 object-cover rounded-lg shrink-0"
                       />
                     ) : (

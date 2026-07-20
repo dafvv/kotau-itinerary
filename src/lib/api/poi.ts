@@ -7,7 +7,7 @@ export async function fetchPOIs(
 ): Promise<POIMarker[]> {
   let query = supabase
     .from('pois')
-    .select('id, name, category, location, rating, cover_image_url, address, city')
+    .select('id, name, category, location, rating, cover_image_url, address, city, entrance_fee')
 
   if (searchQuery) {
     query = query.ilike('name', `%${searchQuery}%`)
@@ -28,7 +28,7 @@ export async function fetchPOIs(
 export async function fetchPOIById(id: string): Promise<POIMarker | null> {
   const { data, error } = await supabase
     .from('pois')
-    .select('id, name, category, location, rating, cover_image_url, description, address, city')
+    .select('id, name, category, location, rating, cover_image_url, description, address, city, entrance_fee')
     .eq('id', id)
     .maybeSingle()
 
@@ -45,6 +45,7 @@ export async function addCustomPOI(payload: {
   category: POICategory
   city: string
   address?: string
+  entrance_fee?: number | null
   location: { type: 'Point'; coordinates: [number, number] }
   cover_image_url?: string | null
   description?: string
@@ -59,12 +60,13 @@ export async function addCustomPOI(payload: {
       category: payload.category,
       city: payload.city,
       address: payload.address || null,
+      entrance_fee: payload.category === 'destination' ? (payload.entrance_fee ?? 0) : null,
       location: `POINT(${payload.location.coordinates[0]} ${payload.location.coordinates[1]})`,
       cover_image_url: payload.cover_image_url || null,
       description: payload.description || null,
       created_by: createdBy,
     })
-    .select('id, name, category, location, rating, cover_image_url')
+    .select('id, name, category, location, rating, cover_image_url, address, city, entrance_fee')
     .single()
 
   if (error) {

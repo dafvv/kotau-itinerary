@@ -7,6 +7,8 @@ import avatarBudi from '../assets/images/avatar-budi.webp'
 import avatarSiti from '../assets/images/avatar-siti.webp'
 import avatarAgus from '../assets/images/avatar-agus.webp'
 
+import { handleImageError } from '@/lib/imageFallback'
+
 const cardVariants = {
   hidden: { opacity: 0, y: 40, scale: 0.98 },
   visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6 } }
@@ -299,7 +301,7 @@ export function HomePage() {
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="md:col-span-1 min-h-[400px] rounded-[32px] overflow-hidden relative group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"
           >
-            <img src="https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000003.jpg" alt="Artikel Perjalanan" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            <img src="https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000003.jpg" alt="Artikel Perjalanan" referrerPolicy="no-referrer" onError={handleImageError} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
             <div className="absolute inset-0 p-8 md:p-10 flex flex-col justify-end">
               <span className="inline-block px-3 py-1 bg-brand-red text-white text-[10px] font-bold tracking-widest uppercase rounded mb-3 w-fit shadow-sm">CERITA KOMUNITAS</span>
