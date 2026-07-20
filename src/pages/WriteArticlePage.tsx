@@ -1,27 +1,55 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useAuth } from '@/features/auth/useAuth'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createArticle } from '@/lib/api/articles'
+import { uploadImageToSupabase } from '@/lib/api/storage'
 import type { CreateArticlePayload } from '@/types/article'
 
 export function WriteArticlePage() {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   
   const [title, setTitle] = useState('')
   const [excerpt, setExcerpt] = useState('')
   const [content, setContent] = useState('')
+  const [coverImageUrl, setCoverImageUrl] = useState('https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80')
+  const [city, setCity] = useState('Yogyakarta')
+  const [tagInput, setTagInput] = useState('Wisata')
+  const [isUploading, setIsUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   
   const location = useLocation()
   
   const returnTo = location.state?.returnTo || '/account'
   const returnState = returnTo === '/account' ? { tab: 'artikel' } : undefined
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setIsUploading(true)
+    setUploadError(null)
+
+    try {
+      // Compress to WebP & Upload to Supabase Storage articles bucket
+      const cdnUrl = await uploadImageToSupabase(file, 'articles')
+      setCoverImageUrl(cdnUrl)
+    } catch (err: any) {
+      console.error('Upload error:', err)
+      setUploadError(err.message || 'Gagal mengunggah dan mengompresi gambar.')
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
   const mutation = useMutation({
     mutationFn: (payload: CreateArticlePayload) => createArticle(payload),
     onSuccess: () => {
-      navigate(returnTo, { state: returnState, replace: true })
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
+      navigate('/articles', { replace: true })
     }
   })
 
@@ -40,15 +68,14 @@ export function WriteArticlePage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     
-    // Simulate converting simple text to structured content block
     const payload: CreateArticlePayload = {
       title,
       excerpt,
       content: [{ id: 'b1', type: 'paragraph', text: content }],
-      cover_image_url: null,
+      cover_image_url: coverImageUrl || 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80',
       status: 'published',
-      city: 'Yogyakarta',
-      cities: ['Yogyakarta'],
+      city,
+      cities: [city],
       tag_ids: [],
     }
     
@@ -56,8 +83,9 @@ export function WriteArticlePage() {
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto p-4 sm:p-6 lg:p-8 pt-24 lg:pt-28 min-h-[calc(100vh-64px)]">
-      <div className="mb-8">
+    <div className="w-full h-[100dvh] overflow-y-auto bg-surface scrollbar-thin">
+      <div className="w-full max-w-3xl mx-auto p-4 sm:p-6 lg:p-8 pt-24 lg:pt-28 pb-24 min-h-[calc(100vh-64px)]">
+        <div className="mb-8">
         <h1 className="font-display font-black text-3xl text-text-primary mb-2">
           Tulis Cerita
         </h1>
@@ -67,6 +95,61 @@ export function WriteArticlePage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Cover Image Input with Live Preview & WebP File Upload */}
+        <div className="space-y-3">
+          <label className="text-sm font-bold text-text-primary flex items-center justify-between">
+            <span>Gambar Sampul (Cover Image)</span>
+            <span className="text-xs font-semibold text-brand-blue bg-brand-blue/10 px-2 py-0.5 rounded-md">Auto-WebP 80%</span>
+          </label>
+
+          {/* Upload Button + File Input */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className="px-5 py-3 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 hover:bg-brand-blue/10 text-brand-blue font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-lg">upload_file</span>
+              {isUploading ? 'Mengompresi WebP & Uploading...' : 'Unggah Foto dari Perangkat'}
+            </button>
+            <span className="text-xs text-text-muted text-center sm:text-left">atau masukkan URL gambar di bawah</span>
+          </div>
+
+          {uploadError && (
+            <p className="text-xs font-semibold text-red-500">{uploadError}</p>
+          )}
+
+          <input
+            id="coverImageUrl"
+            type="url"
+            required
+            value={coverImageUrl}
+            onChange={e => setCoverImageUrl(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all text-sm"
+            placeholder="https://images.unsplash.com/..."
+          />
+
+          {coverImageUrl && (
+            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-surface-secondary border border-border mt-2 shadow-sm group">
+              <img src={coverImageUrl} alt="Preview Sampul" className="w-full h-full object-cover" />
+              {isUploading && (
+                <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center text-white font-bold text-sm">
+                  Mengompresi ke WebP & Mengunggah...
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Title */}
         <div className="space-y-1">
           <label htmlFor="title" className="text-sm font-bold text-text-primary">Judul Artikel</label>
           <input
@@ -80,6 +163,39 @@ export function WriteArticlePage() {
           />
         </div>
 
+        {/* City & Tag Dropdowns */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <label htmlFor="city" className="text-sm font-bold text-text-primary">Kota / Wilayah</label>
+            <select
+              id="city"
+              value={city}
+              onChange={e => setCity(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all cursor-pointer"
+            >
+              <option value="Yogyakarta">Yogyakarta</option>
+              <option value="Sleman">Sleman</option>
+              <option value="Bantul">Bantul</option>
+              <option value="Kulon Progo">Kulon Progo</option>
+              <option value="Gunungkidul">Gunungkidul</option>
+              <option value="Magelang">Magelang</option>
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="tag" className="text-sm font-bold text-text-primary">Kategori / Tag</label>
+            <input
+              id="tag"
+              type="text"
+              value={tagInput}
+              onChange={e => setTagInput(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all"
+              placeholder="Contoh: Sejarah, Kuliner, Alam"
+            />
+          </div>
+        </div>
+
+        {/* Excerpt */}
         <div className="space-y-1">
           <label htmlFor="excerpt" className="text-sm font-bold text-text-primary">Ringkasan (Excerpt)</label>
           <textarea
@@ -93,6 +209,7 @@ export function WriteArticlePage() {
           />
         </div>
 
+        {/* Content */}
         <div className="space-y-1">
           <label htmlFor="content" className="text-sm font-bold text-text-primary">Isi Cerita</label>
           <textarea
@@ -100,12 +217,13 @@ export function WriteArticlePage() {
             required
             value={content}
             onChange={e => setContent(e.target.value)}
-            rows={12}
+            rows={10}
             className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all"
             placeholder="Tulis detail ceritamu di sini..."
           />
         </div>
 
+        {/* Action Buttons */}
         <div className="pt-4 flex justify-end gap-3 border-t border-border/50">
           <button
             type="button"
@@ -123,12 +241,13 @@ export function WriteArticlePage() {
           <button 
             type="submit" 
             disabled={mutation.isPending}
-            className="px-8 py-3 bg-brand-blue text-white rounded-full font-bold hover:bg-brand-blue/90 transition-transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-8 py-3 bg-brand-blue text-white rounded-full font-bold hover:bg-brand-blue/90 transition-transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
           >
             {mutation.isPending ? 'Menerbitkan...' : 'Terbitkan Cerita'}
           </button>
         </div>
       </form>
     </div>
-  )
+  </div>
+)
 }

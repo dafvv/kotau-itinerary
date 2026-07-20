@@ -83,6 +83,7 @@ export interface POIMarker {
   location: PostGISPoint
   rating: number | null
   cover_image_url: string | null
+  description?: string | null
 }
 
 export type CreatePOIPayload = Omit<

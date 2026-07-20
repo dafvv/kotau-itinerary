@@ -134,7 +134,17 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
                     onClick={() => onSelectPOI(poi)}
                   >
                     {poi.cover_image_url ? (
-                      <img src={poi.cover_image_url} alt={poi.name} className="w-16 h-16 object-cover rounded-lg shrink-0" />
+                      <img
+                        src={poi.cover_image_url}
+                        alt={poi.name}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          const target = e.currentTarget
+                          target.onerror = null
+                          target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+                        }}
+                        className="w-16 h-16 object-cover rounded-lg shrink-0"
+                      />
                     ) : (
                       <div className="w-16 h-16 bg-surface-secondary rounded-lg flex items-center justify-center shrink-0">
                         <span className="material-symbols-outlined text-text-muted">landscape</span>

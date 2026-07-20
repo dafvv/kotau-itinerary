@@ -61,11 +61,12 @@ function sortArticles(articles: any[], filter: FeedFilter): any[] {
         new Date(b.published_at ?? 0).getTime() - new Date(a.published_at ?? 0).getTime()
       )
 
-    case 'top':
-      // Only current month articles, sorted by like_count desc
-      return sorted
-        .filter(a => isSameMonth(a.published_at))
-        .sort((a, b) => b.like_count - a.like_count)
+    case 'top': {
+      // Current month articles sorted by like_count, falling back to all articles if none in current month
+      const thisMonth = sorted.filter(a => isSameMonth(a.published_at))
+      const list = thisMonth.length > 0 ? thisMonth : sorted
+      return list.sort((a, b) => (b.like_count || 0) - (a.like_count || 0))
+    }
 
     case 'hot': {
       const score = (a: any) =>

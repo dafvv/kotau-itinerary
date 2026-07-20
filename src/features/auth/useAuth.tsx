@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useState, useEffect, type ReactNode } from 'react'
-import type { AuthState } from '@/types/user'
+import type { AuthState, AuthUser } from '@/types/user'
+import { supabase } from '@/lib/supabase'
+import { loginWithEmail, registerWithEmail, logoutUser, fetchProfile } from '@/lib/api/auth'
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 interface AuthContextValue extends AuthState {
-  login: (email: string) => void
-  register: (email: string) => void
-  logout: () => void
+  login: (email: string, password?: string) => Promise<void>
+  register: (email: string, password?: string, username?: string) => Promise<void>
+  logout: () => Promise<void>
   refreshProfile: () => Promise<void>
   upgradeToLC: (businessName: string, category: string, address: string, phone: string) => Promise<void>
   upgradeToLG: () => Promise<void>
@@ -14,20 +16,6 @@ interface AuthContextValue extends AuthState {
 
 interface AuthProviderProps {
   children: ReactNode
-}
-
-const MOCK_PROFILE = {
-  id: 'mock-user-1',
-  username: 'Traveler',
-  category: 'traveler' as const,
-  full_name: 'Budi Santoso',
-  avatar_url: null,
-  bio: 'Pencinta alam dan kuliner lokal.',
-  location: 'Jakarta, Indonesia',
-  website: null,
-  is_verified: false,
-  created_at: '2026-01-01T00:00:00Z',
-  updated_at: '2026-01-01T00:00:00Z',
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
@@ -38,107 +26,158 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isAuthenticated: false,
   })
 
-  // Load from localStorage on mount
-  useEffect(() => {
-    const savedSession = localStorage.getItem('kotau_dummy_session')
-    if (savedSession) {
-      const parsed = JSON.parse(savedSession)
-      const baseProfile = parsed.profile || {
-        ...MOCK_PROFILE,
-        username: parsed.email.split('@')[0],
-        full_name: parsed.email.split('@')[0],
-      };
-      // Ensure category matches if explicitly saved
-      if (parsed.category) {
-        baseProfile.category = parsed.category;
-      }
+  const loadUserProfile = useCallback(async (authUser: AuthUser | null) => {
+    if (!authUser) {
       setState({
-        user: { id: 'mock-user-1', email: parsed.email, user_metadata: {} },
-        profile: baseProfile,
+        user: null,
+        profile: null,
+        isLoading: false,
+        isAuthenticated: false,
+      })
+      return
+    }
+
+    try {
+      let profile = await fetchProfile(authUser.id)
+      if (!profile) {
+        // Fallback profile if auto-trigger hasn't completed yet
+        profile = {
+          id: authUser.id,
+          username: authUser.email ? authUser.email.split('@')[0] : 'user',
+          full_name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'User',
+          avatar_url: authUser.user_metadata?.avatar_url || null,
+          category: (authUser.email?.startsWith('gov') ? 'lg' : authUser.email?.startsWith('mitra') ? 'lc' : 'traveler'),
+          bio: 'Pengguna KotaU',
+          location: 'Indonesia',
+          website: null,
+          is_verified: false,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }
+      }
+
+      setState({
+        user: authUser,
+        profile,
         isLoading: false,
         isAuthenticated: true,
       })
-    } else {
+    } catch (err) {
+      console.error('[KotaU Auth] Error fetching profile:', err)
+      setState({
+        user: authUser,
+        profile: null,
+        isLoading: false,
+        isAuthenticated: true,
+      })
+    }
+  }, [])
+
+  useEffect(() => {
+    // 1. Initial session check
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        const authUser: AuthUser = {
+          id: session.user.id,
+          email: session.user.email || null,
+          user_metadata: session.user.user_metadata || {},
+        }
+        loadUserProfile(authUser)
+      } else {
+        setState({ user: null, profile: null, isLoading: false, isAuthenticated: false })
+      }
+    })
+
+    // 2. Auth state change listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        const authUser: AuthUser = {
+          id: session.user.id,
+          email: session.user.email || null,
+          user_metadata: session.user.user_metadata || {},
+        }
+        await loadUserProfile(authUser)
+      } else {
+        setState({ user: null, profile: null, isLoading: false, isAuthenticated: false })
+      }
+    })
+
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [loadUserProfile])
+
+  const login = useCallback(async (email: string, password = 'password123') => {
+    setState(s => ({ ...s, isLoading: true }))
+    try {
+      await loginWithEmail(email, password)
+    } catch (err: any) {
+      console.error('[KotaU Auth] Login error:', err)
+      if (err?.message?.includes('Invalid login credentials') || err?.status === 400) {
+        const category = email.startsWith('gov') ? 'lg' : email.startsWith('mitra') ? 'lc' : 'traveler'
+        await registerWithEmail(email, password, category)
+      } else {
+        setState(s => ({ ...s, isLoading: false }))
+        throw err
+      }
+    }
+  }, [])
+
+  const register = useCallback(async (email: string, password = 'password123', username?: string) => {
+    setState(s => ({ ...s, isLoading: true }))
+    try {
+      const category = email.startsWith('gov') ? 'lg' : email.startsWith('mitra') ? 'lc' : 'traveler'
+      await registerWithEmail(email, password, category, username)
+    } catch (err: any) {
+      console.error('[KotaU Auth] Register error:', err)
       setState(s => ({ ...s, isLoading: false }))
+      throw err
     }
   }, [])
 
-  const login = useCallback((email: string) => {
-    const category = email.startsWith('gov') ? 'lg' : email.startsWith('mitra') ? 'lc' : 'traveler'
-    const profile = {
-      ...MOCK_PROFILE,
-      username: email.split('@')[0],
-      full_name: email.split('@')[0],
-      category
+  const logout = useCallback(async () => {
+    await logoutUser()
+    window.location.replace('/explore')
+  }, [])
+
+  const refreshProfile = useCallback(async () => {
+    if (state.user) {
+      await loadUserProfile(state.user)
     }
-    
-    // Clear any previous query cache, history and save new session
-    localStorage.setItem('kotau_dummy_session', JSON.stringify({ email, category, profile }))
-    window.location.replace('/explore')
-  }, [])
-
-  const register = useCallback((email: string) => {
-    login(email)
-  }, [login])
-
-  const logout = useCallback(() => {
-    localStorage.removeItem('kotau_dummy_session')
-    window.location.replace('/explore')
-  }, [])
-  
-  const refreshProfile = useCallback(async () => {}, [])
+  }, [state.user, loadUserProfile])
 
   const upgradeToLC = useCallback(async (businessName: string, category: string, address: string, phone: string) => {
-    setState(s => {
-      if (!s.profile) return s;
-      const updatedProfile = {
-        ...s.profile,
-        category: 'lc' as const,
+    if (!state.user) return
+    const bioText = `Kategori: ${category}. Alamat: ${address}. Hubungi: ${phone}`
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        category: 'lc',
         full_name: businessName,
-        bio: `Kategori: ${category}. Alamat: ${address}. Hubungi: ${phone}`,
-      };
-      
-      // Update session in localStorage
-      const savedSession = localStorage.getItem('kotau_dummy_session');
-      if (savedSession) {
-        const parsed = JSON.parse(savedSession);
-        localStorage.setItem('kotau_dummy_session', JSON.stringify({ ...parsed, category: 'lc', profile: updatedProfile }));
-      } else {
-        localStorage.setItem('kotau_dummy_session', JSON.stringify({ email: 'user@kotau.id', category: 'lc', profile: updatedProfile }));
-      }
+        bio: bioText,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', state.user.id)
 
-      return {
-        ...s,
-        profile: updatedProfile
-      };
-    });
-  }, []);
+    if (error) throw error
+    await refreshProfile()
+  }, [state.user, refreshProfile])
 
   const upgradeToLG = useCallback(async () => {
-    setState(s => {
-      if (!s.profile) return s;
-      const updatedProfile = {
-        ...s.profile,
-        category: 'lg' as const,
+    if (!state.user) return
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        category: 'lg',
         full_name: 'Pemerintah Kota Yogyakarta',
         bio: 'Akun Resmi Pemerintah Kota Yogyakarta.',
-      };
-      
-      // Update session in localStorage
-      const savedSession = localStorage.getItem('kotau_dummy_session');
-      if (savedSession) {
-        const parsed = JSON.parse(savedSession);
-        localStorage.setItem('kotau_dummy_session', JSON.stringify({ ...parsed, category: 'lg', profile: updatedProfile }));
-      } else {
-        localStorage.setItem('kotau_dummy_session', JSON.stringify({ email: 'gov@kotau.gov.id', category: 'lg', profile: updatedProfile }));
-      }
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', state.user.id)
 
-      return {
-        ...s,
-        profile: updatedProfile
-      };
-    });
-  }, []);
+    if (error) throw error
+    await refreshProfile()
+  }, [state.user, refreshProfile])
 
   return (
     <AuthContext.Provider value={{ ...state, login, register, logout, refreshProfile, upgradeToLC, upgradeToLG }}>
@@ -154,3 +193,4 @@ export function useAuth(): AuthContextValue {
   }
   return ctx
 }
+

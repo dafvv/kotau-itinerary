@@ -12,33 +12,45 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const { login } = useAuth()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email) return
-
+    setError(null)
     setIsLoading(true)
-    
-    // Simulate network delay
-    setTimeout(() => {
-      login(email)
+
+    try {
+      await login(email, password || 'password123')
       onSuccess?.()
+    } catch (err: any) {
+      setError(err?.message || 'Gagal masuk. Periksa email dan password Anda.')
+    } finally {
       setIsLoading(false)
-    }, 800)
+    }
   }
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
+    setError(null)
     setIsLoading(true)
-    setTimeout(() => {
-      login('google_user@kotau.id')
+    try {
+      await login('google_user@kotau.id', 'password123')
       onSuccess?.()
+    } catch (err: any) {
+      setError(err?.message || 'Gagal masuk. Silakan coba lagi.')
+    } finally {
       setIsLoading(false)
-    }, 800)
+    }
   }
 
   return (
     <div className="w-full">
+      {error && (
+        <div className="p-3 mb-4 rounded-xl bg-brand-red/10 border border-brand-red/20 text-brand-red text-xs font-semibold animate-in fade-in">
+          {error}
+        </div>
+      )}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
           id="login-email"

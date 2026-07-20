@@ -34,11 +34,12 @@ export function MapLayout() {
  * Internal component to connect the KotaUMap to the MapContext
  */
 function GlobalMapConnector() {
-  const { pois, center, zoom, setSelectedPOI, routePoints } = useMapContext()
+  const { pois, center, zoom, selectedPOI, setSelectedPOI, routePoints } = useMapContext()
   
   return (
     <KotaUMap
       pois={pois}
+      selectedPOI={selectedPOI}
       center={center}
       zoom={zoom}
       height="100%"

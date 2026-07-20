@@ -19,6 +19,7 @@ const LeafletMap = lazy(() =>
 
 interface MapContainerProps {
   pois: POIMarker[]
+  selectedPOI?: POIMarker | null
   center?: LatLng
   zoom?: number
   height?: string
@@ -29,6 +30,7 @@ interface MapContainerProps {
 
 export function KotaUMap({
   pois,
+  selectedPOI,
   center,
   zoom,
   height = '500px',
@@ -47,6 +49,7 @@ export function KotaUMap({
         <Suspense fallback={<MapSkeleton />}>
           <LeafletMap
             pois={pois}
+            selectedPOI={selectedPOI}
             center={center}
             zoom={zoom}
             height={height}

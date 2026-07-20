@@ -1,9 +1,11 @@
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { fetchPOIById } from '@/lib/api/poi'
+import { checkIsPOISaved, toggleSavePOI } from '@/lib/api/saved'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
+import { parsePostGISPoint } from '@/types/geo'
 import { useMapContext } from '@/contexts/MapContext'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { EASE_OUT } from '@/lib/motion'
 
@@ -12,19 +14,35 @@ import { EASE_OUT } from '@/lib/motion'
  */
 export function ListingPage() {
   const [searchParams] = useSearchParams()
-  const id = searchParams.get('id') || 'poi-1'
+  const id = searchParams.get('id') || '10100000-0000-0000-0000-000000000001'
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { setPois, setCenter, setZoom } = useMapContext()
-  const [isSaved, setIsSaved] = useState(false)
 
   const { data: poi, isLoading, isError } = useQuery({
     queryKey: ['poi', id],
     queryFn: () => fetchPOIById(id),
   })
 
+  const { data: isSaved = false } = useQuery({
+    queryKey: ['saved-poi', id],
+    queryFn: () => checkIsPOISaved(id),
+    enabled: !!id
+  })
+
+  const saveMutation = useMutation({
+    mutationFn: () => toggleSavePOI(id),
+    onSuccess: (newSavedState) => {
+      queryClient.invalidateQueries({ queryKey: ['saved-poi', id] })
+      queryClient.invalidateQueries({ queryKey: ['saved-pois'] })
+      alert(newSavedState ? 'Destinasi berhasil disimpan ke akun Anda!' : 'Destinasi dihapus dari simpanan.')
+    }
+  })
+
   useEffect(() => {
     if (poi) {
-      setCenter({ lat: poi.location.coordinates[1], lng: poi.location.coordinates[0] })
+      const latLng = parsePostGISPoint(poi.location)
+      setCenter(latLng)
       setZoom(15)
       setPois([poi])
     }
@@ -66,7 +84,17 @@ export function ListingPage() {
             
             {}
             <div className="relative h-64 w-full shrink-0">
-              <img src={coverImage} alt={poi.name} className="w-full h-full object-cover" />
+              <img
+                src={coverImage}
+                alt={poi.name}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const target = e.currentTarget
+                  target.onerror = null
+                  target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+                }}
+                className="w-full h-full object-cover"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
               
               <button 
@@ -89,8 +117,9 @@ export function ListingPage() {
                   <span className="material-symbols-outlined text-[20px]">share</span>
                 </button>
                 <button 
-                  onClick={() => setIsSaved(!isSaved)}
-                  className={`w-10 h-10 rounded-full ${isSaved ? 'bg-brand-blue/90' : 'bg-black/20'} backdrop-blur hover:bg-brand-blue text-white flex items-center justify-center transition-colors cursor-pointer shadow-sm`} 
+                  onClick={() => saveMutation.mutate()}
+                  disabled={saveMutation.isPending}
+                  className={`w-10 h-10 rounded-full ${isSaved ? 'bg-brand-blue/90' : 'bg-black/20'} backdrop-blur hover:bg-brand-blue text-white flex items-center justify-center transition-colors cursor-pointer shadow-sm disabled:opacity-50`} 
                   aria-label="Simpan"
                 >
                   <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0" }}>bookmark</span>
@@ -150,8 +179,7 @@ export function ListingPage() {
               <div>
                 <h3 className="font-display font-black text-lg text-text-primary mb-3">Tentang</h3>
                 <p className="text-text-secondary text-sm leading-relaxed">
-                  Menjelajahi keindahan dan keragaman destinasi di wilayah ini memberikan pengalaman yang tak terlupakan. 
-                  Sangat direkomendasikan untuk Anda yang ingin merasakan suasana autentik.
+                  {poi.description || 'Menjelajahi keindahan dan keragaman destinasi di wilayah ini memberikan pengalaman yang tak terlupakan. Sangat direkomendasikan untuk Anda yang ingin merasakan suasana autentik.'}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {[POI_CATEGORY_LABELS[poi.category], 'Wisata', 'Populer', 'Instagramable'].map((tag) => (

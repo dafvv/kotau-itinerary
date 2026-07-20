@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EASE_OUT, EASE_IN } from '@/lib/motion'
+import type { Itinerary } from '@/types/itinerary'
+import { parsePostGISPoint } from '@/types/geo'
 
 interface ExportModalProps {
   isOpen: boolean
   onClose: () => void
   itineraryTitle: string
+  itinerary?: Itinerary | null
 }
 
 const backdropVariants = {
@@ -30,38 +33,130 @@ const modalVariants = {
   },
 }
 
-export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProps) {
+export function ExportModal({ isOpen, onClose, itineraryTitle, itinerary }: ExportModalProps) {
   const [isExporting, setIsExporting] = useState(false)
   const [exportSuccess, setExportSuccess] = useState(false)
-  const [linkCopied, setLinkCopied] = useState(false)
 
   const handleExportPDF = async () => {
     setIsExporting(true)
     
     try {
-      const input = document.getElementById('itinerary-content')
-      if (!input) throw new Error('Content not found')
+      const { jsPDF } = await import('jspdf')
+      const doc = new jsPDF('p', 'mm', 'a4')
       
-      const [html2canvasModule, jspdfModule] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf')
-      ])
-      const html2canvas = html2canvasModule.default
-      const jsPDF = jspdfModule.jsPDF
+      const pageWidth = doc.internal.pageSize.getWidth()
+      const pageHeight = doc.internal.pageSize.getHeight()
+      let y = 20
       
-      const canvas = await html2canvas(input, {
-        scale: 2,
-        useCORS: true,
-        logging: false
-      })
+      // Top Header bar (Brand Blue)
+      doc.setFillColor(0, 85, 192)
+      doc.rect(0, 0, pageWidth, 15, 'F')
       
-      const imgData = canvas.toDataURL('image/png')
-      const pdf = new jsPDF('p', 'mm', 'a4')
-      const pdfWidth = pdf.internal.pageSize.getWidth()
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(10)
+      doc.setTextColor(255, 255, 255)
+      doc.text('KOTAU ITINERARY', 15, 10)
       
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight)
-      pdf.save(`${itineraryTitle.replace(/\s+/g, '_')}_KotaU.pdf`)
+      // Title & Subtitle
+      doc.setTextColor(15, 23, 42)
+      doc.setFontSize(18)
+      doc.text(itineraryTitle || 'Itinerary Perjalanan', 15, y + 8)
+      
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(10)
+      doc.setTextColor(100, 116, 139)
+      const duration = itinerary?.duration_days || itinerary?.days?.length || 1
+      const city = itinerary?.city || 'Yogyakarta'
+      doc.text(`${duration} Hari Perjalanan • ${city}`, 15, y + 15)
+      
+      y += 24
+      
+      // Days loop
+      if (itinerary?.days && itinerary.days.length > 0) {
+        itinerary.days.forEach((day) => {
+          if (y > pageHeight - 35) {
+            doc.addPage()
+            y = 20
+          }
+          
+          doc.setFillColor(241, 245, 249)
+          doc.roundedRect(15, y, pageWidth - 30, 8, 2, 2, 'F')
+          
+          doc.setFont('helvetica', 'bold')
+          doc.setFontSize(11)
+          doc.setTextColor(0, 85, 192)
+          doc.text(`Hari ${day.day_number}: ${day.title || `Hari ${day.day_number}`}`, 18, y + 5.5)
+          
+          y += 12
+          
+          if (!day.items || day.items.length === 0) {
+            doc.setFont('helvetica', 'italic')
+            doc.setFontSize(9)
+            doc.setTextColor(148, 163, 184)
+            doc.text('Belum ada destinasi pada hari ini.', 20, y)
+            y += 8
+          } else {
+            day.items.forEach((item, itemIdx) => {
+              if (y > pageHeight - 30) {
+                doc.addPage()
+                y = 20
+              }
+              
+              doc.setFillColor(0, 85, 192)
+              doc.circle(20, y + 1.5, 1.5, 'F')
+              
+              doc.setFont('helvetica', 'bold')
+              doc.setFontSize(10)
+              doc.setTextColor(15, 23, 42)
+              const itemTitle = item.title || item.poi_snapshot?.name || 'Destinasi'
+              doc.text(`${itemIdx + 1}. ${itemTitle}`, 25, y + 3)
+              
+              if (item.category) {
+                doc.setFont('helvetica', 'normal')
+                doc.setFontSize(8)
+                doc.setTextColor(100, 116, 139)
+                doc.text(`[${item.category.toUpperCase()}]`, pageWidth - 45, y + 3)
+              }
+              
+              y += 6
+              
+              if (item.description) {
+                doc.setFont('helvetica', 'normal')
+                doc.setFontSize(8.5)
+                doc.setTextColor(71, 85, 105)
+                const splitDesc = doc.splitTextToSize(item.description, pageWidth - 55)
+                doc.text(splitDesc, 25, y + 2)
+                y += splitDesc.length * 4.5
+              }
+              
+              if (item.transit_to_next?.mode) {
+                doc.setFont('helvetica', 'italic')
+                doc.setFontSize(8)
+                doc.setTextColor(100, 116, 139)
+                doc.text(`↓ Transit via ${item.transit_to_next.mode}`, 25, y + 2)
+                y += 5
+              }
+              
+              y += 4
+            })
+          }
+          
+          y += 4
+        })
+      }
+      
+      const totalPages = (doc as any).getNumberOfPages()
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i)
+        doc.setFont('helvetica', 'normal')
+        doc.setFontSize(8)
+        doc.setTextColor(148, 163, 184)
+        doc.text('KotaU — Platform Itinerary Smart & Kolaboratif', 15, pageHeight - 10)
+        doc.text(`Halaman ${i} dari ${totalPages}`, pageWidth - 35, pageHeight - 10)
+      }
+      
+      const fileName = `${(itineraryTitle || 'Itinerary').replace(/\s+/g, '_')}_KotaU.pdf`
+      doc.save(fileName)
       
       setExportSuccess(true)
       setTimeout(() => {
@@ -77,7 +172,26 @@ export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProp
   }
 
   const handleExportMaps = () => {
-    window.open('https://www.google.com/maps/dir/Yogyakarta/Borobudur', '_blank')
+    if (!itinerary || !itinerary.days || itinerary.days.length === 0) {
+      window.open('https://www.google.com/maps', '_blank')
+      onClose()
+      return
+    }
+
+    const allItems = itinerary.days.flatMap(d => d.items).filter(i => i.poi_snapshot)
+    if (allItems.length === 0) {
+      window.open('https://www.google.com/maps', '_blank')
+      onClose()
+      return
+    }
+
+    const coords = allItems.map(i => parsePostGISPoint(i.poi_snapshot?.location))
+    const origin = `${coords[0].lat},${coords[0].lng}`
+    const destination = `${coords[coords.length - 1].lat},${coords[coords.length - 1].lng}`
+    const waypoints = coords.slice(1, -1).map(c => `${c.lat},${c.lng}`).join('|')
+
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${waypoints ? `&waypoints=${waypoints}` : ''}`
+    window.open(mapsUrl, '_blank')
     onClose()
   }
 
@@ -85,7 +199,7 @@ export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProp
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pointer-events-auto">
-          {}
+          {/* Backdrop */}
           <motion.div
             key="export-backdrop"
             variants={backdropVariants}
@@ -96,7 +210,7 @@ export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProp
             onClick={onClose}
           />
           
-          {}
+          {/* Dialog */}
           <motion.div
             key="export-modal"
             variants={modalVariants}
@@ -119,7 +233,7 @@ export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProp
                 <span className="material-symbols-outlined text-[24px]">ios_share</span>
               </div>
               <h2 className="font-display font-black text-2xl text-text-primary mb-1">
-                Bagikan Itinerary
+                Ekspor Itinerary
               </h2>
               <p className="text-text-secondary text-sm">
                 "{itineraryTitle}"
@@ -164,34 +278,6 @@ export function ExportModal({ isOpen, onClose, itineraryTitle }: ExportModalProp
                     {isExporting ? 'Memproses PDF...' : exportSuccess ? 'Berhasil Diunduh!' : 'Unduh sebagai PDF'}
                   </h3>
                   <p className="text-xs text-text-muted">Simpan dokumen untuk offline</p>
-                </div>
-              </button>
-              
-              <button 
-                onClick={() => {
-                  navigator.clipboard.writeText(window.location.href)
-                  setLinkCopied(true)
-                  setTimeout(() => setLinkCopied(false), 2500)
-                }}
-                className={`w-full p-4 rounded-xl border ${linkCopied ? 'border-accent-green bg-accent-green/5' : 'border-border bg-surface hover:border-brand-blue hover:shadow-md'} transition-all flex items-center gap-4 group text-left cursor-pointer`}
-              >
-                <div className={`w-10 h-10 rounded-full ${linkCopied ? 'bg-accent-green text-white' : 'bg-brand-blue/10 text-brand-blue group-hover:bg-brand-blue group-hover:text-white'} flex items-center justify-center transition-colors`}>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={linkCopied ? 'check' : 'link'}
-                      initial={{ opacity: 0, scale: 0.6 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.6 }}
-                      transition={{ duration: 0.18 }}
-                      className="material-symbols-outlined"
-                    >
-                      {linkCopied ? 'check' : 'link'}
-                    </motion.span>
-                  </AnimatePresence>
-                </div>
-                <div>
-                  <h3 className="font-bold text-text-primary">{linkCopied ? 'Tautan Disalin!' : 'Salin Tautan'}</h3>
-                  <p className="text-xs text-text-muted">Bagikan tautan itinerary ini</p>
                 </div>
               </button>
             </div>

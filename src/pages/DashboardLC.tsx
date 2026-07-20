@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useAuth } from '@/features/auth/useAuth'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { fetchListings, createListing, fetchTransportRoutes, createTransportRoute } from '@/lib/api/listings'
+import { addCustomPOI } from '@/lib/api/poi'
 import type { CreateListingPayload, ListingType } from '@/types/listing'
 import { LISTING_TYPE_LABELS } from '@/types/listing'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
+import { parsePostGISPoint } from '@/types/geo'
 
 type DashboardTab = 'listings' | 'transit' | 'landmarks'
 
@@ -79,13 +81,9 @@ export function DashboardLC() {
   })
 
   const landmarkMutation = useMutation({
-    mutationFn: async (payload: any) => {
-      const savedCustom = localStorage.getItem('kotau_custom_pois')
-      const customPois = savedCustom ? JSON.parse(savedCustom) : []
-      localStorage.setItem('kotau_custom_pois', JSON.stringify([...customPois, payload]))
-      return payload
-    },
+    mutationFn: (payload: any) => addCustomPOI(payload),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pois'] })
       setShowForm(false)
       setLandmarkName('')
       setLandmarkDesc('')
@@ -117,7 +115,7 @@ export function DashboardLC() {
       description: `Layanan mitra lokal berkualitas tinggi di Yogyakarta.`,
       address,
       city: 'Yogyakarta',
-      location: { type: 'Point', coordinates: [110.3695, -7.7956] },
+      location: { type: 'Point', coordinates: [110.365839, -7.792784] },
       cover_image_url: null,
       images: [],
       price_range: 'budget',
@@ -141,7 +139,7 @@ export function DashboardLC() {
     // Parse stops
     const stops = routeStopsText.split(',').map((stopName, idx) => ({
       name: stopName.trim(),
-      location: { type: 'Point' as const, coordinates: [110.3695 + idx * 0.005, -7.7956] },
+      location: { type: 'Point' as const, coordinates: [110.365839 + idx * 0.005, -7.792784] },
       sequence: idx + 1
     })).filter(s => s.name.length > 0)
 
@@ -167,7 +165,7 @@ export function DashboardLC() {
       id: `poi-custom-${Date.now()}`,
       name: landmarkName,
       category: landmarkCategory,
-      location: { type: 'Point' as const, coordinates: [parseFloat(landmarkLng) || 110.3695, parseFloat(landmarkLat) || -7.7956] },
+      location: { type: 'Point' as const, coordinates: [parseFloat(landmarkLng) || 110.365839, parseFloat(landmarkLat) || -7.792784] },
       rating: 5.0,
       cover_image_url: landmarkCover || null,
       description: landmarkDesc,
@@ -470,7 +468,7 @@ export function DashboardLC() {
                     <div key={poi.id} className="bg-surface rounded-xl border border-border overflow-hidden shadow-sm flex flex-col animate-in fade-in">
                       <div className="h-28 bg-surface-secondary relative">
                         {poi.cover_image_url ? (
-                          <img src={poi.cover_image_url} alt={poi.name} className="w-full h-full object-cover" />
+                          <img src={poi.cover_image_url} alt={poi.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
                             <span className="material-symbols-outlined text-3xl text-text-muted">landscape</span>
@@ -487,7 +485,10 @@ export function DashboardLC() {
                         </div>
                         <div className="flex items-center gap-1.5 text-[10px] text-text-muted mt-3">
                           <span className="material-symbols-outlined text-[12px]">location_on</span>
-                          <span>{poi.location.coordinates[1].toFixed(4)}, {poi.location.coordinates[0].toFixed(4)}</span>
+                          {(() => {
+                            const pt = parsePostGISPoint(poi.location)
+                            return <span>{pt.lat.toFixed(4)}, {pt.lng.toFixed(4)}</span>
+                          })()}
                         </div>
                       </div>
                     </div>

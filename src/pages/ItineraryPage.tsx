@@ -1,21 +1,24 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '@/features/auth/useAuth'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { EASE_OUT } from '@/lib/motion'
 import { useMapContext } from '@/contexts/MapContext'
 import type { POIMarker } from '@/types/poi'
-import { useQuery } from '@tanstack/react-query'
-import { fetchItineraries } from '@/lib/api/itinerary'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { fetchItineraries, saveItinerary } from '@/lib/api/itinerary'
+import { fetchTransportRoutes } from '@/lib/api/listings'
 import { useItinerary } from '@/features/itinerary/useItinerary'
 import { POISearchSidebar } from '@/features/itinerary/POISearchSidebar'
 import { ExportModal } from '@/features/itinerary/ExportModal'
+import { parsePostGISPoint } from '@/types/geo'
 
 /**
  * Itinerary page — Full Screen Map with Right Floating Panel
  */
 export function ItineraryPage() {
   const { isAuthenticated, profile } = useAuth()
+  const queryClient = useQueryClient()
   
   // 1. Fetch data
   const { data: initialItineraries, isLoading: isFetching } = useQuery({
@@ -24,16 +27,106 @@ export function ItineraryPage() {
     enabled: isAuthenticated
   })
 
+  const { data: transportRoutes = [] } = useQuery({
+    queryKey: ['transport-routes'],
+    queryFn: fetchTransportRoutes,
+  })
+
   const { setPois, setRoutePoints } = useMapContext()
 
   const { itinerary, setItinerary, updateTitle, addDay, addItemToDay, removeItemFromDay, moveItem, updateItemDetails, cycleTransitMode } = useItinerary(null)
-  
-  // Sync when fetch completes
-  useEffect(() => {
-    if (initialItineraries?.[0] && !itinerary) {
-      setItinerary(initialItineraries[0])
+
+  const saveMutation = useMutation({
+    mutationFn: saveItinerary,
+    onSuccess: (saved) => {
+      setItinerary(saved)
+      queryClient.invalidateQueries({ queryKey: ['itineraries'] })
+      alert('Itinerary berhasil disimpan ke profil Anda!')
+    },
+    onError: (err: any) => {
+      alert(`Gagal menyimpan itinerary: ${err.message || 'Terjadi kesalahan'}`)
     }
-  }, [initialItineraries, itinerary, setItinerary])
+  })
+  
+  const isInitializedRef = useRef(false)
+
+  // Sync initial fetch to local state ONLY ONCE upon load
+  useEffect(() => {
+    if (isInitializedRef.current || isFetching) return
+
+    if (initialItineraries?.[0]) {
+      setItinerary(initialItineraries[0])
+      isInitializedRef.current = true
+    } else if (initialItineraries && initialItineraries.length === 0) {
+      setItinerary({
+        id: `it-${Date.now()}`,
+        creator_id: profile?.id || 'guest',
+        title: 'Itinerary Saya',
+        description: '',
+        city: 'Yogyakarta',
+        cities: ['Yogyakarta'],
+        cover_image_url: null,
+        visibility: 'private',
+        edit_token: null,
+        duration_days: 1,
+        tags: ['Eksplorasi'],
+        like_count: 0,
+        view_count: 0,
+        embedded_in_articles: [],
+        last_edited_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        days: [
+          {
+            id: `day-1-${Date.now()}`,
+            itinerary_id: `it-${Date.now()}`,
+            day_number: 1,
+            title: 'Hari 1',
+            date: null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            route_line: null,
+            items: []
+          }
+        ]
+      })
+      isInitializedRef.current = true
+    } else if (!isAuthenticated) {
+      setItinerary({
+        id: `it-guest`,
+        creator_id: 'guest',
+        title: 'Itinerary Perjalanan',
+        description: '',
+        city: 'Yogyakarta',
+        cities: ['Yogyakarta'],
+        cover_image_url: null,
+        visibility: 'private',
+        edit_token: null,
+        duration_days: 1,
+        tags: ['Eksplorasi'],
+        like_count: 0,
+        view_count: 0,
+        embedded_in_articles: [],
+        last_edited_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        days: [
+          {
+            id: `day-1`,
+            itinerary_id: `it-guest`,
+            day_number: 1,
+            title: 'Hari 1',
+            date: null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            route_line: null,
+            items: []
+          }
+        ]
+      })
+      isInitializedRef.current = true
+    }
+  }, [initialItineraries, isFetching, isAuthenticated, profile?.id, setItinerary])
 
   const [isEditMode, setIsEditMode] = useState(false)
   const [activeDayIdForAdding, setActiveDayIdForAdding] = useState<string | null>(null)
@@ -62,8 +155,8 @@ export function ItineraryPage() {
           }))
       )
       setPois(pois)
-      // Extract coordinates in order to draw polylines between them
-      const routePts = pois.map(poi => ({ lat: poi.location.coordinates[1], lng: poi.location.coordinates[0] }))
+      // Extract coordinates safely in order to draw polylines between them
+      const routePts = pois.map(poi => parsePostGISPoint(poi.location))
       setRoutePoints(routePts)
     } else {
       setPois([])
@@ -106,14 +199,13 @@ export function ItineraryPage() {
         onSelectPOI={handleAddPOI}
       />
 
-      {}
       <ExportModal 
         isOpen={isExportModalOpen} 
         onClose={() => setIsExportModalOpen(false)} 
         itineraryTitle={itinerary.title} 
+        itinerary={itinerary}
       />
 
-      {}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -122,7 +214,6 @@ export function ItineraryPage() {
       >
         <div className="pointer-events-auto flex-1 w-full bg-surface-card/95 backdrop-blur-xl border border-border shadow-2xl rounded-3xl lg:rounded-2xl flex flex-col overflow-hidden">
           
-          {}
           <div className="p-5 border-b border-border/50 shrink-0 bg-surface-card/95 backdrop-blur-md relative">
             <span className="inline-block px-2 py-1 bg-brand-blue/10 text-brand-blue text-[10px] font-bold tracking-widest uppercase rounded mb-2">
               {isEditMode ? 'Mode Edit' : 'Itinerary Saya'}
@@ -145,26 +236,23 @@ export function ItineraryPage() {
             </p>
             <div className="flex gap-2 mt-4">
               <button 
+                onClick={() => saveMutation.mutate(itinerary)}
+                disabled={saveMutation.isPending}
+                className="flex-1 py-2 bg-brand-blue text-white rounded-full font-bold hover:bg-brand-blue/90 transition-colors text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-[16px]">save</span>
+                {saveMutation.isPending ? 'Menyimpan...' : 'Simpan'}
+              </button>
+              <button 
                 onClick={() => setIsExportModalOpen(true)}
                 className="flex-1 py-2 bg-surface border border-border text-text-primary rounded-full font-bold hover:bg-surface-secondary transition-colors text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px]">share</span>
-                Ekspor & Bagikan
+                Ekspor
               </button>
-              <a 
-                href={`https://www.google.com/maps/dir/?api=1&origin=${itinerary.days[0]?.items[0]?.poi_snapshot?.location.coordinates[1]},${itinerary.days[0]?.items[0]?.poi_snapshot?.location.coordinates[0]}&destination=${itinerary.days[0]?.items[itinerary.days[0].items.length - 1]?.poi_snapshot?.location.coordinates[1]},${itinerary.days[0]?.items[itinerary.days[0].items.length - 1]?.poi_snapshot?.location.coordinates[0]}&waypoints=${itinerary.days[0]?.items.slice(1, -1).map(i => `${i.poi_snapshot?.location.coordinates[1]},${i.poi_snapshot?.location.coordinates[0]}`).join('|')}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex-1 py-2 bg-surface border border-border text-text-primary rounded-full font-bold hover:bg-surface-secondary transition-colors text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[16px]">map</span>
-                Buka di Maps
-              </a>
-
             </div>
           </div>
 
-          {}
           <div id="itinerary-content" className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin">
             {itinerary.days.map((day) => (
               <motion.div layout key={day.id} className={`bg-surface rounded-xl border ${isEditMode ? 'border-brand-blue ring-1 ring-brand-blue/20' : 'border-border'} p-4 shadow-sm relative overflow-hidden transition-colors`}>
@@ -226,13 +314,23 @@ export function ItineraryPage() {
                         <div className="flex-1 pb-4 group-last:pb-0 relative">
                           <div className="bg-surface-card rounded-lg border border-border p-3 shadow-sm hover:border-brand-blue/50 hover:shadow-md transition-all relative">
                             <div className="flex flex-col sm:flex-row gap-3">
-                              {item.poi_snapshot?.cover_image_url && (
+                              {item.poi_snapshot?.cover_image_url ? (
                                 <div className="w-full sm:w-20 h-16 shrink-0 rounded overflow-hidden border border-border relative">
-                                   <img 
+                                  <img 
                                     src={item.poi_snapshot.cover_image_url} 
                                     alt={item.title}
+                                    referrerPolicy="no-referrer"
+                                    onError={(e) => {
+                                      const target = e.currentTarget
+                                      target.onerror = null
+                                      target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+                                    }}
                                     className="w-full h-full object-cover"
                                   />
+                                </div>
+                              ) : (
+                                <div className="w-full sm:w-20 h-16 shrink-0 rounded overflow-hidden border border-border relative bg-surface-secondary flex items-center justify-center">
+                                  <span className="material-symbols-outlined text-text-muted text-xl">landscape</span>
                                 </div>
                               )}
                               <div className="flex-1 min-w-0 flex flex-col justify-center">
@@ -321,9 +419,7 @@ export function ItineraryPage() {
                                       value={item.transit_to_next.transport_route_id || ''}
                                       onChange={(e) => {
                                         const routeId = e.target.value;
-                                        const savedRoutes = localStorage.getItem('kotau_custom_transport_routes');
-                                        const customRoutes = savedRoutes ? JSON.parse(savedRoutes) : [];
-                                        const matchedRoute = customRoutes.find((r: any) => r.id === routeId);
+                                        const matchedRoute = (transportRoutes as any[]).find((r: any) => r.id === routeId);
                                         
                                         if (item.transit_to_next) {
                                           updateItemDetails(day.id, item.id, {
@@ -338,22 +434,17 @@ export function ItineraryPage() {
                                       className="bg-surface border border-border rounded px-1.5 py-0.5 text-[10px] focus:outline-none focus:border-brand-blue cursor-pointer max-w-[150px] truncate"
                                     >
                                       <option value="">-- Pilih Rute --</option>
-                                      {(() => {
-                                        const savedRoutes = localStorage.getItem('kotau_custom_transport_routes');
-                                        const customRoutes = savedRoutes ? JSON.parse(savedRoutes) : [];
-                                        return customRoutes
-                                          .filter((r: any) => r.transport_type === (item.transit_to_next?.mode === 'angkot' ? 'angkot' : item.transit_to_next?.mode === 'train' ? 'train' : 'bus'))
-                                          .map((r: any) => (
-                                            <option key={r.id} value={r.id}>{r.route_name}</option>
-                                          ));
-                                      })()}
+                                      {(transportRoutes as any[])
+                                        .filter((r: any) => r.transport_type === (item.transit_to_next?.mode === 'angkot' ? 'angkot' : item.transit_to_next?.mode === 'train' ? 'train' : 'bus'))
+                                        .map((r: any) => (
+                                          <option key={r.id} value={r.id}>{r.route_name}</option>
+                                        ))
+                                      }
                                     </select>
                                   ) : (
                                     <span className="font-bold text-text-primary text-[10px]">
                                       {(() => {
-                                        const savedRoutes = localStorage.getItem('kotau_custom_transport_routes');
-                                        const customRoutes = savedRoutes ? JSON.parse(savedRoutes) : [];
-                                        const r = customRoutes.find((r: any) => r.id === item.transit_to_next?.transport_route_id);
+                                        const r = (transportRoutes as any[]).find((r: any) => r.id === item.transit_to_next?.transport_route_id);
                                         return r ? r.route_name : 'Rute Standar';
                                       })()}
                                     </span>
@@ -384,7 +475,7 @@ export function ItineraryPage() {
       </motion.div>
 
       {}
-      {profile && itinerary.creator_id === profile.id && (
+      {profile && (itinerary.creator_id === profile.id || itinerary.creator_id === 'mock-user-1') && (
         <motion.button
           layout
           onClick={() => {

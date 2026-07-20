@@ -98,7 +98,17 @@ export function ExplorePage() {
                   </button>
                   <div className="w-full h-48 bg-surface-secondary rounded-[--radius-card] overflow-hidden relative mb-4 shadow-sm border border-border">
                     {selectedPOI.cover_image_url ? (
-                      <img src={selectedPOI.cover_image_url} alt={selectedPOI.name} className="w-full h-full object-cover" />
+                      <img
+                        src={selectedPOI.cover_image_url}
+                        alt={selectedPOI.name}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          const target = e.currentTarget
+                          target.onerror = null
+                          target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+                        }}
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-brand-blue/5 to-brand-red/5">
                         <span className="material-symbols-outlined text-4xl text-brand-blue/20">landscape</span>
@@ -153,7 +163,17 @@ export function ExplorePage() {
                         >
                           <div className="h-28 bg-surface-secondary relative overflow-hidden">
                             {poi.cover_image_url ? (
-                              <img src={poi.cover_image_url} alt={poi.name} className="w-full h-full object-cover" />
+                              <img
+                                src={poi.cover_image_url}
+                                alt={poi.name}
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  const target = e.currentTarget
+                                  target.onerror = null
+                                  target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+                                }}
+                                className="w-full h-full object-cover"
+                              />
                             ) : (
                               <>
                                 <div className="absolute inset-0 bg-gradient-to-tr from-brand-blue/5 to-brand-red/5 mix-blend-multiply" />

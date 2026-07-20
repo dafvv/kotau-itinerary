@@ -1,10 +1,17 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  checkIsArticleLiked,
+  toggleArticleLike,
+  fetchArticleComments,
+  addArticleComment,
+} from '@/lib/api/articles'
 
 interface Comment {
   id: string
   author_name: string
-  avatar: string | null
+  author_avatar: string | null
   text: string
   created_at: string
 }
@@ -71,35 +78,62 @@ function AvatarCircle({ name, src }: { name: string; src: string | null }) {
 }
 
 export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
-  const [liked, setLiked] = useState(false)
+  const queryClient = useQueryClient()
+
+  // 1. Liked Query & Mutation
+  const { data: liked = false } = useQuery({
+    queryKey: ['article-liked', article.id],
+    queryFn: () => checkIsArticleLiked(article.id),
+  })
+
   const [likeCount, setLikeCount] = useState(article.like_count)
-  const [showOverlay, setShowOverlay] = useState(false)
-  const [newComment, setNewComment] = useState('')
-  const [localComments, setLocalComments] = useState<Comment[]>(article.comments ?? [])
+
+  useEffect(() => {
+    setLikeCount(article.like_count)
+  }, [article.like_count])
+
+  const likeMutation = useMutation({
+    mutationFn: () => toggleArticleLike(article.id),
+    onSuccess: (res) => {
+      setLikeCount(res.newCount)
+      queryClient.invalidateQueries({ queryKey: ['article-liked', article.id] })
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
+    }
+  })
 
   const handleLike = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation()
-    if (liked) {
-      setLiked(false)
-      setLikeCount(c => c - 1)
-    } else {
-      setLiked(true)
-      setLikeCount(c => c + 1)
-    }
+    likeMutation.mutate()
   }
 
-  const handleAddComment = () => {
-    if (!newComment.trim()) return
-    const comment: Comment = {
-      id: `local-${Date.now()}`,
-      author_name: 'Kamu',
-      avatar: null,
-      text: newComment.trim(),
-      created_at: new Date().toISOString(),
+  // 2. Comments Query & Mutation
+  const { data: localComments = article.comments ?? [] } = useQuery({
+    queryKey: ['article-comments', article.id],
+    queryFn: () => fetchArticleComments(article.id),
+    initialData: article.comments ?? []
+  })
+
+  const [showOverlay, setShowOverlay] = useState(false)
+  const [newComment, setNewComment] = useState('')
+
+  const commentMutation = useMutation({
+    mutationFn: (text: string) => addArticleComment(article.id, text),
+    onSuccess: () => {
+      setNewComment('')
+      queryClient.invalidateQueries({ queryKey: ['article-comments', article.id] })
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
     }
-    setLocalComments(prev => [...prev, comment])
-    setNewComment('')
+  })
+
+  const handleAddComment = () => {
+    if (!newComment.trim() || commentMutation.isPending) return
+    commentMutation.mutate(newComment.trim())
   }
+
+  const rawTags = (article as any).tags
+  const safeTags = Array.isArray(rawTags) && rawTags.length > 0
+    ? rawTags.map((t, idx) => (typeof t === 'string' ? { id: `tag-${idx}`, name: t } : t))
+    : [{ id: 't-default', name: article.city || 'Wisata' }]
 
   return (
     <>
@@ -124,9 +158,9 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
           </div>
           {/* Tags */}
           <div className="flex gap-1.5 shrink-0">
-            {article.tags.slice(0, 1).map(tag => (
+            {safeTags.slice(0, 1).map((tag: any) => (
               <span
-                key={tag.id}
+                key={tag.id || tag.name}
                 className="px-2.5 py-1 bg-surface-secondary border border-border rounded-full text-[10px] font-bold uppercase tracking-widest text-text-secondary"
               >
                 {tag.name}
@@ -145,6 +179,12 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
             <img
               src={article.cover_image_url}
               alt={article.title}
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                const target = e.currentTarget
+                target.onerror = null
+                target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+              }}
               className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
               loading="lazy"
             />
@@ -254,6 +294,12 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
                   <img
                     src={article.cover_image_url}
                     alt={article.title}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      const target = e.currentTarget
+                      target.onerror = null
+                      target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+                    }}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -267,7 +313,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
                 
                 <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted">
                   <span className="flex items-center gap-1 font-bold text-brand-blue uppercase bg-brand-blue/5 border border-brand-blue/10 px-2.5 py-1 rounded-full text-[10px]">
-                    {article.tags[0]?.name || 'Travel'}
+                    {safeTags[0]?.name || article.city || 'Travel'}
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
@@ -362,7 +408,7 @@ export function ArticleFeedCard({ article }: ArticleFeedCardProps) {
                 ) : (
                   localComments.map(comment => (
                     <div key={comment.id} className="flex gap-2.5 items-start animate-fade-in">
-                      <AvatarCircle name={comment.author_name} src={comment.avatar} />
+                      <AvatarCircle name={comment.author_name} src={comment.author_avatar || (comment as any).avatar || null} />
                       <div className="flex-1 min-w-0">
                         <div className="bg-surface-card border border-border/50 rounded-2xl px-3 py-2.5 shadow-sm">
                           <p className="font-bold text-xs text-text-primary mb-0.5">{comment.author_name}</p>

@@ -1,21 +1,24 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import { fetchPOIs } from '@/lib/api/poi'
 import borobudurImg from '../assets/images/borobudur.webp'
-import mock1Img from '../assets/images/mock-1.webp'
-import mock2Img from '../assets/images/mock-2.webp'
-import mock3Img from '../assets/images/mock-3.webp'
 import avatarBudi from '../assets/images/avatar-budi.webp'
 import avatarSiti from '../assets/images/avatar-siti.webp'
 import avatarAgus from '../assets/images/avatar-agus.webp'
-
 
 const cardVariants = {
   hidden: { opacity: 0, y: 40, scale: 0.98 },
   visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6 } }
 }
 
-const heroImages = [borobudurImg, mock1Img, mock2Img, mock3Img]
+const FALLBACK_HERO_IMAGES = [
+  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg',
+  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000003.jpg',
+  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000004.jpg',
+  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000008.jpg',
+  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000010.jpg',
+]
 
 export function HomePage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
@@ -28,6 +31,21 @@ export function HomePage() {
   const height = useTransform(scrollY, [0, 450], [windowHeight, 550])
   const textOpacity = useTransform(scrollY, [150, 350], [0, 1])
 
+  const [heroImages, setHeroImages] = useState<string[]>(FALLBACK_HERO_IMAGES)
+
+  useEffect(() => {
+    fetchPOIs().then((pois) => {
+      if (pois && pois.length > 0) {
+        const covers = pois.filter(p => p.cover_image_url).slice(0, 5).map(p => p.cover_image_url!)
+        if (covers.length > 0) {
+          setHeroImages(covers)
+        }
+      }
+    }).catch(() => {
+      // ignore, keep FALLBACK_HERO_IMAGES
+    })
+  }, [])
+
   useEffect(() => {
     const handleResize = () => setWindowHeight(window.innerHeight)
     window.addEventListener('resize', handleResize)
@@ -35,11 +53,12 @@ export function HomePage() {
   }, [])
 
   useEffect(() => {
+    if (heroImages.length === 0) return
     const timer = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % heroImages.length)
     }, 5000)
     return () => clearInterval(timer)
-  }, [])
+  }, [heroImages.length])
 
   return (
     <div className="w-full min-h-screen noise-overlay flex flex-col">
@@ -68,6 +87,7 @@ export function HomePage() {
                 <motion.img
                   key={currentImageIndex}
                   src={heroImages[currentImageIndex]}
+                  referrerPolicy="no-referrer"
                   initial={{ opacity: 0, scale: 1.05 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
@@ -218,7 +238,7 @@ export function HomePage() {
             className="md:col-span-2 min-h-[350px] bg-brand-red rounded-[32px] p-8 md:p-12 flex flex-col justify-center text-white relative overflow-hidden group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"
           >
              <div className="absolute right-0 top-0 bottom-0 w-1/2 opacity-20 group-hover:opacity-40 transition-opacity duration-700 pointer-events-none">
-                <img src={mock1Img} className="w-full h-full object-cover mix-blend-overlay" alt="Background" />
+                <img src={FALLBACK_HERO_IMAGES[1]} className="w-full h-full object-cover mix-blend-overlay" alt="Background" />
              </div>
              
              <h3 className="text-4xl md:text-5xl font-display font-black leading-tight mb-4 z-10 relative">
@@ -279,7 +299,7 @@ export function HomePage() {
             variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
             className="md:col-span-1 min-h-[400px] rounded-[32px] overflow-hidden relative group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"
           >
-            <img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?q=80&w=800&auto=format&fit=crop" alt="Artikel Perjalanan" className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            <img src="https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000003.jpg" alt="Artikel Perjalanan" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
             <div className="absolute inset-0 p-8 md:p-10 flex flex-col justify-end">
               <span className="inline-block px-3 py-1 bg-brand-red text-white text-[10px] font-bold tracking-widest uppercase rounded mb-3 w-fit shadow-sm">CERITA KOMUNITAS</span>

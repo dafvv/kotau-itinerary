@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/features/auth/useAuth'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { MOCK_ITINERARY, MOCK_POIS } from '@/data/mockData'
+import { useQuery } from '@tanstack/react-query'
+import { fetchItineraries } from '@/lib/api/itinerary'
+import { fetchSavedPOIs } from '@/lib/api/saved'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
 import type { POIMarker } from '@/types/poi'
 
@@ -23,7 +25,17 @@ function SavedPOIDetailModal({
       <div className="relative w-full max-w-md bg-surface-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-300">
         <div className="relative h-48 bg-surface-secondary">
           {poi.cover_image_url ? (
-            <img src={poi.cover_image_url} alt={poi.name} className="w-full h-full object-cover" />
+            <img
+              src={poi.cover_image_url}
+              alt={poi.name}
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                const target = e.currentTarget
+                target.onerror = null
+                target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+              }}
+              className="w-full h-full object-cover"
+            />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center text-text-muted">
               <span className="material-symbols-outlined text-[64px]">landscape</span>
@@ -77,9 +89,15 @@ function SavedPOIDetailModal({
 }
 
 export function AccountPage() {
-  const { profile, isAuthenticated, upgradeToLC, upgradeToLG } = useAuth()
+  const { profile, isAuthenticated, logout, upgradeToLC, upgradeToLG } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+
+  const { data: userItineraries = [], isLoading: isItinLoading } = useQuery({
+    queryKey: ['itineraries'],
+    queryFn: fetchItineraries,
+    enabled: isAuthenticated
+  })
 
   const initialTab: AccountTab = (location.state as any)?.tab ?? 'itinerary'
   const [activeTab, setActiveTab] = useState<AccountTab>(initialTab)
@@ -120,7 +138,10 @@ export function AccountPage() {
     lg: 'Instansi Pemerintah (LG)',
   }
 
-  const savedListings = MOCK_POIS.slice(0, 3)
+  const { data: savedListings = [] } = useQuery({
+    queryKey: ['saved-pois'],
+    queryFn: fetchSavedPOIs,
+  })
 
   const tabs: { id: AccountTab; label: string; icon: string }[] = [
     { id: 'itinerary', label: 'Itinerary', icon: 'route' },
@@ -129,13 +150,9 @@ export function AccountPage() {
     { id: 'pengaturan', label: 'Pengaturan', icon: 'settings' }
   ]
 
-  const handleDemoReset = () => {
-    if (confirm('Apakah Anda ingin merestart demo? Ini akan menghapus status kemitraan LC/LG dan landmark kustom Anda.')) {
-      localStorage.removeItem('kotau_dummy_session')
-      localStorage.removeItem('kotau_custom_pois')
-      localStorage.removeItem('kotau_custom_transport_routes')
-      alert('Semua data demo berhasil direset. Silakan masuk kembali.')
-      window.location.href = '/auth'
+  const handleDemoReset = async () => {
+    if (confirm('Apakah Anda yakin ingin keluar dari akun ini?')) {
+      await logout()
     }
   }
 
@@ -373,23 +390,37 @@ export function AccountPage() {
               </h2>
               <Link to="/itinerary" className="text-sm font-bold text-brand-blue hover:underline">Buat Baru</Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {[MOCK_ITINERARY].map((itin: any) => (
-                <Link key={itin.id} to="/itinerary" className="block group">
-                  <div className="bg-surface-card border border-border rounded-2xl p-4 shadow-sm group-hover:border-brand-blue/50 group-hover:shadow-md transition-all">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-bold text-text-primary group-hover:text-brand-blue transition-colors line-clamp-1">
-                        {itin.title}
-                      </h3>
-                      <span className="text-xs font-bold text-text-secondary">{itin.duration_days} Hari</span>
+            {isItinLoading ? (
+              <div className="p-8 text-center bg-surface-card border border-border rounded-2xl">
+                <p className="text-text-secondary text-sm">Memuat itinerary...</p>
+              </div>
+            ) : userItineraries.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {userItineraries.map((itin) => (
+                  <Link key={itin.id} to="/itinerary" className="block group">
+                    <div className="bg-surface-card border border-border rounded-2xl p-4 shadow-sm group-hover:border-brand-blue/50 group-hover:shadow-md transition-all">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-bold text-text-primary group-hover:text-brand-blue transition-colors line-clamp-1">
+                          {itin.title}
+                        </h3>
+                        <span className="text-xs font-bold text-text-secondary">{itin.duration_days || itin.days?.length || 1} Hari</span>
+                      </div>
+                      <p className="text-xs text-text-secondary">
+                        {itin.visibility === 'collaborative' ? 'Kolaboratif' : itin.visibility === 'view_only' ? 'Publik' : 'Privat'}
+                      </p>
                     </div>
-                    <p className="text-xs text-text-secondary">
-                      {itin.visibility === 'public' ? 'Publik' : 'Privat'}
-                    </p>
-                  </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="p-8 text-center bg-surface-secondary/50 border border-border border-dashed rounded-2xl">
+                <p className="text-text-secondary text-sm mb-3">Belum ada itinerary yang dibuat.</p>
+                <Link to="/itinerary" className="inline-flex items-center gap-1.5 px-5 py-2 bg-brand-blue text-white font-bold text-xs rounded-full hover:bg-brand-blue/90 transition-colors">
+                  <span className="material-symbols-outlined text-[16px]">add</span>
+                  Buat Itinerary Sekarang
                 </Link>
-              ))}
-            </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -402,39 +433,55 @@ export function AccountPage() {
                 Disimpan
               </h2>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {savedListings.map((poi) => (
-                <button
-                  key={poi.id}
-                  onClick={() => setSelectedPOI(poi)}
-                  className="text-left group cursor-pointer"
-                >
-                  <div className="bg-surface-card border border-border rounded-2xl overflow-hidden shadow-sm group-hover:border-brand-blue/50 group-hover:shadow-md transition-all flex flex-col h-full">
-                    <div className="h-24 w-full bg-surface-secondary relative">
-                      {poi.cover_image_url ? (
-                        <img src={poi.cover_image_url} alt={poi.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center text-text-muted">
-                          <span className="material-symbols-outlined">landscape</span>
+            {savedListings.length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {savedListings.map((poi) => (
+                  <button
+                    key={poi.id}
+                    onClick={() => setSelectedPOI(poi)}
+                    className="text-left group cursor-pointer"
+                  >
+                    <div className="bg-surface-card border border-border rounded-2xl overflow-hidden shadow-sm group-hover:border-brand-blue/50 group-hover:shadow-md transition-all flex flex-col h-full">
+                      <div className="h-24 w-full bg-surface-secondary relative">
+                        {poi.cover_image_url ? (
+                          <img
+                            src={poi.cover_image_url}
+                            alt={poi.name}
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              const target = e.currentTarget
+                              target.onerror = null
+                              target.src = 'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg'
+                            }}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center text-text-muted">
+                            <span className="material-symbols-outlined">landscape</span>
+                          </div>
+                        )}
+                        <span className="absolute top-2 left-2 px-2 py-0.5 bg-black/50 backdrop-blur text-white text-[9px] font-bold uppercase tracking-wider rounded">
+                          {POI_CATEGORY_LABELS[poi.category]}
+                        </span>
+                      </div>
+                      <div className="p-3 flex-1 flex flex-col justify-between">
+                        <h3 className="font-bold text-sm text-text-primary group-hover:text-brand-blue transition-colors line-clamp-2">
+                          {poi.name}
+                        </h3>
+                        <div className="flex items-center gap-1 mt-2 text-[10px] text-text-secondary">
+                          <span className="material-symbols-outlined text-[12px] text-accent-yellow">star</span>
+                          <span className="font-bold">{poi.rating}</span>
                         </div>
-                      )}
-                      <span className="absolute top-2 left-2 px-2 py-0.5 bg-black/50 backdrop-blur text-white text-[9px] font-bold uppercase tracking-wider rounded">
-                        {POI_CATEGORY_LABELS[poi.category]}
-                      </span>
-                    </div>
-                    <div className="p-3 flex-1 flex flex-col justify-between">
-                      <h3 className="font-bold text-sm text-text-primary group-hover:text-brand-blue transition-colors line-clamp-2">
-                        {poi.name}
-                      </h3>
-                      <div className="flex items-center gap-1 mt-2 text-[10px] text-text-secondary">
-                        <span className="material-symbols-outlined text-[12px] text-accent-yellow">star</span>
-                        <span className="font-bold">{poi.rating}</span>
                       </div>
                     </div>
-                  </div>
-                </button>
-              ))}
-            </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="p-8 text-center bg-surface-secondary/50 border border-border border-dashed rounded-2xl">
+                <p className="text-text-secondary text-sm">Belum ada destinasi yang disimpan.</p>
+              </div>
+            )}
           </section>
         )}
 

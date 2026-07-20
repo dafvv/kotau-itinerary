@@ -77,9 +77,28 @@ function NotFoundPage() {
   )
 }
 
+function RootErrorBoundary() {
+  return (
+    <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
+      <span className="material-symbols-outlined text-6xl text-brand-blue mb-4">warning</span>
+      <h1 className="font-display text-2xl font-black text-text-primary mb-2">Terjadi Kesalahan Aplikasi</h1>
+      <p className="text-text-secondary mb-6 max-w-md text-sm">
+        Maaf, terjadi kesalahan saat memuat komponen ini. Silakan muat ulang halaman.
+      </p>
+      <button
+        onClick={() => window.location.reload()}
+        className="px-6 py-3 rounded-full bg-brand-blue text-white font-bold text-sm hover:bg-brand-blue/90 transition-colors shadow-md cursor-pointer"
+      >
+        Muat Ulang Halaman
+      </button>
+    </div>
+  )
+}
+
 const router = createBrowserRouter([
   {
     element: <LandingLayout />,
+    errorElement: <RootErrorBoundary />,
     children: [
       { index: true, element: <HomePage /> },
       {
@@ -90,6 +109,7 @@ const router = createBrowserRouter([
   },
   {
     element: <MapAppLayout />,
+    errorElement: <RootErrorBoundary />,
     children: [
       {
         path: 'explore',
@@ -111,6 +131,7 @@ const router = createBrowserRouter([
   },
   {
     element: <AppLayout />,
+    errorElement: <RootErrorBoundary />,
     children: [
       {
         path: 'articles',

@@ -15,6 +15,8 @@ L.Icon.Default.imagePath = '/assets/leaflet/images/'
 interface LeafletMapProps {
   /** Array of POI markers to render on the map */
   pois: POIMarker[]
+  /** Currently selected POI to focus on */
+  selectedPOI?: POIMarker | null
   /** Initial map center — defaults to central Indonesia */
   center?: LatLng
   /** Initial zoom level */
@@ -31,21 +33,9 @@ interface LeafletMapProps {
 const DEFAULT_CENTER: LatLng = { lat: -7.7956, lng: 110.3695 }
 const DEFAULT_ZOOM = 13
 
-/**
- * KotaU Leaflet Map component.
- *
- * This file is ONLY imported via React.lazy() + Suspense to keep
- * the Leaflet bundle (~170kb) out of the initial JS payload.
- * See MapContainer wrapper for the lazy import setup.
- *
- * Features:
- * - Custom SVG div-markers per POI category (color-coded)
- * - POI popup with name, category badge, and quick actions
- * - OpenStreetMap tile layer
- * - Map instance ref exposure for parent control (e.g. flyTo)
- */
 export function LeafletMap({
   pois,
+  selectedPOI,
   center = DEFAULT_CENTER,
   zoom = DEFAULT_ZOOM,
   height = '100%',
@@ -65,6 +55,7 @@ export function LeafletMap({
       <ZoomControl position="bottomright" />
       {/* MapRef injector — exposes Leaflet Map instance to parent */}
       {mapRef && <MapRefSetter mapRef={mapRef} />}
+      <MapFlyToSelected selectedPOI={selectedPOI} />
 
       {}
       {routePoints && routePoints.length > 1 && (
@@ -145,6 +136,19 @@ function MapRefSetter({ mapRef }: { mapRef: RefObject<Map | null> }) {
       initialized.current = true
     }
   }, [map, mapRef])
+
+  return null
+}
+
+function MapFlyToSelected({ selectedPOI }: { selectedPOI?: POIMarker | null }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (selectedPOI) {
+      const latLng = parsePostGISPoint(selectedPOI.location)
+      map.flyTo([latLng.lat, latLng.lng], 16, { duration: 1.2 })
+    }
+  }, [selectedPOI, map])
 
   return null
 }

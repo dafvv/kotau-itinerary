@@ -13,32 +13,45 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
   const [password, setPassword] = useState('')
   const [username, setUsername] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const { register } = useAuth()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email) return
-
+    setError(null)
     setIsLoading(true)
-    
-    setTimeout(() => {
-      register(email)
+
+    try {
+      await register(email, password || 'password123', username || email.split('@')[0])
       onSuccess?.()
+    } catch (err: any) {
+      setError(err?.message || 'Registrasi gagal. Silakan coba lagi.')
+    } finally {
       setIsLoading(false)
-    }, 800)
+    }
   }
 
-  const handleGoogleRegister = () => {
+  const handleGoogleRegister = async () => {
+    setError(null)
     setIsLoading(true)
-    setTimeout(() => {
-      register('google_user@kotau.id')
+    try {
+      await register('google_user@kotau.id', 'password123', 'google_user')
       onSuccess?.()
+    } catch (err: any) {
+      setError(err?.message || 'Registrasi gagal. Silakan coba lagi.')
+    } finally {
       setIsLoading(false)
-    }, 800)
+    }
   }
 
   return (
     <div className="w-full">
+      {error && (
+        <div className="p-3 mb-4 rounded-xl bg-brand-red/10 border border-brand-red/20 text-brand-red text-xs font-semibold animate-in fade-in">
+          {error}
+        </div>
+      )}
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
           id="reg-username"

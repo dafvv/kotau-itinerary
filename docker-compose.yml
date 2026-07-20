@@ -8,6 +8,7 @@ services:
     volumes:
       # Mount the current directory into /app to enable hot-reloading
       - .:/app
+      - ./.env:/app/.env
       # Use an anonymous volume for node_modules to avoid cross-OS conflicts
       - /app/node_modules
       # Ignore the host's dist directory
