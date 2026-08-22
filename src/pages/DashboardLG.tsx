@@ -7,6 +7,7 @@ import { addCustomPOI } from '@/lib/api/poi'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
 import { parsePostGISPoint } from '@/types/geo'
 import { Link } from 'react-router-dom'
+import { Box, Bus, CheckCircle, FileEdit, FileText, Image, Landmark, Lock, MapPin, Route, Ticket } from 'lucide-react'
 
 type DashboardTab = 'transit' | 'landmarks' | 'articles'
 
@@ -86,12 +87,12 @@ export function DashboardLG() {
   // Access Protection
   if (!isAuthenticated || profile?.category !== 'lg') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[100dvh] text-center px-4 pt-24 pb-8 bg-surface">
-        <div className="w-16 h-16 rounded-full bg-brand-red/10 flex items-center justify-center mb-4">
-          <span className="material-symbols-outlined text-brand-red text-3xl">lock</span>
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] text-center px-4 pt-24 pb-8 bg-neutral-50">
+        <div className="w-14 h-14 rounded-none bg-error-bg border-2 border-neutral-900 flex items-center justify-center mb-4 shadow-hard-sm">
+          <Lock className="text-error text-3xl" strokeWidth={2} />
         </div>
-        <h2 className="font-display text-3xl font-black text-text-primary mb-2">Akses Ditolak</h2>
-        <p className="text-text-secondary max-w-sm">Halaman ini memerlukan otorisasi Instansi Pemerintah (Local Government).</p>
+        <h2 className="font-display text-2xl font-bold text-neutral-900 mb-2 uppercase tracking-tight">Akses Ditolak</h2>
+        <p className="text-neutral-600 text-xs max-w-sm">Halaman ini memerlukan otorisasi Instansi Pemerintah (Local Government).</p>
       </div>
     )
   }
@@ -142,70 +143,75 @@ export function DashboardLG() {
   }
 
   return (
-    <div className="w-full min-h-[100dvh] bg-surface pb-24 pt-24 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-6 animate-fade-in">
+    <div className="w-full min-h-[100dvh] bg-neutral-50 pb-24 pt-24 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-6">
         
         {/* Header Banner */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 bg-surface-card border border-border rounded-2xl shadow-sm">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-5 bg-neutral-0 border-2 border-neutral-900 rounded-none shadow-hard-4">
           <div>
-            <h1 className="font-display font-black text-2xl sm:text-3xl text-text-primary leading-tight flex items-center gap-2">
-              <span className="material-symbols-outlined text-brand-red text-[32px]">account_balance</span>
+            <div className="flex items-center gap-3 mb-2">
+              <Link to="/dashboard" className="text-xs font-black uppercase tracking-widest text-bauhaus-blue hover:text-bauhaus-red transition-colors flex items-center gap-1">
+                ← Kembali
+              </Link>
+            </div>
+            <h1 className="font-display font-bold text-2xl text-neutral-900 leading-tight flex items-center gap-2 uppercase tracking-tight">
+              <Landmark className="text-primary-700 text-[28px]" strokeWidth={2} />
               Dashboard Pemerintah Daerah
             </h1>
-            <p className="text-text-secondary text-sm mt-1">Portal resmi kontributor instansi pemerintah kota.</p>
+            <p className="text-neutral-600 text-xs mt-0.5">Portal resmi kontributor instansi pemerintah kota.</p>
           </div>
           
           <button 
             onClick={() => setShowForm(!showForm)}
-            className="px-5 py-2.5 bg-brand-red text-white rounded-full font-bold text-xs hover:bg-brand-red/90 transition-transform flex items-center gap-1.5 cursor-pointer"
+            className="h-[36px] px-4 bg-bauhaus-yellow hover:bg-bauhaus-yellow/90 text-neutral-900 border-2 border-neutral-900 rounded-none font-bold text-xs uppercase tracking-wider shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center gap-1.5 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px]">{showForm ? 'close' : 'add'}</span>
+            <Box className="text-[16px]" strokeWidth={2} />
             {showForm ? 'Batal' : activeTab === 'transit' ? 'Tambah Rute Resmi' : activeTab === 'landmarks' ? 'Tambah Landmark Resmi' : 'Tulis Pengumuman'}
           </button>
         </div>
 
         {/* Tab System */}
-        <div className="flex border border-border bg-surface-card rounded-xl p-1.5 shadow-sm">
+        <div className="flex border-2 border-neutral-900 bg-neutral-0 rounded-none p-1 shadow-hard-sm gap-1">
           <button
             onClick={() => { setActiveTab('transit'); setShowForm(false) }}
-            className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'transit' ? 'bg-text-primary text-white' : 'text-text-secondary hover:text-text-primary'}`}
+            className={`flex-1 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === 'transit' ? 'bg-primary-700 text-neutral-0 shadow-hard-sm' : 'text-neutral-700 hover:bg-neutral-100:bg-neutral-800'}`}
           >
-            <span className="material-symbols-outlined text-[18px]">route</span>
+            <Route className="text-[16px]" strokeWidth={2} />
             Transportasi Resmi
           </button>
           
           <button
             onClick={() => { setActiveTab('landmarks'); setShowForm(false) }}
-            className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'landmarks' ? 'bg-text-primary text-white' : 'text-text-secondary hover:text-text-primary'}`}
+            className={`flex-1 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === 'landmarks' ? 'bg-primary-700 text-neutral-0 shadow-hard-sm' : 'text-neutral-700 hover:bg-neutral-100:bg-neutral-800'}`}
           >
-            <span className="material-symbols-outlined text-[18px]">location_on</span>
+            <MapPin className="text-[16px]" strokeWidth={2} />
             Landmark Resmi
           </button>
           
           <button
             onClick={() => { setActiveTab('articles'); setShowForm(false) }}
-            className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'articles' ? 'bg-text-primary text-white' : 'text-text-secondary hover:text-text-primary'}`}
+            className={`flex-1 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === 'articles' ? 'bg-primary-700 text-neutral-0 shadow-hard-sm' : 'text-neutral-700 hover:bg-neutral-100:bg-neutral-800'}`}
           >
-            <span className="material-symbols-outlined text-[18px]">article</span>
+            <FileText className="text-[16px]" strokeWidth={2} />
             Publikasi Kota
           </button>
         </div>
 
         {/* ── Conditional Forms ── */}
         {showForm && (
-          <div className="bg-surface-card border border-border rounded-2xl p-6 shadow-md animate-in fade-in duration-300">
+          <div className="bg-neutral-0 border-2 border-neutral-900 rounded-none p-5 shadow-hard-4 animate-in fade-in duration-200">
             {activeTab === 'transit' && (
               <>
-                <h2 className="font-display font-black text-lg mb-4 text-text-primary">Tambah Jalur Transportasi Umum Resmi</h2>
+                <h2 className="font-display font-bold text-base uppercase tracking-tight mb-4 text-neutral-900">Tambah Jalur Transportasi Umum Resmi</h2>
                 <form onSubmit={handleTransitSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Nama Jalur / Trayek</label>
-                    <input required type="text" value={routeName} onChange={e => setRouteName(e.target.value)} placeholder="Contoh: Trans Jogja Jalur 1A" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Nama Jalur / Trayek</label>
+                    <input required type="text" value={routeName} onChange={e => setRouteName(e.target.value)} placeholder="Contoh: Trans Jogja Jalur 1A" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
                   
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Moda Transportasi</label>
-                    <select value={transportType} onChange={e => setTransportType(e.target.value as any)} className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Moda Transportasi</label>
+                    <select value={transportType} onChange={e => setTransportType(e.target.value as any)} className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700">
                       <option value="bus">Bus Kota / BRT</option>
                       <option value="angkot">Angkutan Kota (Angkot)</option>
                       <option value="train">Kereta LRT / Commuter</option>
@@ -215,28 +221,28 @@ export function DashboardLG() {
                   </div>
 
                   <div className="space-y-1 md:col-span-2">
-                    <label className="text-xs font-bold text-text-primary">Keterangan Rute / Info Operasional</label>
-                    <textarea value={routeDescription} onChange={e => setRouteDescription(e.target.value)} rows={3} placeholder="Contoh: Jalur lingkar dalam kota Yogyakarta. Beroperasi dari jam 06.00 hingga 21.00 WIB." className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Keterangan Rute / Info Operasional</label>
+                    <textarea value={routeDescription} onChange={e => setRouteDescription(e.target.value)} rows={3} placeholder="Contoh: Jalur lingkar dalam kota Yogyakarta. Beroperasi dari jam 06.00 hingga 21.00 WIB." className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Tarif Resmi flat (Rp)</label>
-                    <input required type="number" value={routeFare} onChange={e => setRouteFare(e.target.value)} placeholder="Contoh: 3600" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Tarif Resmi flat (Rp)</label>
+                    <input required type="number" value={routeFare} onChange={e => setRouteFare(e.target.value)} placeholder="Contoh: 3600" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Interval Kedatangan (Menit)</label>
-                    <input required type="number" value={routeFrequency} onChange={e => setRouteFrequency(e.target.value)} placeholder="Contoh: 10" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Interval Kedatangan (Menit)</label>
+                    <input required type="number" value={routeFrequency} onChange={e => setRouteFrequency(e.target.value)} placeholder="Contoh: 10" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
                   <div className="space-y-1 md:col-span-2">
-                    <label className="text-xs font-bold text-text-primary">Daftar Halte Resmi (Berurutan, pisahkan dengan koma)</label>
-                    <input required type="text" value={routeStopsText} onChange={e => setRouteStopsText(e.target.value)} placeholder="Halte Bandara Adisutjipto, Halte Janti, Halte Malioboro, Halte Senopati" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Daftar Halte Resmi (Berurutan, pisahkan dengan koma)</label>
+                    <input required type="text" value={routeStopsText} onChange={e => setRouteStopsText(e.target.value)} placeholder="Halte Bandara Adisutjipto, Halte Janti, Halte Malioboro, Halte Senopati" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
-                  <div className="md:col-span-2 pt-4 flex justify-end gap-2 border-t border-border/50">
-                    <button type="button" onClick={() => setShowForm(false)} className="px-5 py-2.5 border border-border rounded-full font-bold text-xs text-text-secondary hover:bg-surface-secondary">Batal</button>
-                    <button disabled={transitMutation.isPending} type="submit" className="px-6 py-2.5 bg-brand-red text-white rounded-full font-bold text-xs hover:bg-brand-red/90">
+                  <div className="md:col-span-2 pt-3 flex justify-end gap-2 border-t border-neutral-200">
+                    <button type="button" onClick={() => setShowForm(false)} className="px-4 h-[36px] border-2 border-neutral-900 bg-transparent rounded-none font-bold text-xs uppercase tracking-wider text-neutral-900 hover:bg-neutral-100">Batal</button>
+                    <button disabled={transitMutation.isPending} type="submit" className="px-5 h-[36px] bg-primary-700 hover:bg-primary-600 text-neutral-0 border border-neutral-900 rounded-none font-bold text-xs uppercase tracking-wider shadow-hard-sm">
                       {transitMutation.isPending ? 'Menyimpan...' : 'Simpan Rute Resmi'}
                     </button>
                   </div>
@@ -246,16 +252,16 @@ export function DashboardLG() {
 
             {activeTab === 'landmarks' && (
               <>
-                <h2 className="font-display font-black text-lg mb-4 text-text-primary">Tambah Landmark Cagar Budaya / Wisata Resmi</h2>
+                <h2 className="font-display font-bold text-base uppercase tracking-tight mb-4 text-neutral-900">Tambah Landmark Cagar Budaya / Wisata Resmi</h2>
                 <form onSubmit={handleLandmarkSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Nama Landmark</label>
-                    <input required type="text" value={landmarkName} onChange={e => setLandmarkName(e.target.value)} placeholder="Contoh: Tugu Pal Putih (Tugu Jogja)" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Nama Landmark</label>
+                    <input required type="text" value={landmarkName} onChange={e => setLandmarkName(e.target.value)} placeholder="Contoh: Tugu Pal Putih (Tugu Jogja)" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
                   
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Kategori</label>
-                    <select value={landmarkCategory} onChange={e => setLandmarkCategory(e.target.value as any)} className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Kategori</label>
+                    <select value={landmarkCategory} onChange={e => setLandmarkCategory(e.target.value as any)} className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700">
                       {Object.entries(POI_CATEGORY_LABELS).map(([k, v]) => (
                         <option key={k} value={k}>{v}</option>
                       ))}
@@ -263,20 +269,20 @@ export function DashboardLG() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Kota</label>
-                    <input required type="text" value={landmarkCity} onChange={e => setLandmarkCity(e.target.value)} placeholder="Contoh: Yogyakarta / Sleman / Bantul" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Kota</label>
+                    <input required type="text" value={landmarkCity} onChange={e => setLandmarkCity(e.target.value)} placeholder="Contoh: Yogyakarta / Sleman / Bantul" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Alamat Lengkap</label>
-                    <input type="text" value={landmarkAddress} onChange={e => setLandmarkAddress(e.target.value)} placeholder="Contoh: Jl. Alun-Alun Utara, Kraton, Yogyakarta" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Alamat Lengkap</label>
+                    <input type="text" value={landmarkAddress} onChange={e => setLandmarkAddress(e.target.value)} placeholder="Contoh: Jl. Alun-Alun Utara, Kraton, Yogyakarta" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
                   {/* Entrance fee ONLY for Destinasi category */}
                   {landmarkCategory === 'destination' && (
-                    <div className="space-y-1 md:col-span-2 bg-brand-red/5 p-4 rounded-xl border border-brand-red/20 animate-in fade-in duration-200">
-                      <label className="text-xs font-bold text-brand-red flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
+                    <div className="space-y-1 md:col-span-2 bg-primary-50 p-3 rounded-none border border-primary-700 animate-in fade-in duration-200">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-primary-700 flex items-center gap-1.5">
+                        <Ticket className="text-[16px]" strokeWidth={2} />
                         Biaya Tiket Masuk / Entrance Fee Resmi (Rp)
                       </label>
                       <input
@@ -285,36 +291,37 @@ export function DashboardLG() {
                         onChange={e => setLandmarkFee(e.target.value)}
                         placeholder="Contoh: 15000 (Isi 0 jika gratis / bebas tiket)"
                         min="0"
-                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue outline-none"
+                        className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-0 text-neutral-900 text-xs focus:border-2 focus:border-primary-700 outline-none"
                       />
-                      <p className="text-[11px] text-text-muted mt-1">
+                      <p className="text-[10px] text-neutral-500 mt-1">
                         Berlaku khusus untuk kategori <strong>Destinasi Wisata</strong>. Tentukan retribusi/tiket resmi Pemda per orang (dalam Rupiah).
                       </p>
                     </div>
                   )}
 
                   <div className="space-y-1 md:col-span-2">
-                    <label className="text-xs font-bold text-text-primary">Keterangan Sejarah & Deskripsi Resmi</label>
-                    <textarea required value={landmarkDesc} onChange={e => setLandmarkDesc(e.target.value)} rows={3} placeholder="Contoh: Monumen bersejarah lambang persatuan kraton dengan rakyat Yogyakarta yang didirikan oleh Sri Sultan Hamengkubuwono I." className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Keterangan Sejarah & Deskripsi Resmi</label>
+                    <textarea required value={landmarkDesc} onChange={e => setLandmarkDesc(e.target.value)} rows={3} placeholder="Contoh: Monumen bersejarah lambang persatuan kraton dengan rakyat Yogyakarta yang didirikan oleh Sri Sultan Hamengkubuwono I." className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Garis Lintang (Latitude)</label>
-                    <input required type="text" value={landmarkLat} onChange={e => setLandmarkLat(e.target.value)} placeholder="-7.7829" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Garis Lintang (Latitude)</label>
+                    <input required type="text" value={landmarkLat} onChange={e => setLandmarkLat(e.target.value)} placeholder="-7.7829" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-text-primary">Garis Bujur (Longitude)</label>
-                    <input required type="text" value={landmarkLng} onChange={e => setLandmarkLng(e.target.value)} placeholder="110.3671" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Garis Bujur (Longitude)</label>
+                    <input required type="text" value={landmarkLng} onChange={e => setLandmarkLng(e.target.value)} placeholder="110.3671" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
                   <div className="space-y-1 md:col-span-2">
-                    <label className="text-xs font-bold text-text-primary">Cover Image URL (Opsional)</label>
-                    <input type="url" value={landmarkCover} onChange={e => setLandmarkCover(e.target.value)} placeholder="https://images.unsplash.com/... atau kosongkan" className="w-full px-4 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:border-brand-blue" />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Cover Image URL (Opsional)</label>
+                    <input type="url" value={landmarkCover} onChange={e => setLandmarkCover(e.target.value)} placeholder="https://images.unsplash.com/... atau kosongkan" className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:border-2 focus:border-primary-700" />
                   </div>
 
-                  <div className="md:col-span-2 pt-4 flex justify-end border-t border-border/50">
-                    <button type="submit" className="px-6 py-2.5 bg-brand-red text-white rounded-full font-bold text-xs hover:bg-brand-red/90">
+                  <div className="md:col-span-2 pt-3 flex justify-end gap-2 border-t border-neutral-200">
+                    <button type="button" onClick={() => setShowForm(false)} className="px-4 h-[36px] border-2 border-neutral-900 bg-transparent rounded-none font-bold text-xs uppercase tracking-wider text-neutral-900 hover:bg-neutral-100">Batal</button>
+                    <button type="submit" className="px-5 h-[36px] bg-primary-700 hover:bg-primary-600 text-neutral-0 border border-neutral-900 rounded-none font-bold text-xs uppercase tracking-wider shadow-hard-sm">
                       Simpan Landmark Resmi
                     </button>
                   </div>
@@ -324,14 +331,14 @@ export function DashboardLG() {
 
             {activeTab === 'articles' && (
               <div className="text-center py-6">
-                <h3 className="font-display font-black text-lg text-text-primary mb-2">Tulis Informasi / Panduan Resmi Kota</h3>
-                <p className="text-xs text-text-secondary mb-4 max-w-sm mx-auto">Sampaikan sejarah, potensi daerah, atau perubahan operasional sarana pariwisata langsung ke feed artikel komunitas.</p>
+                <h3 className="font-display font-bold text-base uppercase tracking-tight text-neutral-900 mb-1.5">Tulis Informasi / Panduan Resmi Kota</h3>
+                <p className="text-xs text-neutral-600 mb-4 max-w-sm mx-auto">Sampaikan sejarah, potensi daerah, atau perubahan operasional sarana pariwisata langsung ke feed artikel komunitas.</p>
                 <Link
                   to="/write-article"
                   state={{ returnTo: '/dashboard-lg' }}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-brand-red text-white font-bold rounded-full text-xs hover:bg-brand-red/90 shadow-sm transition-all"
+                  className="inline-flex items-center gap-1.5 px-5 h-[40px] bg-primary-700 hover:bg-primary-600 text-neutral-0 font-bold rounded-none border border-neutral-900 text-xs uppercase tracking-wider shadow-hard-sm transition-all"
                 >
-                  <span className="material-symbols-outlined text-[16px]">edit_document</span>
+                  <FileEdit className="text-[16px]" strokeWidth={2} />
                   Mulai Menulis Artikel Resmi
                 </Link>
               </div>
@@ -340,39 +347,37 @@ export function DashboardLG() {
         )}
 
         {/* ── Conditional Data List ── */}
-        <div className="bg-surface-card border border-border rounded-2xl p-6 shadow-sm">
+        <div className="bg-neutral-0 border-2 border-neutral-900 rounded-none p-5 shadow-hard-4">
           {activeTab === 'transit' && (
             <>
-              <h2 className="font-display font-black text-xl mb-4 text-text-primary">Jalur Transportasi Umum Terdaftar</h2>
+              <h2 className="font-display font-bold text-lg uppercase tracking-tight mb-4 text-neutral-900">Jalur Transportasi Umum Terdaftar</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {routesLoading ? (
-                  <div className="col-span-full py-8 text-center text-text-secondary">Memuat data...</div>
+                  <div className="col-span-full py-8 text-center text-neutral-500 text-xs">Memuat data...</div>
                 ) : !routes || routes.length === 0 ? (
-                  <div className="col-span-full py-12 text-center text-text-secondary bg-surface rounded-2xl border border-border border-dashed">
+                  <div className="col-span-full py-12 text-center text-neutral-500 text-xs bg-neutral-50 rounded-none border border-neutral-200 border-dashed">
                     Belum ada jalur transportasi resmi yang terdaftar.
                   </div>
                 ) : (
                   routes.map((route: any) => (
-                    <div key={route.id} className="bg-surface rounded-xl border border-border p-4 shadow-sm relative">
+                    <div key={route.id} className="bg-neutral-0 rounded-none border border-neutral-200 hover:border-neutral-900 p-4 shadow-xs hover:shadow-hard-sm relative">
                       <div className="flex items-center justify-between gap-3 mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="material-symbols-outlined text-brand-red">
-                            {route.transport_type === 'bus' ? 'directions_bus' : route.transport_type === 'angkot' ? 'directions_transit' : 'route'}
-                          </span>
-                          <h3 className="font-bold text-sm text-text-primary">{route.route_name}</h3>
+                          <Bus size={18} strokeWidth={2} className="text-primary-700" />
+                          <h3 className="font-bold text-xs text-neutral-900">{route.route_name}</h3>
                         </div>
-                        <span className="px-2 py-0.5 bg-brand-red/10 text-brand-red text-[9px] font-bold uppercase rounded-full tracking-wider">
+                        <span className="px-2 py-0.5 bg-primary-50 text-primary-700 text-[9px] font-bold uppercase rounded-none border border-primary-700 tracking-wider shadow-hard-sm">
                           {route.transport_type}
                         </span>
                       </div>
                       
-                      <p className="text-xs text-text-secondary mb-3 leading-relaxed">{route.description || 'Tidak ada deskripsi.'}</p>
+                      <p className="text-xs text-neutral-600 mb-3 leading-relaxed">{route.description || 'Tidak ada deskripsi.'}</p>
                       
-                      <div className="bg-surface-secondary/50 p-2.5 rounded-lg space-y-1.5">
-                        <p className="text-[10px] text-text-primary leading-snug">
+                      <div className="bg-neutral-50 p-2.5 rounded-none border border-neutral-200 space-y-1">
+                        <p className="text-[10px] text-neutral-900 leading-snug">
                           <strong>Pemberhentian Resmi:</strong> {route.stops.map((s: any) => s.name).join(' → ') || 'Belum diisi'}
                         </p>
-                        <div className="flex justify-between text-[9px] text-text-secondary pt-1 border-t border-border/30">
+                        <div className="flex justify-between text-[9px] text-neutral-500 pt-1 border-t border-neutral-200">
                           <span>Tarif Resmi: <strong>Rp {route.fare_from?.toLocaleString('id-ID') || '3.600'}</strong></span>
                           <span>Interval: <strong>Tiap {route.frequency_minutes || 10} mnt</strong></span>
                         </div>
@@ -386,8 +391,8 @@ export function DashboardLG() {
 
           {activeTab === 'landmarks' && (
             <>
-              <h2 className="font-display font-black text-xl mb-4 text-text-primary">Daftar Landmark Resmi Terdaftar</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <h2 className="font-display font-bold text-lg uppercase tracking-tight mb-4 text-neutral-900">Daftar Landmark Resmi Terdaftar</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(() => {
                   const saved = localStorage.getItem('kotau_custom_pois')
                   const customPois = saved ? JSON.parse(saved) : []
@@ -395,34 +400,34 @@ export function DashboardLG() {
                   
                   if (officialPois.length === 0) {
                     return (
-                      <div className="col-span-full py-12 text-center text-text-secondary bg-surface rounded-2xl border border-border border-dashed">
+                      <div className="col-span-full py-12 text-center text-neutral-500 text-xs bg-neutral-50 rounded-none border border-neutral-200 border-dashed">
                         Belum ada landmark resmi yang didaftarkan.
                       </div>
                     )
                   }
 
                   return officialPois.map((poi: any) => (
-                    <div key={poi.id} className="bg-surface rounded-xl border border-border overflow-hidden shadow-sm flex flex-col">
-                      <div className="h-28 bg-surface-secondary relative">
+                    <div key={poi.id} className="bg-neutral-0 rounded-none border border-neutral-200 hover:border-neutral-900 overflow-hidden shadow-xs hover:shadow-hard-sm flex flex-col">
+                      <div className="h-28 bg-neutral-100 relative border-b border-neutral-200">
                         {poi.cover_image_url ? (
-                          <img src={poi.cover_image_url} alt={poi.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                          <img src={poi.cover_image_url} alt={poi.name} referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-none" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
-                            <span className="material-symbols-outlined text-3xl text-text-muted">landscape</span>
+                            <Image className="text-3xl text-neutral-400" strokeWidth={2} />
                           </div>
                         )}
-                        <span className="absolute top-2 left-2 px-2 py-0.5 bg-brand-red text-white text-[9px] font-bold uppercase rounded flex items-center gap-0.5">
-                          <span className="material-symbols-outlined text-[10px]">verified</span>
+                        <span className="absolute top-2 left-2 px-2 py-0.5 bg-neutral-0 border border-neutral-900 text-neutral-900 text-[9px] font-bold uppercase rounded-none shadow-hard-sm flex items-center gap-0.5">
+                          <CheckCircle className="text-[12px] text-primary-700" strokeWidth={2} />
                           Resmi
                         </span>
                       </div>
                       <div className="p-3 flex-1 flex flex-col justify-between">
                         <div>
-                          <h3 className="font-bold text-sm text-text-primary line-clamp-1">{poi.name}</h3>
-                          <p className="text-xs text-text-secondary mt-1 line-clamp-2">{poi.description || 'Tidak ada deskripsi.'}</p>
+                          <h3 className="font-bold text-xs text-neutral-900 line-clamp-1">{poi.name}</h3>
+                          <p className="text-xs text-neutral-600 mt-1 line-clamp-2">{poi.description || 'Tidak ada deskripsi.'}</p>
                         </div>
-                        <div className="flex items-center gap-1.5 text-[10px] text-text-muted mt-3">
-                          <span className="material-symbols-outlined text-[12px]">location_on</span>
+                        <div className="flex items-center gap-1.5 text-[10px] text-neutral-500 mt-3">
+                          <MapPin className="text-[12px]" strokeWidth={2} />
                           {(() => {
                             const pt = parsePostGISPoint(poi.location)
                             return <span>{pt.lat.toFixed(4)}, {pt.lng.toFixed(4)}</span>
@@ -438,23 +443,23 @@ export function DashboardLG() {
 
           {activeTab === 'articles' && (
             <>
-              <h2 className="font-display font-black text-xl mb-4 text-text-primary">Publikasi Artikel Resmi Saya</h2>
-              <div className="grid grid-cols-1 gap-4">
+              <h2 className="font-display font-bold text-lg uppercase tracking-tight mb-4 text-neutral-900">Publikasi Artikel Resmi Saya</h2>
+              <div className="grid grid-cols-1 gap-3">
                 {articlesLoading ? (
-                  <div className="py-8 text-center text-text-secondary">Memuat artikel...</div>
+                  <div className="py-8 text-center text-neutral-500 text-xs">Memuat artikel...</div>
                 ) : lgArticles.length === 0 ? (
-                  <div className="py-12 text-center text-text-secondary bg-surface rounded-2xl border border-border border-dashed">
+                  <div className="py-12 text-center text-neutral-500 text-xs bg-neutral-50 rounded-none border border-neutral-200 border-dashed">
                     Belum ada artikel resmi yang Anda publikasikan.
                   </div>
                 ) : (
                   lgArticles.map((art: any) => (
-                    <div key={art.id} className="bg-surface rounded-xl border border-border p-4 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div key={art.id} className="bg-neutral-0 rounded-none border border-neutral-200 hover:border-neutral-900 p-4 shadow-xs hover:shadow-hard-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                       <div>
-                        <h3 className="font-bold text-text-primary">{art.title}</h3>
-                        <p className="text-xs text-text-secondary mt-1 line-clamp-1">{art.excerpt || 'Tidak ada deskripsi.'}</p>
-                        <p className="text-[10px] text-text-muted mt-2">Dibuat pada: {new Date(art.published_at).toLocaleDateString('id-ID')}</p>
+                        <h3 className="font-bold text-xs text-neutral-900 uppercase tracking-wide">{art.title}</h3>
+                        <p className="text-xs text-neutral-600 mt-1 line-clamp-1">{art.excerpt || 'Tidak ada deskripsi.'}</p>
+                        <p className="text-[10px] text-neutral-500 mt-1.5">Dibuat pada: {new Date(art.published_at).toLocaleDateString('id-ID')}</p>
                       </div>
-                      <Link to={`/articles`} className="px-4 py-2 border border-border rounded-full text-xs font-bold text-text-secondary hover:bg-surface-secondary">
+                      <Link to={`/articles`} className="px-4 h-[36px] border-2 border-neutral-900 rounded-none text-xs font-bold uppercase tracking-wider text-neutral-900 hover:bg-neutral-100 flex items-center justify-center">
                         Lihat Feed
                       </Link>
                     </div>

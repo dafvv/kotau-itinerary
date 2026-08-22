@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { EASE_OUT } from '@/lib/motion'
 import { handleImageError, DEFAULT_IMAGE_FALLBACK } from '@/lib/imageFallback'
+import { ArrowLeft, Bookmark, CheckCircle, Clock, Compass, LayoutGrid, MapPin, MapPinPlus, Plus, Share2, Star, Ticket, X } from 'lucide-react'
 
 /**
  * Listing page (POI Detail) — Full Screen Map with Floating Detail Card
@@ -75,8 +76,8 @@ export function ListingPage() {
 
   if (isLoading) {
     return (
-      <div className="w-full h-full flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-brand-blue border-t-transparent rounded-full animate-spin"></div>
+      <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-[1000]">
+        <div className="w-8 h-8 border-4 border-neutral-900 border-t-bauhaus-yellow shadow-hard-sm animate-spin"></div>
       </div>
     )
   }
@@ -85,7 +86,7 @@ export function ListingPage() {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center">
         <h2 className="text-2xl font-bold text-text-primary">Destinasi tidak ditemukan</h2>
-        <Link to="/explore" className="mt-4 text-brand-blue font-bold hover:underline">Kembali ke Explore</Link>
+        <Link to="/" className="mt-4 text-bauhaus-blue font-bold hover:underline">Kembali ke Beranda</Link>
       </div>
     )
   }
@@ -94,131 +95,131 @@ export function ListingPage() {
 
   return (
     <div className="relative w-full h-full overflow-hidden">
-      
-      {}
-      <div className="absolute z-10 pointer-events-none flex flex-col left-2 right-2 bottom-[72px] top-[40%] lg:top-[120px] lg:bottom-6 lg:left-6 lg:right-auto lg:w-[480px]">
+      {/* Floating Detail Card */}
+      <div className="absolute z-10 pointer-events-none flex flex-col left-2 right-2 bottom-[72px] top-[40%] lg:top-[96px] lg:bottom-6 lg:left-6 lg:right-auto lg:w-[480px]">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: EASE_OUT }}
-          className="pointer-events-auto flex-1 w-full bg-surface-card/95 backdrop-blur-xl border border-border shadow-2xl rounded-3xl lg:rounded-2xl flex flex-col overflow-hidden"
+          className="pointer-events-auto flex-1 w-full bg-neutral-0 border-2 border-neutral-900 shadow-hard-4 rounded-none flex flex-col overflow-hidden"
         >
-          
-          {}
           <div className="flex-1 overflow-y-auto scrollbar-thin">
             
-            {}
-            <div className="relative h-64 w-full shrink-0">
+            {/* Hero Cover Image */}
+            <div className="relative h-60 w-full shrink-0 border-b-2 border-neutral-900">
               <img
                 src={coverImage}
                 alt={poi.name}
                 referrerPolicy="no-referrer"
                 onError={handleImageError}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover rounded-none"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/80 via-neutral-900/20 to-transparent" />
               
               <button 
                 onClick={() => navigate(-1)}
-                className="absolute top-4 left-4 w-10 h-10 rounded-full bg-black/20 backdrop-blur hover:bg-black/40 text-white flex items-center justify-center transition-colors cursor-pointer shadow-sm"
+                className="absolute top-3 left-3 w-8 h-8 rounded-none border border-neutral-900 bg-neutral-0/90 text-neutral-900 flex items-center justify-center hover:bg-neutral-100 transition-colors cursor-pointer shadow-hard-sm"
                 aria-label="Kembali"
               >
-                <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+                <ArrowLeft className="text-[18px]" strokeWidth={2} />
               </button>
               
-              <div className="absolute top-4 right-4 flex gap-2">
+              <div className="absolute top-3 right-3 flex gap-2">
                 <button 
                   onClick={() => {
                     navigator.clipboard.writeText(window.location.href)
                     alert('Link disalin!')
                   }}
-                  className="w-10 h-10 rounded-full bg-black/20 backdrop-blur hover:bg-black/40 text-white flex items-center justify-center transition-colors cursor-pointer shadow-sm" 
+                  className="w-8 h-8 rounded-none border border-neutral-900 bg-neutral-0/90 text-neutral-900 flex items-center justify-center hover:bg-neutral-100 transition-colors cursor-pointer shadow-hard-sm" 
                   aria-label="Bagikan"
                 >
-                  <span className="material-symbols-outlined text-[20px]">share</span>
+                  <Share2 className="text-[18px]" strokeWidth={2} />
                 </button>
                 <button 
                   onClick={() => saveMutation.mutate()}
                   disabled={saveMutation.isPending}
-                  className={`w-10 h-10 rounded-full ${isSaved ? 'bg-brand-blue/90' : 'bg-black/20'} backdrop-blur hover:bg-brand-blue text-white flex items-center justify-center transition-colors cursor-pointer shadow-sm disabled:opacity-50`} 
+                  className={`w-8 h-8 rounded-none border border-neutral-900 ${isSaved ? 'bg-primary-700 text-neutral-0' : 'bg-neutral-0/90 text-neutral-900'} hover:bg-primary-700 hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-hard-sm disabled:opacity-50`} 
                   aria-label="Simpan"
                 >
-                  <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0" }}>bookmark</span>
+                  <Bookmark className="text-[18px]" strokeWidth={2} fill="currentColor" />
                 </button>
               </div>
 
-              <div className="absolute bottom-4 left-4 right-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="px-2.5 py-1 bg-brand-blue text-white rounded text-[10px] font-bold uppercase tracking-widest shadow-sm">
+              <div className="absolute bottom-3 left-3 right-3">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="px-2 py-0.5 bg-neutral-0 border border-neutral-900 text-neutral-900 rounded-none text-[10px] font-bold uppercase tracking-wider shadow-hard-sm">
                     {POI_CATEGORY_LABELS[poi.category]}
                   </span>
-                  <div className="flex items-center gap-1 bg-black/50 backdrop-blur px-2.5 py-1 rounded text-white text-[10px] font-bold shadow-sm">
-                    <span className="material-symbols-outlined text-[14px] text-accent-yellow fill-current" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                  <div className="flex items-center gap-1 bg-neutral-900/80 border border-neutral-700 px-2 py-0.5 rounded-none text-neutral-0 text-[10px] font-bold shadow-sm">
+                    <Star className="text-[13px] text-accent-500 fill-current" strokeWidth={2} fill="currentColor" />
                     {poi.rating ?? 'Belum ada rating'}
                   </div>
                 </div>
-                <h1 className="font-display font-black text-3xl text-white leading-tight drop-shadow-md">
+                <h1 className="font-display font-bold text-2xl text-white leading-tight">
                   {poi.name}
                 </h1>
                 <div className="flex items-center gap-1 mt-1 text-white/90 text-xs font-medium">
-                  <span className="material-symbols-outlined text-[14px]">location_on</span>
+                  <MapPin className="text-[14px]" strokeWidth={2} />
                   {poi.address ? `${poi.address}, ${poi.city || 'Yogyakarta'}` : `${poi.city || 'Yogyakarta'}, Indonesia`}
                 </div>
               </div>
             </div>
 
-            <div className="p-5 flex flex-col gap-6">
+            <div className="p-4 flex flex-col gap-4">
               
+              {/* Action Buttons */}
               <div className="flex gap-2">
                 <button
                   onClick={handleOpenDirections}
-                  className="flex-1 py-3 bg-brand-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-blue/90 shadow-md transition-transform active:scale-95 cursor-pointer"
+                  className="flex-1 h-[40px] bg-accent-500 hover:bg-accent-400 active:bg-accent-600 text-neutral-900 border-2 border-neutral-900 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-hard-sm transition-colors cursor-pointer rounded-none"
                 >
-                  <span className="material-symbols-outlined text-[18px]">directions</span>
+                  <Compass className="text-[18px]" strokeWidth={2} />
                   Rute
                 </button>
                 <button
                   onClick={() => setShowItinModal(true)}
-                  className="flex-1 py-3 bg-surface border border-border text-text-primary rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-surface-secondary shadow-sm transition-transform active:scale-95 cursor-pointer"
+                  className="flex-1 h-[40px] bg-neutral-0 border-2 border-neutral-900 text-neutral-900 hover:bg-neutral-100:bg-neutral-700 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-hard-sm transition-colors cursor-pointer rounded-none"
                 >
-                  <span className="material-symbols-outlined text-[18px]">add</span>
+                  <Plus className="text-[18px]" strokeWidth={2} />
                   Ke Itinerary
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-surface-secondary rounded-xl p-4 border border-border/50 flex flex-col">
-                  <span className="material-symbols-outlined text-accent-orange mb-2">schedule</span>
-                  <span className="text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1">Jam Operasional</span>
-                  <span className="font-bold text-sm text-text-primary">08:00 - 17:00 WIB</span>
+              {/* Info Grid */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="bg-neutral-50 rounded-none p-3 border border-neutral-200 flex flex-col">
+                  <Clock className="text-accent-500 mb-1 text-[20px]" strokeWidth={2} />
+                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-0.5">Jam Operasional</span>
+                  <span className="font-bold text-xs text-neutral-900">08:00 - 17:00 WIB</span>
                 </div>
                 {poi.category === 'destination' ? (
-                  <div className="bg-surface-secondary rounded-xl p-4 border border-border/50 flex flex-col">
-                    <span className="material-symbols-outlined text-brand-blue mb-2">confirmation_number</span>
-                    <span className="text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1">Tiket Masuk</span>
-                    <span className="font-bold text-sm text-text-primary">
+                  <div className="bg-neutral-50 rounded-none p-3 border border-neutral-200 flex flex-col">
+                    <Ticket className="text-primary-700 mb-1 text-[20px]" strokeWidth={2} />
+                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-0.5">Tiket Masuk</span>
+                    <span className="font-bold text-xs text-primary-700">
                       {poi.entrance_fee && poi.entrance_fee > 0
                         ? `Rp ${poi.entrance_fee.toLocaleString('id-ID')}`
-                        : 'Gratis / Bebas Tiket'}
+                        : 'Gratis / Bebas'}
                     </span>
                   </div>
                 ) : (
-                  <div className="bg-surface-secondary rounded-xl p-4 border border-border/50 flex flex-col">
-                    <span className="material-symbols-outlined text-brand-blue mb-2">category</span>
-                    <span className="text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1">Kategori</span>
-                    <span className="font-bold text-sm text-text-primary">{POI_CATEGORY_LABELS[poi.category]}</span>
+                  <div className="bg-neutral-50 rounded-none p-3 border border-neutral-200 flex flex-col">
+                    <LayoutGrid className="text-primary-700 mb-1 text-[20px]" strokeWidth={2} />
+                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-0.5">Kategori</span>
+                    <span className="font-bold text-xs text-neutral-900">{POI_CATEGORY_LABELS[poi.category]}</span>
                   </div>
                 )}
               </div>
 
+              {/* About Section */}
               <div>
-                <h3 className="font-display font-black text-lg text-text-primary mb-3">Tentang</h3>
-                <p className="text-text-secondary text-sm leading-relaxed">
-                  {poi.description || 'Menjelajahi keindahan dan keragaman destinasi di wilayah ini memberikan pengalaman yang tak terlupakan. Sangat direkomendasikan untuk Anda yang ingin merasakan suasana autentik.'}
+                <h3 className="font-display font-bold text-sm text-neutral-900 uppercase tracking-wide mb-2">Tentang Destinasi</h3>
+                <p className="text-neutral-600 text-xs leading-relaxed">
+                  {poi.description || 'Menjelajahi keindahan dan keragaman destinasi di wilayah ini memberikan pengalaman yang autentik dan bermakna.'}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {[POI_CATEGORY_LABELS[poi.category], 'Wisata', 'Populer', 'Instagramable'].map((tag) => (
-                    <span key={tag} className="px-3 py-1 bg-surface-secondary text-text-primary text-[10px] font-bold uppercase tracking-widest rounded-full border border-border">
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {[POI_CATEGORY_LABELS[poi.category], 'Wisata', 'Populer', 'Nusantara'].map((tag) => (
+                    <span key={tag} className="px-2.5 py-0.5 bg-neutral-100 text-neutral-800 text-[10px] font-bold uppercase tracking-wider rounded-none border border-neutral-200">
                       {tag}
                     </span>
                   ))}
@@ -233,36 +234,36 @@ export function ListingPage() {
       {/* Add to Itinerary Modal */}
       {showItinModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 pointer-events-auto">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200" onClick={() => setShowItinModal(false)} />
-          <div className="relative w-full max-w-sm bg-surface-card border border-border rounded-2xl shadow-2xl overflow-hidden p-6 animate-in fade-in slide-in-from-bottom-6 duration-300">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display font-black text-lg text-text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-brand-blue">add_location</span>
+          <div className="absolute inset-0 bg-neutral-900/60" onClick={() => setShowItinModal(false)} />
+          <div className="relative w-full max-w-sm bg-neutral-0 border-2 border-neutral-900 shadow-hard-4 rounded-none overflow-hidden p-5">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-neutral-200">
+              <h3 className="font-display font-bold text-sm text-neutral-900 uppercase tracking-wide flex items-center gap-1.5">
+                <MapPinPlus className="text-primary-700" strokeWidth={2} />
                 Tambah ke Itinerary
               </h3>
-              <button onClick={() => setShowItinModal(false)} className="w-8 h-8 rounded-full bg-surface-secondary flex items-center justify-center hover:bg-border transition-colors cursor-pointer">
-                <span className="material-symbols-outlined text-[18px]">close</span>
+              <button onClick={() => setShowItinModal(false)} className="w-7 h-7 rounded-none border border-neutral-900 bg-neutral-50 flex items-center justify-center hover:bg-neutral-200 transition-colors cursor-pointer shadow-hard-sm">
+                <X className="text-[16px]" strokeWidth={2} />
               </button>
             </div>
 
-            <p className="text-xs text-text-secondary mb-4">
-              Pilih hari untuk menambahkan <strong>{poi.name}</strong> ke perencana perjalanan Anda:
+            <p className="text-xs text-neutral-600 mb-3">
+              Pilih hari untuk menambahkan <strong>{poi.name}</strong>:
             </p>
 
-            <div className="space-y-2 mb-6">
+            <div className="space-y-2 mb-4">
               {[1, 2, 3].map((dayNum) => (
                 <button
                   key={dayNum}
                   onClick={() => setSelectedDayNumber(dayNum)}
-                  className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
+                  className={`w-full p-2.5 rounded-none border-2 text-left flex items-center justify-between transition-all cursor-pointer ${
                     selectedDayNumber === dayNum
-                      ? 'border-brand-blue bg-brand-blue/10 text-brand-blue font-bold'
-                      : 'border-border bg-surface text-text-primary hover:bg-surface-secondary'
+                      ? 'border-neutral-900 bg-primary-50 text-primary-700 font-bold shadow-hard-sm'
+                      : 'border-neutral-200 bg-neutral-0 text-neutral-900 hover:border-neutral-900'
                   }`}
                 >
-                  <span className="text-sm font-bold">Hari {dayNum}</span>
+                  <span className="text-xs font-bold uppercase tracking-wide">Hari {dayNum}</span>
                   {selectedDayNumber === dayNum && (
-                    <span className="material-symbols-outlined text-[18px] text-brand-blue">check_circle</span>
+                    <CheckCircle className="text-[18px] text-primary-700" strokeWidth={2} />
                   )}
                 </button>
               ))}
@@ -271,13 +272,13 @@ export function ListingPage() {
             <div className="flex gap-2">
               <button
                 onClick={() => setShowItinModal(false)}
-                className="flex-1 py-2.5 border border-border rounded-full font-bold text-xs text-text-secondary hover:bg-surface-secondary"
+                className="flex-1 h-[36px] border-2 border-neutral-900 bg-transparent rounded-none font-bold text-xs uppercase tracking-wider text-neutral-900 hover:bg-neutral-100:bg-neutral-800 cursor-pointer"
               >
                 Batal
               </button>
               <button
                 onClick={handleConfirmAddToItinerary}
-                className="flex-1 py-2.5 bg-brand-blue text-white rounded-full font-bold text-xs hover:bg-brand-blue/90 shadow-md"
+                className="flex-1 h-[36px] bg-primary-700 hover:bg-primary-600 active:bg-primary-800 text-neutral-0 border border-neutral-900 rounded-none font-bold text-xs uppercase tracking-wider shadow-hard-sm cursor-pointer"
               >
                 Tambahkan
               </button>

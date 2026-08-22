@@ -145,6 +145,33 @@ export function useItinerary(initialData: Itinerary | null) {
     });
   }, []);
 
+  const reorderItem = useCallback((dayId: string, activeId: string, overId: string) => {
+    setItinerary(prev => {
+      if (!prev) return prev;
+
+      const newDays = prev.days.map(day => {
+        if (day.id === dayId) {
+          const items = [...day.items];
+          const oldIndex = items.findIndex(item => item.id === activeId);
+          const newIndex = items.findIndex(item => item.id === overId);
+          if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return day;
+
+          const [movedItem] = items.splice(oldIndex, 1);
+          items.splice(newIndex, 0, movedItem);
+
+          const prevPosition = newIndex > 0 ? items[newIndex - 1].position : 0;
+          const nextPosition = newIndex < items.length - 1 ? items[newIndex + 1].position : prevPosition + 2000;
+          movedItem.position = prevPosition + (nextPosition - prevPosition) / 2;
+
+          return { ...day, items: recalculateDayTimes(items) };
+        }
+        return day;
+      });
+
+      return { ...prev, days: newDays };
+    });
+  }, []);
+
   const updateItemDetails = useCallback((dayId: string, itemId: string, updates: Partial<ItineraryItem>) => {
     setItinerary(prev => {
       if (!prev) return prev;
@@ -227,6 +254,7 @@ export function useItinerary(initialData: Itinerary | null) {
     addItemToDay,
     removeItemFromDay,
     moveItem,
+    reorderItem,
     updateItemDetails,
     cycleTransitMode
   };

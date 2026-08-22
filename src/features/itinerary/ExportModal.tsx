@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { EASE_OUT, EASE_IN } from '@/lib/motion'
 import type { Itinerary } from '@/types/itinerary'
 import { parsePostGISPoint } from '@/types/geo'
+import { Check, Download, Map, Share2, X } from 'lucide-react'
+
 
 interface ExportModalProps {
   isOpen: boolean
@@ -48,8 +50,8 @@ export function ExportModal({ isOpen, onClose, itineraryTitle, itinerary }: Expo
       const pageHeight = doc.internal.pageSize.getHeight()
       let y = 20
       
-      // Top Header bar (Brand Blue)
-      doc.setFillColor(0, 85, 192)
+      // Top Header bar (Primary-700)
+      doc.setFillColor(2, 31, 148)
       doc.rect(0, 0, pageWidth, 15, 'F')
       
       doc.setFont('helvetica', 'bold')
@@ -58,13 +60,13 @@ export function ExportModal({ isOpen, onClose, itineraryTitle, itinerary }: Expo
       doc.text('KOTAU ITINERARY', 15, 10)
       
       // Title & Subtitle
-      doc.setTextColor(15, 23, 42)
+      doc.setTextColor(19, 16, 16)
       doc.setFontSize(18)
       doc.text(itineraryTitle || 'Itinerary Perjalanan', 15, y + 8)
       
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(10)
-      doc.setTextColor(100, 116, 139)
+      doc.setTextColor(110, 101, 103)
       const duration = itinerary?.duration_days || itinerary?.days?.length || 1
       const city = itinerary?.city || 'Yogyakarta'
       doc.text(`${duration} Hari Perjalanan • ${city}`, 15, y + 15)
@@ -79,12 +81,12 @@ export function ExportModal({ isOpen, onClose, itineraryTitle, itinerary }: Expo
             y = 20
           }
           
-          doc.setFillColor(241, 245, 249)
-          doc.roundedRect(15, y, pageWidth - 30, 8, 2, 2, 'F')
+          doc.setFillColor(233, 235, 250)
+          doc.rect(15, y, pageWidth - 30, 8, 'F')
           
           doc.setFont('helvetica', 'bold')
           doc.setFontSize(11)
-          doc.setTextColor(0, 85, 192)
+          doc.setTextColor(2, 31, 148)
           doc.text(`Hari ${day.day_number}: ${day.title || `Hari ${day.day_number}`}`, 18, y + 5.5)
           
           y += 12
@@ -102,42 +104,19 @@ export function ExportModal({ isOpen, onClose, itineraryTitle, itinerary }: Expo
                 y = 20
               }
               
-              doc.setFillColor(0, 85, 192)
-              doc.circle(20, y + 1.5, 1.5, 'F')
-              
               doc.setFont('helvetica', 'bold')
               doc.setFontSize(10)
-              doc.setTextColor(15, 23, 42)
-              const itemTitle = item.title || item.poi_snapshot?.name || 'Destinasi'
-              doc.text(`${itemIdx + 1}. ${itemTitle}`, 25, y + 3)
+              doc.setTextColor(19, 16, 16)
+              doc.text(`${itemIdx + 1}. ${item.title || item.poi_snapshot?.name || 'Destinasi'}`, 20, y)
               
-              if (item.category) {
-                doc.setFont('helvetica', 'normal')
-                doc.setFontSize(8)
-                doc.setTextColor(100, 116, 139)
-                doc.text(`[${item.category.toUpperCase()}]`, pageWidth - 45, y + 3)
-              }
+              doc.setFont('helvetica', 'normal')
+              doc.setFontSize(8)
+              doc.setTextColor(110, 101, 103)
+              const timeStr = item.start_time ? `${item.start_time.slice(0, 5)} • ` : ''
+              const durStr = item.duration_minutes ? `${item.duration_minutes} mnt` : ''
+              doc.text(`${timeStr}${durStr}`, 20, y + 4)
               
-              y += 6
-              
-              if (item.description) {
-                doc.setFont('helvetica', 'normal')
-                doc.setFontSize(8.5)
-                doc.setTextColor(71, 85, 105)
-                const splitDesc = doc.splitTextToSize(item.description, pageWidth - 55)
-                doc.text(splitDesc, 25, y + 2)
-                y += splitDesc.length * 4.5
-              }
-              
-              if (item.transit_to_next?.mode) {
-                doc.setFont('helvetica', 'italic')
-                doc.setFontSize(8)
-                doc.setTextColor(100, 116, 139)
-                doc.text(`↓ Transit via ${item.transit_to_next.mode}`, 25, y + 2)
-                y += 5
-              }
-              
-              y += 4
+              y += 9
             })
           }
           
@@ -145,34 +124,20 @@ export function ExportModal({ isOpen, onClose, itineraryTitle, itinerary }: Expo
         })
       }
       
-      const totalPages = (doc as any).getNumberOfPages()
-      for (let i = 1; i <= totalPages; i++) {
-        doc.setPage(i)
-        doc.setFont('helvetica', 'normal')
-        doc.setFontSize(8)
-        doc.setTextColor(148, 163, 184)
-        doc.text('KotaU — Platform Itinerary Smart & Kolaboratif', 15, pageHeight - 10)
-        doc.text(`Halaman ${i} dari ${totalPages}`, pageWidth - 35, pageHeight - 10)
-      }
-      
-      const fileName = `${(itineraryTitle || 'Itinerary').replace(/\s+/g, '_')}_KotaU.pdf`
-      doc.save(fileName)
-      
+      // Save PDF
+      const filename = `${itineraryTitle.toLowerCase().replace(/[^a-z0-9]/g, '-')}-kotau.pdf`
+      doc.save(filename)
       setExportSuccess(true)
-      setTimeout(() => {
-        setExportSuccess(false)
-        onClose()
-      }, 2000)
-    } catch (error) {
-      console.error('Error generating PDF:', error)
-      alert('Gagal membuat PDF.')
+      setTimeout(() => setExportSuccess(false), 3000)
+    } catch (err) {
+      console.error('Failed to export PDF:', err)
     } finally {
       setIsExporting(false)
     }
   }
 
   const handleExportMaps = () => {
-    if (!itinerary || !itinerary.days || itinerary.days.length === 0) {
+    if (!itinerary?.days || itinerary.days.length === 0) {
       window.open('https://www.google.com/maps', '_blank')
       onClose()
       return
@@ -206,10 +171,10 @@ export function ExportModal({ isOpen, onClose, itineraryTitle, itinerary }: Expo
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={onClose}
           />
-          
+
           {/* Dialog */}
           <motion.div
             key="export-modal"
@@ -217,67 +182,82 @@ export function ExportModal({ isOpen, onClose, itineraryTitle, itinerary }: Expo
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="relative bg-surface-card w-full max-w-md rounded-2xl border border-border shadow-2xl p-6"
+            className="relative bg-white w-full max-w-md rounded-none border-4 border-neutral-900 shadow-hard-8 p-6"
           >
-            <motion.button
+            <button
               onClick={onClose}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-secondary flex items-center justify-center hover:bg-border transition-colors text-text-muted hover:text-text-primary cursor-pointer"
+              className="absolute top-4 right-4 w-8 h-8 rounded-none border-2 border-neutral-900 bg-bauhaus-red flex items-center justify-center text-white hover:bg-bauhaus-red/90 transition-all cursor-pointer shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px]"
             >
-              <span className="material-symbols-outlined text-[18px]">close</span>
-            </motion.button>
-            
+              <X size={16} strokeWidth={2.5} />
+            </button>
+
             <div className="mb-6">
-              <div className="w-12 h-12 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-4">
-                <span className="material-symbols-outlined text-[24px]">ios_share</span>
+              <div className="w-10 h-10 rounded-none border-2 border-neutral-900 bg-bauhaus-yellow text-neutral-900 flex items-center justify-center mb-3 shadow-hard-sm">
+                <Share2 size={20} strokeWidth={2.5} />
               </div>
-              <h2 className="font-display font-black text-2xl text-text-primary mb-1">
+              <h2 className="font-display font-black text-xl text-neutral-900 uppercase tracking-tight mb-0.5">
                 Ekspor Itinerary
               </h2>
-              <p className="text-text-secondary text-sm">
+              <p className="text-neutral-600 text-xs font-bold uppercase tracking-wider">
                 "{itineraryTitle}"
               </p>
             </div>
 
             <div className="space-y-3">
-              <button 
+              <button
                 onClick={handleExportMaps}
-                className="w-full p-4 rounded-xl border border-border bg-surface hover:border-brand-blue hover:shadow-md transition-all flex items-center gap-4 group text-left cursor-pointer"
+                className="w-full p-4 rounded-none border-2 border-neutral-900 bg-white hover:bg-neutral-50 shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center gap-3.5 group text-left cursor-pointer"
               >
-                <div className="w-10 h-10 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center group-hover:bg-brand-blue group-hover:text-white transition-colors">
-                  <span className="material-symbols-outlined">map</span>
+                <div className="w-10 h-10 rounded-none border-2 border-neutral-900 bg-bauhaus-blue text-white flex items-center justify-center transition-colors shrink-0 shadow-hard-sm">
+                  <Map size={20} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-text-primary">Buka di Google Maps</h3>
-                  <p className="text-xs text-text-muted">Arahkan rute secara langsung</p>
+                  <h3 className="font-display font-black text-xs text-neutral-900 uppercase tracking-tight">
+                    Buka di Google Maps
+                  </h3>
+                  <p className="text-[11px] font-bold text-neutral-600 uppercase tracking-wider">
+                    Arahkan rute secara langsung
+                  </p>
                 </div>
               </button>
-              
-              <button 
+
+              <button
                 onClick={handleExportPDF}
                 disabled={isExporting || exportSuccess}
-                className={`w-full p-4 rounded-xl border ${exportSuccess ? 'border-accent-green bg-accent-green/5' : 'border-border bg-surface hover:border-brand-blue hover:shadow-md'} transition-all flex items-center gap-4 group text-left disabled:opacity-80 disabled:cursor-wait cursor-pointer`}
+                className={`w-full p-4 rounded-none border-2 border-neutral-900 ${
+                  exportSuccess ? 'bg-green-50 border-green-700' : 'bg-white hover:bg-neutral-50'
+                } shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center gap-3.5 group text-left disabled:opacity-80 disabled:cursor-wait cursor-pointer`}
               >
-                <div className={`w-10 h-10 rounded-full ${exportSuccess ? 'bg-accent-green text-white' : 'bg-brand-blue/10 text-brand-blue group-hover:bg-brand-blue group-hover:text-white'} flex items-center justify-center transition-colors`}>
+                <div
+                  className={`w-10 h-10 rounded-none border-2 border-neutral-900 ${
+                    exportSuccess
+                      ? 'bg-green-600 text-white'
+                      : 'bg-bauhaus-yellow text-neutral-900'
+                  } flex items-center justify-center transition-colors shrink-0 shadow-hard-sm`}
+                >
                   <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
+                    <motion.div
                       key={exportSuccess ? 'check' : 'pdf'}
                       initial={{ opacity: 0, scale: 0.6 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.6 }}
                       transition={{ duration: 0.18 }}
-                      className="material-symbols-outlined"
                     >
-                      {exportSuccess ? 'check' : 'picture_as_pdf'}
-                    </motion.span>
+                      {exportSuccess ? <Check size={20} strokeWidth={2.5} /> : <Download size={20} strokeWidth={2.5} />}
+                    </motion.div>
                   </AnimatePresence>
                 </div>
                 <div>
-                  <h3 className="font-bold text-text-primary">
-                    {isExporting ? 'Memproses PDF...' : exportSuccess ? 'Berhasil Diunduh!' : 'Unduh sebagai PDF'}
+                  <h3 className="font-display font-black text-xs text-neutral-900 uppercase tracking-tight">
+                    {isExporting
+                      ? 'Memproses PDF...'
+                      : exportSuccess
+                      ? 'Berhasil Diunduh!'
+                      : 'Unduh sebagai PDF'}
                   </h3>
-                  <p className="text-xs text-text-muted">Simpan dokumen untuk offline</p>
+                  <p className="text-[11px] font-bold text-neutral-600 uppercase tracking-wider">
+                    Simpan dokumen untuk offline
+                  </p>
                 </div>
               </button>
             </div>

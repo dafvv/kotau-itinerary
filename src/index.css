@@ -1,42 +1,95 @@
 
 @import "tailwindcss";
 
-@import "@fontsource/montserrat/400.css";
-@import "@fontsource/montserrat/500.css";
-@import "@fontsource/montserrat/600.css";
-@import "@fontsource/montserrat/700.css";
-@import "@fontsource/montserrat/800.css";
-@import "@fontsource/montserrat/900.css";
-@import "material-symbols/outlined.css";
+@import "@fontsource/outfit/400.css";
+@import "@fontsource/outfit/500.css";
+@import "@fontsource/outfit/700.css";
+@import "@fontsource/outfit/900.css";
 @import "leaflet/dist/leaflet.css";
 
+/* ─── Typography ─────────────────────────────────────────── */
 @theme {
-  --font-display: "Montserrat", system-ui, sans-serif;
-  --font-body: "Montserrat", system-ui, sans-serif;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", monospace;
 }
 
+/* ─── Bauhaus Color Tokens ───────────────────────────────── */
 @theme {
-  --color-brand-blue: #0055C0;
-  --color-brand-red: #FE0000;
-  --color-accent-yellow: #FFD400;
-  --color-accent-orange: #E87031;
-  --color-primary: #003f92;
-  --color-secondary: #bc0100;
+  /* Bauhaus primaries */
+  --color-bauhaus-red: #D02020;
+  --color-bauhaus-blue: #1040C0;
+  --color-bauhaus-yellow: #F0C020;
 
-  --color-surface: #f9f9f9;
-  --color-surface-secondary: #f0f0f0;
-  --color-surface-card: #ffffff;
-  --color-border: #E5E5E5;
-  --color-border-subtle: #f0f0f0;
+  /* Legacy aliases (mapped to Bauhaus) */
+  --color-brand-blue: #1040C0;
+  --color-brand-red: #D02020;
+  --color-accent-yellow: #F0C020;
+  --color-accent-orange: #F0C020;
+  --color-primary: #1040C0;
+  --color-secondary: #D02020;
 
-  --color-text-primary: #111111;
-  --color-text-secondary: #444444;
-  --color-text-muted: #777777;
-  --color-text-inverse: #ffffff;
+  /* Primary scale (Blue #1040C0 base at 700) */
+  --color-primary-50: #E8EBF8;
+  --color-primary-100: #C4CCF0;
+  --color-primary-200: #9CAAE4;
+  --color-primary-300: #7488D8;
+  --color-primary-400: #4C66CC;
+  --color-primary-500: #2050D0;
+  --color-primary-600: #1848B8;
+  --color-primary-700: #1040C0;
+  --color-primary-800: #0C34A0;
+  --color-primary-900: #082880;
+
+  /* Accent scale (Yellow #F0C020 base at 500) */
+  --color-accent-50: #FEF8E4;
+  --color-accent-100: #FCEFC4;
+  --color-accent-200: #F8E08C;
+  --color-accent-300: #F4D458;
+  --color-accent-400: #F2CC38;
+  --color-accent-500: #F0C020;
+  --color-accent-600: #D8A818;
+  --color-accent-700: #B88C10;
+  --color-accent-800: #987010;
+  --color-accent-900: #785808;
+
+  /* Neutral scale (pure grays — Bauhaus neutrality) */
+  --color-neutral-0: #FFFFFF;
+  --color-neutral-50: #F0F0F0;
+  --color-neutral-100: #E0E0E0;
+  --color-neutral-200: #C8C8C8;
+  --color-neutral-300: #A8A8A8;
+  --color-neutral-400: #888888;
+  --color-neutral-500: #707070;
+  --color-neutral-600: #505050;
+  --color-neutral-700: #383838;
+  --color-neutral-800: #202020;
+  --color-neutral-900: #121212;
+
+  /* Semantic */
+  --color-success: #1E8E5A;
+  --color-success-bg: #E4F5EC;
+  --color-warning: #C99A0A;
+  --color-warning-bg: #FBF2D9;
+  --color-error: #D02020;
+  --color-error-bg: #FBE7E7;
+  --color-info: #1040C0;
+  --color-info-bg: #E8EBF8;
+
+  /* Surface & Text */
+  --color-surface: #F0F0F0;
+  --color-surface-secondary: #E0E0E0;
+  --color-surface-card: #FFFFFF;
+  --color-border: #121212;
+  --color-border-subtle: #E0E0E0;
+
+  --color-text-primary: #121212;
+  --color-text-secondary: #383838;
+  --color-text-muted: #707070;
+  --color-text-inverse: #FFFFFF;
 }
 
-/* ─── Z-index Scale (strict discipline) ──────────────────── */
+/* ─── Z-index Scale ──────────────────────────────────────── */
 @theme {
   --z-base:     0;
   --z-raised:   10;
@@ -47,7 +100,7 @@
   --z-toast:    60;
 }
 
-/* ─── Custom Easing (spring physics — High-End Design skill) ─ */
+/* ─── Easing Curves (mechanical, snappy — Bauhaus) ───────── */
 @theme {
   --ease-spring:   cubic-bezier(0.32, 0.72, 0, 1);
   --ease-snappy:   cubic-bezier(0.4, 0, 0.2, 1);
@@ -55,32 +108,19 @@
   --ease-in-back:  cubic-bezier(0.36, 0, 0.66, -0.56);
 }
 
+/* ─── Radius (binary: 0px or 9999px) ─────────────────────── */
 @theme {
-  --radius-card:   0.5rem;
+  --radius-card:   0px;
   --radius-pill:   9999px;
-  --radius-inner:  calc(var(--radius-card) - 0.125rem);
+  --radius-inner:  0px;
 }
 
-@variant dark (&:where(.dark, .dark *));
-
+/* ─── Base Layer ─────────────────────────────────────────── */
 @layer base {
   :root {
     color-scheme: light;
   }
-  .dark {
-    color-scheme: dark;
-    --color-surface:           oklch(0.10 0.01 258);
-    --color-surface-secondary: oklch(0.14 0.01 258);
-    --color-surface-card:      oklch(0.13 0.01 258);
-    --color-border:            oklch(0.22 0.01 258);
-    --color-border-subtle:     oklch(0.18 0.01 258);
-    --color-text-primary:      oklch(0.95 0.005 258);
-    --color-text-secondary:    oklch(0.72 0.008 258);
-    --color-text-muted:        oklch(0.55 0.008 258);
-  }
-}
 
-@layer base {
   *, *::before, *::after {
     box-sizing: border-box;
   }
@@ -97,22 +137,23 @@
     background-color: var(--color-surface);
     color: var(--color-text-primary);
     line-height: 1.6;
+    font-weight: 500;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.3s var(--ease-snappy), color 0.2s var(--ease-snappy);
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-blue);
+    outline: 2px solid var(--color-bauhaus-blue);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 0px;
   }
 
   a[target="_blank"]::after {
@@ -126,24 +167,24 @@
     background: var(--color-surface-secondary);
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--color-border);
-    border-radius: 999px;
+    background: var(--color-neutral-400);
+    border-radius: 0px;
   }
 }
 
-/* ─── Leaflet Map Overrides ───────────────────────────────── */
+/* ─── Leaflet Map Overrides ──────────────────────────────── */
 @layer components {
   .leaflet-container {
     font-family: var(--font-body) !important;
-    border-radius: var(--radius-card);
+    border-radius: 0px;
   }
 
   .leaflet-popup-content-wrapper {
-    border-radius: 12px !important;
-    box-shadow: 0 4px 32px oklch(0 0 0 / 0.12) !important;
+    border-radius: 0px !important;
+    box-shadow: 4px 4px 0px 0px #121212 !important;
     background: var(--color-surface-card) !important;
     color: var(--color-text-primary) !important;
-    border: 1px solid var(--color-border) !important;
+    border: 2px solid #121212 !important;
   }
 
   .leaflet-popup-tip {
@@ -153,24 +194,95 @@
   .leaflet-control-zoom a {
     background: var(--color-surface-card) !important;
     color: var(--color-text-primary) !important;
-    border-color: var(--color-border) !important;
+    border: 2px solid #121212 !important;
+    border-radius: 0px !important;
   }
 }
 
+/* ─── Utilities ──────────────────────────────────────────── */
 @layer utilities {
-  .noise-overlay::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-toast);
-    pointer-events: none;
-    opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 128px 128px;
+  /* Hard Offset Shadows — Bauhaus constructivist depth */
+  .shadow-hard-sm {
+    box-shadow: 3px 3px 0px 0px #121212;
+  }
+  .shadow-hard {
+    box-shadow: 4px 4px 0px 0px #121212;
+  }
+  .shadow-hard-4 {
+    box-shadow: 6px 6px 0px 0px #121212;
+  }
+  .shadow-hard-8 {
+    box-shadow: 8px 8px 0px 0px #121212;
+  }
+  .shadow-hard-primary {
+    box-shadow: 4px 4px 0px 0px #1040C0;
+  }
+  .shadow-hard-red {
+    box-shadow: 4px 4px 0px 0px #D02020;
+  }
+  .shadow-hard-yellow {
+    box-shadow: 4px 4px 0px 0px #F0C020;
   }
 
-  /* Scroll entry animation base state */
+  /* Bezel shell */
+  .bezel-shell {
+    background: oklch(0 0 0 / 0.04);
+    border: 1px solid oklch(0 0 0 / 0.06);
+    padding: 6px;
+    border-radius: 0px;
+  }
+
+  .will-transform {
+    will-change: transform;
+  }
+
+  /* Background Patterns — Bauhaus geometric */
+  .pattern-dots {
+    background-image: radial-gradient(var(--color-neutral-300) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+  }
+
+  .pattern-bauhaus-dots {
+    background-image: radial-gradient(#fff 2px, transparent 2px);
+    background-size: 20px 20px;
+  }
+
+  .pattern-grid {
+    background-image:
+      linear-gradient(to right, var(--color-neutral-200) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-neutral-200) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .pattern-diagonal {
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(0, 0, 0, 0.03) 10px,
+      rgba(0, 0, 0, 0.03) 12px
+    );
+  }
+
+  .pattern-topography-contour {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 10c20-5 35 15 50 15s25-25 50-25M0 30c25 0 35 20 50 20s20-15 50-15M0 50c15 5 25 15 50 15s30-20 50-15M0 70c20 0 35 25 50 25s25-20 50-20M0 90c25-5 30 15 50 15s30-10 50-10' stroke='rgba(0,0,0,0.06)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  .bg-topography {
+    background-color: var(--color-bauhaus-yellow);
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z' fill='%23000000' fill-opacity='0.08' fill-rule='nonzero'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .bg-mesh-gradient {
+    background:
+      radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%),
+      radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%),
+      radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+    background-color: hsla(253,16%,7%,1);
+  }
+
+  /* Scroll entry animation */
   .animate-fade-up {
     opacity: 0;
     transform: translateY(2rem);
@@ -183,122 +295,35 @@
     transform: translateY(0);
   }
 
-  .bezel-shell {
-    background: oklch(0 0 0 / 0.04);
-    border: 1px solid oklch(0 0 0 / 0.06);
-    padding: 6px;
-    border-radius: var(--radius-card);
-  }
-  .dark .bezel-shell {
-    background: oklch(1 0 0 / 0.04);
-    border-color: oklch(1 0 0 / 0.08);
-  }
-
-  .will-transform {
-    will-change: transform;
-  }
-
-  .pattern-dots {
-    background-image: radial-gradient(var(--color-border) 1.5px, transparent 1.5px);
-    background-size: 20px 20px;
-  }
-  
-  .pattern-grid {
-    background-image: 
-      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-  .dark .pattern-grid {
-    background-image: 
-      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  }
-
-  .pattern-diagonal {
-    background-image: repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 10px,
-      rgba(0, 0, 0, 0.03) 10px,
-      rgba(0, 0, 0, 0.03) 12px
-    );
-  }
-  .dark .pattern-diagonal {
-    background-image: repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 10px,
-      rgba(255, 255, 255, 0.02) 10px,
-      rgba(255, 255, 255, 0.02) 12px
-    );
-  }
-
-  .pattern-topography-contour {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 10c20-5 35 15 50 15s25-25 50-25M0 30c25 0 35 20 50 20s20-15 50-15M0 50c15 5 25 15 50 15s30-20 50-15M0 70c20 0 35 25 50 25s25-20 50-20M0 90c25-5 30 15 50 15s30-10 50-10' stroke='rgba(0,0,0,0.06)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
-  }
-  .dark .pattern-topography-contour {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 10c20-5 35 15 50 15s25-25 50-25M0 30c25 0 35 20 50 20s20-15 50-15M0 50c15 5 25 15 50 15s30-20 50-15M0 70c20 0 35 25 50 25s25-20 50-20M0 90c25-5 30 15 50 15s30-10 50-10' stroke='rgba(255,255,255,0.04)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-  }
-  
-  .bg-topography {
-    background-color: var(--color-accent-yellow);
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z' fill='%23000000' fill-opacity='0.08' fill-rule='nonzero'/%3E%3C/g%3E%3C/svg%3E");
-  }
-
-  .bg-mesh-gradient {
-    background: 
-      radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
-      radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
-      radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
-    background-color: hsla(253,16%,7%,1);
-  }
-
   /* Animations */
   @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
-
   .animate-marquee {
     animation: marquee 20s linear infinite;
   }
 
   @keyframes float {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
   }
-
   .animate-float {
     animation: float 4s ease-in-out infinite;
   }
 
   @keyframes shimmer {
-    0% {
-      background-position: -200% center;
-    }
-    100% {
-      background-position: 200% center;
-    }
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
   }
-
   .animate-shimmer {
     background-image: linear-gradient(
       105deg,
-      var(--color-border) 0%,
-      var(--color-border) 35%,
-      color-mix(in oklab, var(--color-surface-card) 70%, var(--color-border)) 50%,
-      var(--color-border) 65%,
-      var(--color-border) 100%
+      var(--color-neutral-200) 0%,
+      var(--color-neutral-200) 35%,
+      color-mix(in oklab, var(--color-surface-card) 70%, var(--color-neutral-200)) 50%,
+      var(--color-neutral-200) 65%,
+      var(--color-neutral-200) 100%
     );
     background-size: 200% 100%;
     animation: shimmer 1.6s ease-in-out infinite;
@@ -308,12 +333,12 @@
     from { opacity: 0; }
     to   { opacity: 1; }
   }
-
   .animate-fade-in {
     animation: fade-in 0.25s var(--ease-out-expo) both;
   }
 }
 
+/* ─── Reduced Motion ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -327,3 +352,15 @@
     transition: none;
   }
 }
+
+/* ─── Global Scrollbar Hiding ────────────────────────────── */
+* {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+

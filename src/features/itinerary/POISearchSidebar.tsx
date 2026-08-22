@@ -8,6 +8,8 @@ import { POI_CATEGORY_LABELS } from '@/types/poi';
 import { useDebounce } from '@/hooks/useDebounce';
 import { CardSkeleton } from '@/components/ui/Skeleton';
 import { handleImageError } from '@/lib/imageFallback';
+import { Image as ImageIcon, Plus, Search, Star, X } from 'lucide-react'
+
 
 interface POISearchSidebarProps {
   isOpen: boolean;
@@ -40,20 +42,19 @@ const sidebarVariants = {
 }
 
 export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSidebarProps) {
-  const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<POICategory | null>(null);
-  const debouncedSearch = useDebounce(search, 400);
+  const [search, setSearch] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState<POICategory | null>(null)
+  const debouncedSearch = useDebounce(search, 400)
 
   const { data: pois, isLoading } = useQuery({
     queryKey: ['pois', debouncedSearch, selectedCategory],
     queryFn: () => fetchPOIs(debouncedSearch, selectedCategory),
     enabled: isOpen,
-  });
+  })
 
   return (
     <div className="absolute inset-0 z-20 pointer-events-none flex items-stretch">
-      {}
-      <div className="hidden lg:block shrink-0" style={{ width: 'calc(24px + 480px + 8px)' }} />
+      <div className="hidden lg:block shrink-0" style={{ width: 'calc(480px + 10vw + 16px)' }} />
 
       <AnimatePresence>
         {isOpen && (
@@ -64,43 +65,47 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
             exit="exit"
             className={`
               pointer-events-auto flex flex-col
-              bg-surface-card/95 backdrop-blur-xl border border-border shadow-2xl
-              rounded-3xl lg:rounded-2xl overflow-hidden
-              w-full mx-2 mt-[40%] mb-[80px]
-              lg:w-[380px] lg:mx-0 lg:mt-[120px] lg:mb-6 lg:self-start lg:max-h-[calc(100%-126px)]
+              bg-white border-4 border-neutral-900 shadow-hard-8
+              rounded-none overflow-hidden
+              w-full mx-2 mt-[20%] mb-[80px]
+              lg:w-[380px] lg:mx-0 lg:mt-[24px] lg:mb-6 lg:self-start lg:max-h-[calc(100%-48px)]
               p-5
             `}
           >
-            {}
-            <div className="flex items-center justify-between mb-4 shrink-0">
-              <h2 className="font-display font-black text-xl text-text-primary">Tambah Destinasi</h2>
-              <motion.button
+            {/* Header */}
+            <div className="flex items-center justify-between mb-4 shrink-0 pb-3 border-b-2 border-neutral-900">
+              <h2 className="font-display font-black text-sm text-neutral-900 uppercase tracking-tight">
+                Tambah Destinasi
+              </h2>
+              <button
                 onClick={onClose}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="w-8 h-8 rounded-full bg-surface-secondary flex items-center justify-center hover:bg-border transition-colors cursor-pointer"
+                className="w-7 h-7 bg-bauhaus-red border-2 border-neutral-900 shadow-hard-sm text-white flex items-center justify-center hover:bg-bauhaus-red/90 active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
-              </motion.button>
+                <X size={16} strokeWidth={2.5} />
+              </button>
             </div>
 
-            {}
-            <div className="relative mb-4 shrink-0">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-[18px]">search</span>
+            {/* Search Input */}
+            <div className="relative mb-3 shrink-0">
+              <Search size={16} strokeWidth={2.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
               <input
                 type="search"
                 placeholder="Cari destinasi, kuliner..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-surface text-sm font-medium focus:outline-none focus:border-brand-blue"
+                className="w-full pl-9 pr-4 py-2 rounded-none border-2 border-neutral-900 bg-neutral-50 text-xs font-bold text-neutral-900 focus:outline-none focus:bg-white shadow-hard-sm"
               />
             </div>
 
             {/* Category Filter */}
-            <div className="flex gap-2 mb-4 overflow-x-auto pb-1 scrollbar-none shrink-0">
+            <div className="flex gap-1.5 mb-3.5 overflow-x-auto pb-1 scrollbar-none shrink-0">
               <button
                 onClick={() => setSelectedCategory(null)}
-                className={`shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-200 cursor-pointer border ${!selectedCategory ? 'bg-text-primary text-white border-transparent' : 'bg-surface text-text-secondary border-border'}`}
+                className={`shrink-0 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer border-2 shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] ${
+                  !selectedCategory
+                    ? 'bg-bauhaus-yellow text-neutral-900 border-neutral-900'
+                    : 'bg-white text-neutral-700 border-neutral-900 hover:bg-neutral-100'
+                }`}
               >
                 Semua
               </button>
@@ -108,22 +113,28 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat === selectedCategory ? null : cat)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-200 cursor-pointer border ${selectedCategory === cat ? 'bg-text-primary text-white border-transparent' : 'bg-surface text-text-secondary border-border'}`}
+                  className={`shrink-0 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer border-2 shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] ${
+                    selectedCategory === cat
+                      ? 'bg-bauhaus-yellow text-neutral-900 border-neutral-900'
+                      : 'bg-white text-neutral-700 border-neutral-900 hover:bg-neutral-100'
+                  }`}
                 >
                   {POI_CATEGORY_LABELS[cat]}
                 </button>
               ))}
             </div>
 
-            {}
-            <div className="flex-1 overflow-y-auto space-y-3 scrollbar-thin">
+            {/* POI List */}
+            <div className="flex-1 overflow-y-auto space-y-2.5 scrollbar-thin">
               {isLoading ? (
                 <>
                   <CardSkeleton />
                   <CardSkeleton />
                 </>
               ) : pois?.length === 0 ? (
-                <div className="text-center py-8 text-text-secondary text-sm">Tidak ditemukan.</div>
+                <div className="text-center py-8 text-neutral-600 text-xs font-bold uppercase tracking-wider">
+                  Tidak ditemukan.
+                </div>
               ) : (
                 pois?.map((poi, index) => (
                   <motion.div
@@ -131,7 +142,7 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.04, duration: 0.24, ease: EASE_OUT }}
-                    className="bg-surface-card rounded-xl border border-border p-3 shadow-sm hover:border-brand-blue transition-colors flex gap-3 cursor-pointer group"
+                    className="bg-neutral-50 rounded-none border-2 border-neutral-900 p-2.5 shadow-hard-sm hover:border-bauhaus-blue transition-colors flex gap-3 cursor-pointer group"
                     onClick={() => onSelectPOI(poi)}
                   >
                     {poi.cover_image_url ? (
@@ -140,23 +151,27 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
                         alt={poi.name}
                         referrerPolicy="no-referrer"
                         onError={handleImageError}
-                        className="w-16 h-16 object-cover rounded-lg shrink-0"
+                        className="w-14 h-14 object-cover rounded-none shrink-0 border-2 border-neutral-900 grayscale group-hover:grayscale-0 transition-all"
                       />
                     ) : (
-                      <div className="w-16 h-16 bg-surface-secondary rounded-lg flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-text-muted">landscape</span>
+                      <div className="w-14 h-14 bg-neutral-200 rounded-none flex items-center justify-center shrink-0 border-2 border-neutral-900">
+                        <ImageIcon size={22} className="text-neutral-500" />
                       </div>
                     )}
-                    <div className="flex-1">
-                      <h4 className="font-display font-bold text-sm text-text-primary leading-tight group-hover:text-brand-blue">{poi.name}</h4>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-text-secondary mt-1">{POI_CATEGORY_LABELS[poi.category]}</p>
-                      <div className="flex items-center gap-1 mt-1 font-bold text-text-primary text-xs">
-                        <span className="material-symbols-outlined text-[12px] text-accent-orange fill-current" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-display font-black text-xs uppercase tracking-tight text-neutral-900 leading-snug truncate group-hover:text-bauhaus-blue">
+                        {poi.name}
+                      </h4>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-600 mt-0.5">
+                        {POI_CATEGORY_LABELS[poi.category]}
+                      </p>
+                      <div className="flex items-center gap-1 mt-1 font-black text-neutral-900 text-xs">
+                        <Star size={12} strokeWidth={2} className="text-neutral-900 fill-bauhaus-yellow" />
                         {poi.rating ?? 0}
                       </div>
                     </div>
-                    <button className="w-8 h-8 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center self-center shrink-0 cursor-pointer">
-                      <span className="material-symbols-outlined text-[16px]">add</span>
+                    <button className="w-7 h-7 rounded-none border-2 border-neutral-900 bg-bauhaus-yellow text-neutral-900 flex items-center justify-center self-center shrink-0 cursor-pointer shadow-hard-sm hover:bg-bauhaus-yellow/90 active:translate-x-[1px] active:translate-y-[1px] transition-all">
+                      <Plus size={16} strokeWidth={2.5} />
                     </button>
                   </motion.div>
                 ))
@@ -166,5 +181,5 @@ export function POISearchSidebar({ isOpen, onClose, onSelectPOI }: POISearchSide
         )}
       </AnimatePresence>
     </div>
-  );
+  )
 }

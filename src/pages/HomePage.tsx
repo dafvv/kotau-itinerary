@@ -1,410 +1,519 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import { motion } from 'framer-motion'
+import {
+  ArrowRight,
+  Compass,
+  Download,
+  Globe,
+  MapPin,
+  Route,
+  Store,
+  UtensilsCrossed,
+  Landmark,
+} from 'lucide-react'
 import { fetchPOIs } from '@/lib/api/poi'
 import borobudurImg from '../assets/images/borobudur.webp'
-import avatarBudi from '../assets/images/avatar-budi.webp'
-import avatarSiti from '../assets/images/avatar-siti.webp'
-import avatarAgus from '../assets/images/avatar-agus.webp'
-
-import { handleImageError } from '@/lib/imageFallback'
+import { EASE_OUT } from '@/lib/motion'
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 40, scale: 0.98 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6 } }
+  hidden: { opacity: 0, y: 12 },
+  visible: (customDelay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.28, ease: EASE_OUT, delay: customDelay },
+  }),
 }
 
-const FALLBACK_HERO_IMAGES = [
-  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000001.jpg',
-  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000003.jpg',
-  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000004.jpg',
-  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000008.jpg',
-  'https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000010.jpg',
-]
+function LoadingScreen({ onComplete, isLoaded }: { onComplete: () => void; isLoaded: boolean }) {
+  return (
+    <motion.div
+      initial={{ y: 0 }}
+      animate={isLoaded ? { y: '-100%' } : { y: 0 }}
+      transition={{ duration: 0.8, delay: 0.8, ease: [0.76, 0, 0.24, 1] }}
+      onAnimationComplete={(def: any) => {
+        if (def && def.y === '-100%') onComplete()
+      }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bauhaus-blue text-white"
+    >
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="flex flex-col items-center gap-6"
+      >
+        <div className="flex items-center gap-4">
+          <span className="w-8 h-8 bg-bauhaus-yellow border-2 border-neutral-900 rounded-none inline-block shadow-hard" />
+          <span className="w-8 h-8 bg-bauhaus-red border-2 border-neutral-900 rounded-full inline-block shadow-hard" />
+          <span className="w-8 h-8 bg-white border-2 border-neutral-900 rotate-45 inline-block shadow-hard" />
+        </div>
+        <h1 className="font-display font-black text-6xl md:text-8xl tracking-tighter uppercase leading-[0.9]">
+          KotaU
+        </h1>
+      </motion.div>
+    </motion.div>
+  )
+}
 
 export function HomePage() {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const [windowHeight, setWindowHeight] = useState(window.innerHeight)
-  const { scrollY } = useScroll()
+  const [highlightImage, setHighlightImage] = useState<string>(borobudurImg)
+  const [showLoading, setShowLoading] = useState(true)
+  const [dataLoaded, setDataLoaded] = useState(false)
 
-  const px = useTransform(scrollY, [0, 450], [0, 32])
-  const pt = useTransform(scrollY, [0, 450], [0, 32])
-  const borderRadius = useTransform(scrollY, [0, 450], [0, 32])
-  const height = useTransform(scrollY, [0, 450], [windowHeight, 550])
-  const textOpacity = useTransform(scrollY, [150, 350], [0, 1])
-
-  const [heroImages, setHeroImages] = useState<string[]>(FALLBACK_HERO_IMAGES)
+  // Always show loading screen on mount
 
   useEffect(() => {
-    fetchPOIs().then((pois) => {
-      if (pois && pois.length > 0) {
-        const covers = pois.filter(p => p.cover_image_url).slice(0, 5).map(p => p.cover_image_url!)
-        if (covers.length > 0) {
-          setHeroImages(covers)
+    fetchPOIs()
+      .then((pois) => {
+        if (pois && pois.length > 0) {
+          const cover = pois.find((p) => p.cover_image_url)?.cover_image_url
+          if (cover) {
+            setHighlightImage(cover)
+          }
         }
-      }
-    }).catch(() => {
-      // ignore, keep FALLBACK_HERO_IMAGES
-    })
+      })
+      .catch(() => {
+        // fallback to local borobudur image
+      })
+      .finally(() => {
+        setDataLoaded(true)
+      })
   }, [])
-
-  useEffect(() => {
-    const handleResize = () => setWindowHeight(window.innerHeight)
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
-
-  useEffect(() => {
-    if (heroImages.length === 0) return
-    const timer = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % heroImages.length)
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [heroImages.length])
 
   return (
-    <div className="w-full min-h-screen noise-overlay flex flex-col">
-      
-      {}
-      <div className="relative w-full h-[140vh] pointer-events-none z-10">
-        <div className="sticky top-0 w-full h-screen flex items-start justify-center overflow-hidden">
-          <motion.div
-            style={{
-              paddingLeft: px,
-              paddingRight: px,
-              paddingTop: pt,
-              width: '100%',
-              maxWidth: '1920px',
-            }}
-            className="w-full flex flex-col justify-start"
-          >
-            <motion.div
-              style={{
-                height,
-                borderRadius,
-              }}
-              className="w-full relative overflow-hidden flex flex-col justify-end group shadow-sm pointer-events-auto"
+    <div className="w-full min-h-screen bg-[#F0F0F0] text-[#121212] py-12 px-4 md:py-16 md:px-6 lg:py-24 lg:px-8 flex flex-col">
+      {showLoading && (
+        <LoadingScreen onComplete={() => setShowLoading(false)} isLoaded={dataLoaded} />
+      )}
+      {/* 12-Column Asymmetric Bauhaus Constructivist Composition */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 w-full max-w-screen-2xl mx-auto">
+
+        {/* 1. HERO / ANCHOR CELL (Span 8 Cols) - Solid Bauhaus Blue with Constructivist Shapes */}
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0}
+          className="lg:col-span-8 bg-bauhaus-blue text-white border-2 border-neutral-900 rounded-none py-4 px-8 flex flex-col justify-between relative overflow-hidden shadow-hard min-h-[380px]"
+        >
+          {/* Abstract Bauhaus Geometric Composition Overlay */}
+          <div className="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-bauhaus-red border-4 border-neutral-900 opacity-90 pointer-events-none z-0" />
+          <div className="absolute right-20 -bottom-4 w-28 h-28 bg-bauhaus-yellow border-4 border-neutral-900 rotate-45 opacity-90 pointer-events-none z-0" />
+          <div className="absolute right-8 top-8 w-12 h-12 bg-white border-2 border-neutral-900 opacity-20 pointer-events-none z-0" />
+
+          <div className="relative z-10">
+            {/* Top geometric badge */}
+            <div className="flex items-center gap-2 mb-4">
+              <span className="w-3 h-3 bg-bauhaus-yellow border border-neutral-900 rounded-none inline-block" />
+              <span className="w-3 h-3 bg-bauhaus-red border border-neutral-900 rounded-full inline-block" />
+              <span className="w-3 h-3 bg-white border border-neutral-900 rotate-45 inline-block" />
+              <span className="text-[11px] font-black uppercase tracking-widest text-bauhaus-yellow ml-1">
+                Nusantara Platform
+              </span>
+            </div>
+
+            {/* Massive Constructivist Headline */}
+            <h1 className="font-display font-black text-5xl sm:text-7xl lg:text-8xl tracking-tighter uppercase leading-[0.9] text-white">
+              KotaU
+            </h1>
+            <p className="text-xs sm:text-sm font-black uppercase tracking-widest text-bauhaus-yellow mt-2">
+              Bikin Itinerary & Jelajah Kota
+            </p>
+
+            <p className="text-sm sm:text-base text-neutral-100 max-w-xl mt-4 leading-relaxed font-medium">
+              Platform komunitas modern untuk merancang itinerary perjalanan, menemukan titik wisata lokal terverifikasi, dan berbagi rute bersama traveler se-Indonesia.
+            </p>
+          </div>
+
+          {/* Action CTAs */}
+          <div className="relative z-10 flex flex-wrap items-center gap-4 mt-8 pt-6 border-t-2 border-white/20">
+            <Link
+              to="/auth"
+              className="px-6 py-3.5 bg-bauhaus-yellow hover:bg-bauhaus-yellow/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none text-neutral-900 font-black text-xs uppercase tracking-widest border-2 border-neutral-900 shadow-hard rounded-none transition-all inline-flex items-center gap-2"
             >
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={currentImageIndex}
-                  src={heroImages[currentImageIndex]}
-                  referrerPolicy="no-referrer"
-                  initial={{ opacity: 0, scale: 1.05 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 1.5 }}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  alt="Hero Background"
-                />
-              </AnimatePresence>
-              <div className="absolute inset-0 bg-black/50 transition-opacity duration-500" />
-              
-              <div className="relative z-10 text-white p-8 md:p-12 pb-16 md:pb-24">
-                <span className="inline-block px-4 py-1.5 bg-white/20 backdrop-blur-md text-white text-xs font-bold tracking-widest uppercase rounded-full mb-6">
-                  Nusantara Digital City
+              <span>Mulai Eksplorasi</span>
+              <ArrowRight size={18} strokeWidth={2.5} />
+            </Link>
+          </div>
+        </motion.div>
+
+        {/* 2. METRIC / STAT BLOCK (Span 4 Cols) - Solid Bauhaus Yellow Block */}
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.05}
+          className="lg:col-span-4 bg-bauhaus-yellow text-neutral-900 border-2 border-neutral-900 rounded-none py-4 px-8 flex flex-col justify-between shadow-hard relative overflow-hidden"
+        >
+          {/* Corner decoration shape */}
+          <div className="absolute top-0 right-0 w-8 h-8 bg-bauhaus-red border-l-2 border-b-2 border-neutral-900" />
+
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-black uppercase tracking-widest text-neutral-900">
+                Statistik Komunitas
+              </span>
+            </div>
+            <h3 className="font-display font-black text-xl uppercase tracking-tighter text-neutral-900">
+              Itinerary Aktif
+            </h3>
+
+            {/* Massive Metric Display */}
+            <div className="mt-4 mb-2">
+              <div className="font-display font-black text-6xl sm:text-7xl tracking-tighter text-neutral-900 leading-none">
+                1.2k+
+              </div>
+              <p className="text-xs font-bold uppercase tracking-wider text-neutral-800 mt-2">
+                Rencana perjalanan terbit
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t-2 border-neutral-900 flex items-center justify-between text-xs font-black uppercase tracking-wider text-neutral-900">
+            <span className="flex items-center gap-1.5">
+              <Globe size={16} strokeWidth={2} />
+              85+ Kota
+            </span>
+            <span>·</span>
+            <span className="bg-neutral-900 text-white px-2 py-0.5 font-bold">4.9 ★ RATING</span>
+          </div>
+        </motion.div>
+
+        {/* 3. ITINERARY BUILDER (Span 5 Cols) - Clean Constructivist Card */}
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.1}
+          className="lg:col-span-5 bg-white text-neutral-900 border-2 border-neutral-900 rounded-none py-4 px-8 flex flex-col justify-between shadow-hard relative group hover:-translate-y-1 transition-transform duration-200"
+        >
+          {/* Accent indicator */}
+          <div className="absolute top-3 right-3 w-3 h-3 rounded-full bg-bauhaus-red border-2 border-neutral-900" />
+
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-[11px] font-black uppercase tracking-widest text-bauhaus-blue">
+                Fitur Unggulan
+              </span>
+              <Route size={16} strokeWidth={2.5} className="text-bauhaus-blue" />
+            </div>
+            <h3 className="font-display font-black text-2xl uppercase tracking-tighter text-neutral-900">
+              Itinerary Builder
+            </h3>
+            <p className="text-xs font-medium text-neutral-600 mt-1">
+              Atur rute harian drag-and-drop dengan kalkulasi transit akurat.
+            </p>
+          </div>
+
+          {/* Constructivist Step Route Preview */}
+          <div className="my-4 py-3 border-y-2 border-neutral-900 relative">
+            <div className="relative flex items-center justify-between text-xs font-black uppercase">
+              <div className="absolute top-1/2 left-3 right-3 h-1 bg-neutral-900 -translate-y-1/2 z-0" />
+
+              <div className="relative z-10 flex items-center gap-1 bg-white pr-2">
+                <span className="w-6 h-6 bg-bauhaus-blue text-white text-[10px] font-black flex items-center justify-center border-2 border-neutral-900">
+                  01
                 </span>
-                <h1 className="text-5xl sm:text-6xl font-display font-black leading-[1.05] tracking-tight mb-6">
-                  Jelajahi <br className="hidden sm:block"/>
-                  Indonesia <span className="text-brand-red">Bersama</span>
-                </h1>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-                  <p className="text-white/80 font-medium text-lg lg:text-xl leading-relaxed max-w-md">
-                    Platform komunitas modern untuk merencanakan perjalanan & menemukan destinasi.
-                  </p>
-                  <Link to="/explore" className="shrink-0 inline-flex items-center justify-center gap-2 bg-brand-blue text-white px-8 py-4 rounded-full font-bold hover:bg-brand-blue/90 transition-transform active:scale-95 shadow-lg cursor-pointer">
-                    <span>Mulai</span>
-                    <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-                  </Link>
-                </div>
+                <span className="text-[11px]">Prambanan</span>
               </div>
-            </motion.div>
+              <div className="relative z-10 flex items-center gap-1 bg-white px-2">
+                <span className="w-6 h-6 bg-bauhaus-yellow text-neutral-900 text-[10px] font-black flex items-center justify-center border-2 border-neutral-900">
+                  02
+                </span>
+                <span className="text-[11px]">Malioboro</span>
+              </div>
+              <div className="relative z-10 flex items-center gap-1 bg-white pl-2">
+                <span className="w-6 h-6 bg-bauhaus-red text-white text-[10px] font-black flex items-center justify-center border-2 border-neutral-900">
+                  03
+                </span>
+                <span className="text-[11px]">Alun-Alun</span>
+              </div>
+            </div>
+          </div>
 
-            {}
-            <motion.div
-              style={{ opacity: textOpacity }}
-              className="w-full text-center mt-20 md:mt-24 px-6 pointer-events-auto"
-            >
-              <h2 className="text-3xl md:text-5xl font-display font-black tracking-tight text-text-primary mb-4">
-                Satu Platform, Segudang Kemudahan
-              </h2>
-              <p className="text-text-secondary font-medium text-lg md:text-xl max-w-2xl mx-auto">
-                Temukan cara baru menjelajahi destinasi impianmu dengan teknologi spatial interaktif dan AI itinerary builder.
-              </p>
-            </motion.div>
-          </motion.div>
-        </div>
-      </div>
-
-      {}
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 pb-16 flex flex-col gap-5 sm:gap-8 relative z-20">
-        
-        {}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 sm:gap-8">
-          {}
-          <Link to="/explore" className="block md:col-span-1">
-            <motion.div 
-              variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-              className="h-full min-h-[350px] bg-accent-yellow text-black rounded-[32px] p-8 md:p-10 relative flex flex-col group overflow-hidden hover:scale-[0.98] transition-transform duration-500 cursor-pointer"
-            >
-              <div className="absolute inset-0 bg-topography opacity-20 pointer-events-none mix-blend-overlay" />
-              <h3 className="text-3xl font-display font-black leading-tight z-10 relative">
-                Spatial<br/>Discovery
-              </h3>
-              <p className="text-black/70 font-medium mt-3 z-10 relative max-w-[200px]">
-                Eksplorasi peta interaktif dengan titik wisata presisi.
-              </p>
-              <div className="mt-auto relative z-10 pt-8">
-                 <div className="w-full h-32 bg-white/40 rounded-2xl border border-white/50 backdrop-blur flex items-center justify-center overflow-hidden">
-                   <span className="material-symbols-outlined text-black/20 text-[80px] group-hover:scale-125 transition-transform duration-700">map</span>
-                 </div>
-              </div>
-              <div className="absolute top-8 right-8 w-12 h-12 bg-black text-white rounded-full flex items-center justify-center group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-500 z-10">
-                <span className="material-symbols-outlined text-[24px]">arrow_outward</span>
-              </div>
-            </motion.div>
+          <Link
+            to="/itinerary"
+            className="font-black text-xs uppercase tracking-wider text-bauhaus-blue hover:text-bauhaus-red inline-flex items-center gap-1.5 transition-colors group/link"
+          >
+            <span>Mulai Susun Rute</span>
+            <ArrowRight size={16} strokeWidth={2.5} className="group-hover/link:translate-x-1 transition-transform" />
           </Link>
+        </motion.div>
 
-          {}
-          <Link to="/itinerary" className="block md:col-span-2">
-            <motion.div 
-              variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-              className="h-full min-h-[350px] bg-surface-card border border-border rounded-[32px] p-8 md:p-10 relative flex flex-col group overflow-hidden hover:shadow-xl hover:border-brand-blue/30 transition-all duration-500 cursor-pointer"
-            >
-              <div className="absolute inset-0 pattern-grid opacity-[0.25] pointer-events-none" />
-              <h3 className="text-3xl font-display font-black text-text-primary leading-tight z-10 relative">
-                Itinerary<br/>Builder
-              </h3>
-              <p className="text-text-secondary font-medium mt-3 z-10 relative max-w-[200px]">
-                Susun rencana perjalanan dengan timeline intuitif.
-              </p>
-              <div className="mt-auto relative z-10 space-y-3 pt-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                <div className="bg-surface-secondary rounded-2xl p-4 flex items-center gap-3 shadow-sm relative z-10 border border-border">
-                  <div className="w-10 h-10 rounded-xl bg-accent-orange/10 text-accent-orange flex items-center justify-center font-bold text-sm">08:00</div>
-                  <div className="h-3 bg-border rounded-full w-2/3" />
+        {/* 4. JELAJAHI PERKOTAAN (Span 7 Cols) - Spatial Map Overview */}
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.15}
+          className="lg:col-span-7 bg-white text-neutral-900 border-2 border-neutral-900 rounded-none py-4 px-8 flex flex-col justify-between shadow-hard relative group hover:-translate-y-1 transition-transform duration-200"
+        >
+          <div className="absolute top-3 right-3 w-3 h-3 bg-bauhaus-yellow border-2 border-neutral-900" />
+
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-[11px] font-black uppercase tracking-widest text-bauhaus-blue">
+                Peta Spasial
+              </span>
+              <Compass size={16} strokeWidth={2.5} className="text-bauhaus-blue" />
+            </div>
+            <h3 className="font-display font-black text-2xl uppercase tracking-tighter text-neutral-900">
+              Jelajahi Perkotaan
+            </h3>
+            <p className="text-xs font-medium text-neutral-600 mt-1">
+              Peta interaktif titik wisata presisi & jalur transportasi publik lokal.
+            </p>
+          </div>
+
+          {/* City Filter Pills */}
+          <div className="my-4 flex flex-wrap gap-2.5">
+            {[
+              { name: 'Jakarta', count: '142 POI', color: 'bg-bauhaus-blue text-white' },
+              { name: 'Yogyakarta', count: '98 POI', color: 'bg-bauhaus-yellow text-neutral-900' },
+              { name: 'Bali', count: '185 POI', color: 'bg-bauhaus-red text-white' },
+              { name: 'Bandung', count: '76 POI', color: 'bg-neutral-100 text-neutral-900' },
+            ].map((city) => (
+              <Link
+                key={city.name}
+                to={`/articles`}
+                className={`px-3.5 py-2 text-xs font-black uppercase tracking-wider border-2 border-neutral-900 ${city.color} hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] shadow-hard-sm transition-all`}
+              >
+                {city.name} <span className="opacity-75 font-mono text-[10px]">({city.count})</span>
+              </Link>
+            ))}
+          </div>
+
+
+        </motion.div>
+
+        {/* 5. TRAVEL GUIDE (Span 5 Cols) */}
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.2}
+          className="lg:col-span-5 bg-white text-neutral-900 border-2 border-neutral-900 rounded-none py-4 px-8 flex flex-col justify-between shadow-hard relative hover:-translate-y-1 transition-transform duration-200"
+        >
+          <div className="absolute top-3 right-3 w-3 h-3 bg-bauhaus-blue border-2 border-neutral-900 rotate-45" />
+
+          <div>
+            <span className="text-[14px] font-black uppercase tracking-widest text-neutral-600 block mb-1">
+              Kurasi Editorial
+            </span>
+            <h3 className="font-display font-black text-3xl uppercase tracking-tighter text-neutral-900">
+              Travel Guide
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 my-5 flex-1 min-h-[160px]">
+            {/* Kuliner Legendaris */}
+            <div className="relative border-2 border-neutral-900 group overflow-hidden bg-neutral-200">
+              <img 
+                src={highlightImage} 
+                alt="Kuliner" 
+                className="absolute inset-0 w-full h-full object-cover grayscale opacity-60 group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500" 
+              />
+              {/* Geometric overlay to ensure text readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-0" />
+              
+              <div className="absolute inset-0 flex flex-col justify-between p-3 z-10">
+                <div className="self-end bg-bauhaus-yellow border-2 border-neutral-900 px-2 py-1 text-[10px] font-mono font-black text-neutral-900 uppercase">
+                  12 Spot
                 </div>
-                <div className="bg-surface-secondary rounded-2xl p-4 flex items-center gap-3 shadow-sm ml-6 relative z-10 border border-border">
-                  <div className="w-10 h-10 rounded-xl bg-brand-red/10 text-brand-red flex items-center justify-center font-bold text-sm">10:30</div>
-                  <div className="h-3 bg-border rounded-full w-1/2" />
-                </div>
-                
-                <div className="absolute -right-4 -top-8 bg-brand-blue text-white px-4 py-2 rounded-full font-bold text-xs shadow-2xl border-2 border-white animate-float z-20 flex items-center gap-1 rotate-12">
-                  <span className="material-symbols-outlined text-[14px]">notifications_active</span> Rute Optimal!
+                <div>
+                  <UtensilsCrossed size={20} strokeWidth={2.5} className="text-bauhaus-yellow mb-1" />
+                  <span className="text-sm font-black uppercase text-white leading-none block">
+                    Kuliner<br/>Legendaris
+                  </span>
                 </div>
               </div>
-              <div className="absolute top-8 right-8 w-12 h-12 bg-surface-secondary text-brand-blue rounded-full flex items-center justify-center group-hover:bg-brand-blue group-hover:text-white group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 shadow-sm border border-border">
-                <span className="material-symbols-outlined text-[24px]">arrow_outward</span>
+            </div>
+
+            {/* Wisata Heritage */}
+            <div className="relative border-2 border-neutral-900 group overflow-hidden bg-neutral-200">
+              <img 
+                src={borobudurImg} 
+                alt="Heritage" 
+                className="absolute inset-0 w-full h-full object-cover grayscale opacity-60 group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500" 
+              />
+              {/* Geometric overlay to ensure text readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-0" />
+              
+              <div className="absolute inset-0 flex flex-col justify-between p-3 z-10">
+                <div className="self-end bg-bauhaus-blue border-2 border-neutral-900 px-2 py-1 text-[10px] font-mono font-black text-white uppercase">
+                  8 Spot
+                </div>
+                <div>
+                  <Landmark size={20} strokeWidth={2.5} className="text-bauhaus-blue mb-1" />
+                  <span className="text-sm font-black uppercase text-white leading-none block">
+                    Wisata<br/>Heritage
+                  </span>
+                </div>
               </div>
-            </motion.div>
+            </div>
+          </div>
+
+          <Link
+            to="/articles"
+            className="font-black text-sm uppercase tracking-wider text-neutral-900 hover:text-bauhaus-red inline-flex items-center gap-1.5 transition-colors group/link mt-4"
+          >
+            <span>Baca Panduan</span>
+            <ArrowRight size={20} strokeWidth={2.5} className="group-hover/link:translate-x-1 transition-transform" />
           </Link>
+        </motion.div>
 
-          {}
-          <motion.div 
-            variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-            className="md:col-span-1 min-h-[350px] rounded-[32px] overflow-hidden relative group hover:scale-[0.98] transition-transform duration-500 cursor-pointer"
-          >
-            <img src={borobudurImg} alt="Visual" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
-          </motion.div>
-        </div>
-
-        {}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 sm:gap-8">
-          {}
-          <motion.div 
-            variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-            className="md:col-span-1 h-full min-h-[350px] bg-accent-orange rounded-[32px] p-8 md:p-10 relative flex flex-col group hover:shadow-lg transition-all duration-500 cursor-default overflow-hidden"
-          >
-            <div className="absolute inset-0 pattern-topography-contour opacity-[0.4] pointer-events-none mix-blend-overlay" />
-            <h3 className="text-3xl font-display font-black text-white leading-tight group-hover:text-brand-blue transition-colors duration-300 z-10 relative">
-              Local<br/>Community
+        {/* 6. DESTINASI UNGGULAN (Span 7 Cols) - Grayscale photo with Bauhaus frame */}
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.25}
+          className="lg:col-span-7 bg-white text-neutral-900 border-2 border-neutral-900 rounded-none py-4 px-8 flex flex-col justify-between shadow-hard group hover:-translate-y-1 transition-transform duration-200"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[15px] font-black uppercase tracking-widest text-neutral-600">
+                Sorotan Destinasi
+              </span>
+              <span className="text-[14px] font-mono font-black text-bauhaus-red">
+                7.6079° S, 110.2038° E
+              </span>
+            </div>
+            <h3 className="font-display font-black text-4xl uppercase tracking-tighter text-neutral-900">
+              Candi Borobudur
             </h3>
-            <p className="text-white/90 font-medium mt-3 max-w-[200px] z-10 relative">
-              Bagikan momen, ulasan, dan template itinerary.
-            </p>
-            <div className="mt-auto pt-8 flex items-end">
-              <div className="flex -space-x-4 z-10 shrink-0 group-hover:space-x-1 transition-all duration-500">
-                <img src={avatarBudi} className="w-16 h-16 rounded-full border-4 border-accent-orange shadow-md object-cover hover:z-20 hover:scale-110 transition-transform" alt="User Budi" />
-                <img src={avatarSiti} className="w-16 h-16 rounded-full border-4 border-accent-orange shadow-md object-cover hover:z-20 hover:scale-110 transition-transform" alt="User Siti" />
-                <img src={avatarAgus} className="w-16 h-16 rounded-full border-4 border-accent-orange shadow-md object-cover hover:z-20 hover:scale-110 transition-transform" alt="User Agus" />
-                <div className="w-16 h-16 rounded-full border-4 border-accent-orange shadow-md bg-brand-red flex items-center justify-center font-bold text-white text-lg hover:z-20 hover:scale-110 transition-transform">
-                  +99
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          </div>
 
-          {}
-          <motion.div 
-            variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-            className="md:col-span-2 min-h-[350px] bg-brand-red rounded-[32px] p-8 md:p-12 flex flex-col justify-center text-white relative overflow-hidden group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"
-          >
-             <div className="absolute right-0 top-0 bottom-0 w-1/2 opacity-20 group-hover:opacity-40 transition-opacity duration-700 pointer-events-none">
-                <img src={FALLBACK_HERO_IMAGES[1]} className="w-full h-full object-cover mix-blend-overlay" alt="Background" />
-             </div>
-             
-             <h3 className="text-4xl md:text-5xl font-display font-black leading-tight mb-4 z-10 relative">
-               Siap Memulai Petualangan?
-             </h3>
-             <p className="text-white/80 text-lg mb-8 z-10 relative max-w-md">
-               Bergabung dengan ribuan traveler lainnya dan wujudkan rencana liburanmu sekarang.
-             </p>
-             <Link to="/auth" className="inline-flex w-fit items-center gap-2 bg-white text-brand-red px-8 py-4 rounded-full font-bold group-hover:scale-105 transition-transform z-10 relative">
-                Buat Akun Gratis <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-             </Link>
-             <div className="absolute -bottom-10 -right-10 w-64 h-64 bg-white/20 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-1000" />
-          </motion.div>
+          {/* Photographic Frame with Grayscale to Color hover */}
+          <div className="my-4 flex-1 w-full rounded-none overflow-hidden border-2 border-neutral-900 relative bg-neutral-200 min-h-[150px]">
+            <img
+              src={highlightImage}
+              alt="Candi Borobudur"
+              className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+            />
+            <div className="absolute bottom-2 left-2 bg-neutral-900 text-white text-[14px] font-black uppercase tracking-widest px-3 py-1 border border-neutral-900">
+              World Heritage Site
+            </div>
+          </div>
 
-          {}
-          <motion.div 
-            variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-            className="md:col-span-1 min-h-[350px] bg-brand-blue rounded-[32px] p-8 md:p-12 flex flex-col justify-center text-white relative overflow-hidden group hover:scale-[0.98] transition-transform duration-500 cursor-default"
-          >
-            <div className="absolute inset-0 pattern-dots opacity-20 pointer-events-none group-hover:opacity-40 transition-opacity duration-500" />
-            
-            <div className="mb-8 group-hover:-translate-y-2 transition-transform duration-500">
-              <div className="text-5xl md:text-6xl font-display font-black mb-1">1.2k</div>
-              <div className="text-sm font-bold text-white/80 uppercase tracking-widest">Itinerary Aktif</div>
-            </div>
-            
-            <div className="mt-auto relative w-full overflow-hidden flex items-center border-t border-white/20 pt-6">
-              <div className="flex animate-marquee whitespace-nowrap opacity-80">
-                <span className="text-2xl font-display font-black mx-4">JAKARTA</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">YOGYAKARTA</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">BALI</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">BANDUNG</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">SURABAYA</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">JAKARTA</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">YOGYAKARTA</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">BALI</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">BANDUNG</span>
-                <span className="text-xl mx-2">•</span>
-                <span className="text-2xl font-display font-black mx-4">SURABAYA</span>
-                <span className="text-xl mx-2">•</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
 
-        {}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
-          {}
-          <motion.div 
-            variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-            className="md:col-span-1 min-h-[400px] rounded-[32px] overflow-hidden relative group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"
-          >
-            <img src="https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/10100000-0000-0000-0000-000000000003.jpg" alt="Artikel Perjalanan" referrerPolicy="no-referrer" onError={handleImageError} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            <div className="absolute inset-0 p-8 md:p-10 flex flex-col justify-end">
-              <span className="inline-block px-3 py-1 bg-brand-red text-white text-[10px] font-bold tracking-widest uppercase rounded mb-3 w-fit shadow-sm">CERITA KOMUNITAS</span>
-              <h3 className="text-3xl md:text-4xl font-display font-black text-white leading-tight mb-3 drop-shadow-sm">
-                Temukan Inspirasi <br/> dari Sesama Traveler
-              </h3>
-              <p className="text-white/90 font-medium max-w-lg mb-6">
-                Baca review, panduan lokal, dan kisah menarik. Sematkan langsung rencana itinerary-mu ke dalam artikel!
-              </p>
-              <div className="flex items-center gap-3">
-                <img src={avatarSiti} className="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm" alt="Author" />
-                <div className="text-sm">
-                  <div className="text-white font-bold drop-shadow-sm">Siti Aminah</div>
-                  <div className="text-white/80 font-medium text-xs">3 hari yang lalu</div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+        </motion.div>
 
-          {}
-          <motion.div 
-            variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-            className="md:col-span-1 min-h-[400px] bg-mesh-gradient rounded-[32px] p-8 md:p-10 flex flex-col justify-between relative group hover:shadow-xl transition-all duration-500 cursor-default overflow-hidden text-white border border-white/10"
-          >
-            <div className="absolute top-0 right-0 p-6 opacity-20 group-hover:opacity-40 transition-opacity">
-              <span className="material-symbols-outlined text-[100px] text-white">auto_awesome</span>
-            </div>
-            <h3 className="text-3xl font-display font-black leading-tight">
-              AI Trip<br/>Planner
+        {/* 7. KOMUNITAS / CERITA FEED (Span 3 Cols) - temporarily commented out per PRD
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.3}
+          className="lg:col-span-3 bg-white text-neutral-900 border-2 border-neutral-900 rounded-none p-6 flex flex-col justify-between shadow-hard hover:-translate-y-1 transition-transform duration-200"
+        >
+          <div>
+            <span className="text-[11px] font-black uppercase tracking-widest text-neutral-600 block mb-1">
+              Komunitas
+            </span>
+            <h3 className="font-display font-black text-2xl uppercase tracking-tighter text-neutral-900">
+              Cerita Feed
             </h3>
-            <p className="text-white/80 font-medium mt-3 relative z-10 max-w-[200px]">
-              Biarkan AI menyusun rute terbaik berdasarkan preferensimu.
+          </div>
+
+          <div className="my-3 py-3 border-y-2 border-neutral-900 flex items-center justify-between">
+            <div className="flex items-center -space-x-2">
+              <img src={avatarBudi} alt="Budi" className="w-8 h-8 object-cover rounded-full border-2 border-neutral-900 grayscale hover:grayscale-0 transition-all" />
+              <img src={avatarSiti} alt="Siti" className="w-8 h-8 object-cover rounded-full border-2 border-neutral-900 grayscale hover:grayscale-0 transition-all" />
+              <img src={avatarAgus} alt="Agus" className="w-8 h-8 object-cover rounded-full border-2 border-neutral-900 grayscale hover:grayscale-0 transition-all" />
+              <div className="w-8 h-8 bg-bauhaus-red text-white text-[10px] font-black flex items-center justify-center border-2 border-neutral-900 rounded-full">
+                +99
+              </div>
+            </div>
+            <span className="text-xs font-black uppercase text-bauhaus-blue">500+ Post</span>
+          </div>
+
+          <Link
+            to="/feed"
+            className="font-black text-xs uppercase tracking-wider text-neutral-900 hover:text-bauhaus-red inline-flex items-center gap-1.5 transition-colors group/link"
+          >
+            <span>Lihat Feed</span>
+            <ArrowRight size={16} strokeWidth={2.5} className="group-hover/link:translate-x-1 transition-transform" />
+          </Link>
+        </motion.div>
+        */}
+
+        {/* 8. ACTION / CONVERSION (Span 7 Cols) - Solid Bauhaus Red Card */}
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.35}
+          className="lg:col-span-7 bg-bauhaus-red text-white border-2 border-neutral-900 rounded-none py-4 px-8 flex flex-col justify-between shadow-hard relative overflow-hidden"
+        >
+          <div className="relative z-10">
+            <span className="text-[11px] font-black uppercase tracking-widest text-bauhaus-yellow block mb-1">
+              Kemitraan Lokal (LC)
+            </span>
+            <h3 className="font-display font-black text-3xl sm:text-4xl uppercase tracking-tighter text-white">
+              Punya Usaha Lokal?
+            </h3>
+            <p className="text-xs sm:text-sm font-medium text-neutral-100 mt-2 max-w-lg">
+              Daftarkan penginapan, restoran kuliner, atau jasa rental Anda ke direktori resmi KotaU untuk dijangkau ribuan traveler.
             </p>
-            <div className="mt-auto relative z-10 space-y-2 pt-6">
-              <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20 text-xs font-bold flex items-center gap-2 shadow-sm">
-                <span className="material-symbols-outlined text-accent-yellow text-[16px]">restaurant</span> Wisata Kuliner
-              </div>
-              <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20 text-xs font-bold flex items-center gap-2 shadow-sm ml-4">
-                <span className="material-symbols-outlined text-white text-[16px]">account_balance</span> Sejarah & Budaya
-              </div>
-              <div className="bg-white text-brand-blue rounded-xl p-3 font-bold text-xs flex items-center justify-between shadow-lg mt-4 cursor-pointer hover:bg-white/90 transition-colors">
-                Generate Itinerary <span className="material-symbols-outlined text-[16px]">magic_button</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
+          </div>
 
-        {}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 sm:gap-8">
-          {}
-          <motion.div 
-            variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-            className="lg:col-span-3 min-h-[350px] bg-brand-blue rounded-[32px] overflow-hidden relative flex flex-col justify-center group hover:scale-[0.99] transition-transform duration-500 cursor-pointer"
-          >
-            <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=800&auto=format&fit=crop" alt="Usaha Lokal" className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-40 group-hover:opacity-50 transition-opacity duration-700" />
-            <div className="relative z-10 p-8 md:p-12 text-white">
-              <h3 className="text-4xl md:text-5xl font-display font-black leading-tight mb-4 drop-shadow-sm">
-                Punya Usaha Lokal?
-              </h3>
-              <p className="text-white/90 text-lg mb-8 max-w-md font-medium drop-shadow-sm">
-                Daftarkan penginapan, restoran, atau jasa rentalmu dan jangkau ribuan traveler secara langsung.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Link to="/auth" className="bg-white text-brand-blue px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:scale-105 transition-transform shadow-md">
-                  <span className="material-symbols-outlined text-[20px]">storefront</span>
-                  Daftar Listing
-                </Link>
-                <Link to="/auth" className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-white/20 transition-colors shadow-sm">
-                  <span className="material-symbols-outlined text-[20px]">directions_bus</span>
-                  Info Transum LG
-                </Link>
-              </div>
-            </div>
-          </motion.div>
+          <div className="relative z-10 mt-6">
+            <Link
+              to="/auth"
+              className="w-full sm:w-fit px-6 py-3.5 bg-bauhaus-yellow hover:bg-bauhaus-yellow/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none text-neutral-900 font-black text-xs uppercase tracking-widest border-2 border-neutral-900 shadow-hard rounded-none transition-all inline-flex items-center justify-center gap-2"
+            >
+              <Store size={18} strokeWidth={2.5} />
+              <span>Daftar Sebagai Mitra</span>
+            </Link>
+          </div>
+        </motion.div>
 
-          {/* Utilities: PDF & Maps (1 col) */}
-          <motion.div 
-            variants={cardVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}
-            className="lg:col-span-1 min-h-[350px] bg-surface-card border border-border rounded-[32px] p-8 md:p-10 flex flex-col justify-between group overflow-hidden relative hover:scale-[0.98] transition-transform duration-500 cursor-default"
+        {/* 9. BAWA TANPA KONEKSI (Span 5 Cols) - Utilities */}
+        <motion.div
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          custom={0.4}
+          className="lg:col-span-5 bg-white text-neutral-900 border-2 border-neutral-900 rounded-none py-4 px-8 flex flex-col justify-between shadow-hard relative hover:-translate-y-1 transition-transform duration-200"
+        >
+          <div>
+            <span className="text-[11px] font-black uppercase tracking-widest text-neutral-600 block mb-1">
+              Offline Utilities
+            </span>
+            <h3 className="font-display font-black text-2xl uppercase tracking-tighter text-neutral-900">
+              Bawa Tanpa Internet
+            </h3>
+          </div>
+
+          <div className="space-y-2.5 my-3 py-3 border-y-2 border-neutral-900">
+            <div className="flex items-center justify-between text-xs font-black uppercase">
+              <span className="flex items-center gap-2">
+                <Download size={16} strokeWidth={2.5} className="text-bauhaus-blue" />
+                PDF Export Itinerary
+              </span>
+              <span className="bg-bauhaus-yellow text-neutral-900 border border-neutral-900 px-1.5 py-0.5 text-[10px] font-mono font-bold">A4 Siap Cetak</span>
+            </div>
+            <div className="flex items-center justify-between text-xs font-black uppercase">
+              <span className="flex items-center gap-2">
+                <MapPin size={16} strokeWidth={2.5} className="text-bauhaus-red" />
+                Google Maps Route Sync
+              </span>
+              <span className="bg-bauhaus-blue text-white border border-neutral-900 px-1.5 py-0.5 text-[10px] font-mono font-bold">Rute Offline</span>
+            </div>
+          </div>
+
+          <Link
+            to="/itinerary"
+            className="font-black text-xs uppercase tracking-wider text-bauhaus-blue hover:text-bauhaus-red inline-flex items-center gap-1.5 transition-colors group/link"
           >
-            <div className="absolute inset-0 pattern-dots opacity-[0.25] pointer-events-none" />
-            <div className="relative z-10">
-              <h3 className="text-2xl font-display font-black text-text-primary leading-tight mb-2 group-hover:text-brand-red transition-colors duration-300">
-                Bawa Tanpa<br/>Koneksi
-              </h3>
-              <p className="text-text-secondary text-sm font-medium">
-                Export ke PDF atau buka rute di Google Maps untuk navigasi offline yang mulus.
-              </p>
-            </div>
-            
-            <div className="relative z-10 flex flex-col gap-3 mt-8">
-              <div className="bg-surface-card border border-border p-4 rounded-2xl flex items-center gap-4 shadow-sm hover:border-brand-red/50 hover:text-brand-red transition-colors cursor-pointer group/pdf">
-                <span className="material-symbols-outlined text-brand-red text-[28px] group-hover/pdf:scale-110 transition-transform">picture_as_pdf</span>
-                <span className="font-bold text-sm text-text-primary group-hover/pdf:text-brand-red">Export PDF Itinerary</span>
-              </div>
-              <div className="bg-surface-card border border-border p-4 rounded-2xl flex items-center gap-4 shadow-sm hover:border-accent-yellow/50 hover:text-accent-yellow transition-colors cursor-pointer group/map">
-                <span className="material-symbols-outlined text-accent-yellow text-[28px] group-hover/map:scale-110 transition-transform">map</span>
-                <span className="font-bold text-sm text-text-primary group-hover/map:text-accent-yellow">Buka Rute G-Maps</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
+            <span>Coba Ekspor Rute</span>
+            <ArrowRight size={16} strokeWidth={2.5} className="group-hover/link:translate-x-1 transition-transform" />
+          </Link>
+        </motion.div>
+
       </div>
     </div>
   )
 }
+

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Navbar } from './Navbar'
 import { EASE_OUT } from '@/lib/motion'
 
 interface AppShellProps {
@@ -31,7 +30,7 @@ export function AppShell({ children, disableTransitions = false }: AppShellProps
 
   return (
     <div className="noise-overlay h-[100dvh] bg-surface text-text-primary overflow-hidden flex flex-col">
-      <Navbar />
+      
 
       <main
         className="flex-1 relative w-full h-full z-0 isolate"

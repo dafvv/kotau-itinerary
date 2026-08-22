@@ -1,9 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline'
-type ButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonVariant = 'primary' | 'cta' | 'secondary' | 'outline' | 'ghost' | 'danger'
+export type ButtonSize = 'sm' | 'md' | 'lg'
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
   isLoading?: boolean
@@ -13,12 +13,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * KotaU Button — implements High-End Visual Design skill patterns:
- * - Pill shape with generous padding
- * - Button-in-Button trailing icon architecture
- * - Spring cubic-bezier motion on hover/active
- * - Scale-down on active (physical press feel)
- * - Disabled state during async operations (ui-ux-pro-max: loading-buttons rule)
+ * Bauhaus Design System Button
+ * - 0px border-radius globally
+ * - Three core variants: Primary (primary-700), CTA (accent-500 + shadow-hard-sm), Secondary (2px neutral-900 border)
+ * - 40px desktop min height / 48px mobile touch target
  */
 export function Button({
   variant = 'primary',
@@ -34,38 +32,25 @@ export function Button({
   const isDisabled = disabled || isLoading
 
   const base =
-    'inline-flex items-center justify-center gap-2 font-display font-semibold ' +
-    'rounded-full cursor-pointer select-none ' +
-    'transition-all duration-300 ' +
-    'focus-visible:outline-2 focus-visible:outline-offset-3 ' +
-    'active:scale-[0.97] '
+    'inline-flex items-center justify-center gap-2 font-display font-bold ' +
+    'rounded-none cursor-pointer select-none ' +
+    'transition-colors duration-150 ' +
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bauhaus-blue ' +
+    'disabled:opacity-50 disabled:cursor-not-allowed '
 
   const sizes: Record<ButtonSize, string> = {
-    sm: 'px-4 py-2 text-sm',
-    md: 'px-6 py-3 text-sm',
-    lg: 'px-8 py-4 text-base',
+    sm: 'h-[32px] px-3.5 text-xs',
+    md: 'h-[40px] px-5 text-[13px]',
+    lg: 'h-[48px] px-7 text-sm',
   }
 
   const variants: Record<ButtonVariant, string> = {
-    primary:
-      'bg-brand-blue text-white shadow-[0_4px_24px_oklch(0.40_0.19_258/0.3)] ' +
-      'hover:bg-brand-blue/90 hover:shadow-[0_8px_32px_oklch(0.40_0.19_258/0.4)] ' +
-      'focus-visible:outline-brand-blue disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none',
-    secondary:
-      'bg-surface-secondary text-text-primary border border-border ' +
-      'hover:border-brand-blue hover:text-brand-blue ' +
-      'focus-visible:outline-brand-blue disabled:opacity-50 disabled:cursor-not-allowed',
-    ghost:
-      'bg-transparent text-text-secondary hover:bg-surface-secondary hover:text-text-primary ' +
-      'focus-visible:outline-brand-blue disabled:opacity-50 disabled:cursor-not-allowed',
-    outline:
-      'bg-transparent border-2 border-brand-blue text-brand-blue ' +
-      'hover:bg-brand-blue hover:text-white ' +
-      'focus-visible:outline-brand-blue disabled:opacity-50 disabled:cursor-not-allowed',
-    danger:
-      'bg-red-600 text-white hover:bg-red-700 ' +
-      'shadow-[0_4px_24px_theme(colors.red.600/30%)] ' +
-      'focus-visible:outline-red-600 disabled:opacity-50 disabled:cursor-not-allowed',
+    primary: 'bg-bauhaus-red text-white border-2 border-neutral-900 shadow-hard hover:bg-bauhaus-red/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+    cta: 'bg-bauhaus-yellow text-neutral-900 uppercase tracking-wider border-2 border-neutral-900 shadow-hard hover:bg-bauhaus-yellow/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+    secondary: 'bg-bauhaus-blue text-white border-2 border-neutral-900 shadow-hard hover:bg-bauhaus-blue/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+    outline: 'bg-white text-neutral-900 border-2 border-neutral-900 shadow-hard hover:bg-neutral-100 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+    ghost: 'bg-transparent text-neutral-900 border-none hover:bg-neutral-200',
+    danger: 'bg-bauhaus-red text-white border-2 border-neutral-900 shadow-hard hover:bg-bauhaus-red/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
   }
 
   return (
@@ -77,21 +62,17 @@ export function Button({
     >
       {isLoading ? (
         <span
-          className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          className="inline-block h-3.5 w-3.5 animate-spin border-2 border-current border-t-transparent rounded-none"
           aria-hidden="true"
         />
       ) : leftIcon ? (
-        <span className="inline-flex" aria-hidden="true">{leftIcon}</span>
+        <span className="inline-flex shrink-0" aria-hidden="true">{leftIcon}</span>
       ) : null}
 
       <span>{children}</span>
 
-      {}
       {rightIcon && !isLoading && (
-        <span
-          className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/5 dark:bg-white/10 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-px"
-          aria-hidden="true"
-        >
+        <span className="inline-flex shrink-0" aria-hidden="true">
           {rightIcon}
         </span>
       )}

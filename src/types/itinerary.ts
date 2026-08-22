@@ -21,7 +21,10 @@ export interface ItineraryItem {
   day_id: string
   position: number
   poi_id: string | null
-  poi_snapshot: Pick<POI, 'id' | 'name' | 'category' | 'location' | 'cover_image_url'> | null
+  poi_snapshot: (Pick<POI, 'id' | 'name' | 'category' | 'location' | 'cover_image_url'> & {
+    entrance_fee?: number | null
+    description?: string | null
+  }) | null
   title: string          // Custom title override, defaults to POI name
   category: POICategory | null
   description: string | null

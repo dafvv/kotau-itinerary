@@ -1,11 +1,8 @@
 import { useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { EASE_OUT } from '@/lib/motion'
+import { Navigate, useLocation, Link } from 'react-router-dom'
 import { LoginForm } from '@/features/auth/LoginForm'
 import { RegisterForm } from '@/features/auth/RegisterForm'
 import { useAuth } from '@/features/auth/useAuth'
-import { Card } from '@/components/ui/Card'
 
 type AuthTab = 'login' | 'register'
 
@@ -14,13 +11,17 @@ export function AuthPage() {
   const location = useLocation()
   const [tab, setTab] = useState<AuthTab>('login')
 
-  // Redirect destination from AuthGuard state, or default to home
-  const from = (location.state as { from?: Location })?.from?.pathname ?? '/explore'
+  // Redirect destination after login, default to dashboard
+  const from = (location.state as { from?: Location })?.from?.pathname ?? '/dashboard'
 
   if (isLoading) {
     return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-blue border-t-transparent" role="status" aria-label="Memuat..." />
+      <div className="min-h-screen bg-[#F0F0F0] flex items-center justify-center">
+        <div
+          className="h-8 w-8 animate-spin border-4 border-neutral-900 border-t-transparent"
+          role="status"
+          aria-label="Memuat..."
+        />
       </div>
     )
   }
@@ -30,108 +31,90 @@ export function AuthPage() {
   }
 
   return (
-    <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-28 md:pt-28 md:pb-12 min-h-[calc(100dvh-200px)] flex items-center justify-center py-12">
-      <div className="w-full max-w-md">
-        {}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASE_OUT }}
-          className="text-center mb-8"
-        >
-          <h1 className="font-display text-4xl font-black mb-1">
-            <span className="text-brand-blue">Kota</span>
-            <span className="text-brand-red">U</span>
-          </h1>
-          {}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={tab}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2 }}
-              className="text-text-secondary text-sm"
-            >
-              {tab === 'login'
-                ? 'Masuk ke akunmu dan mulai berjelajah'
-                : 'Bergabung dengan komunitas traveler Indonesia'}
-            </motion.p>
-          </AnimatePresence>
-        </motion.div>
+    <div className="min-h-screen bg-[#F0F0F0] flex flex-col justify-between font-sans text-neutral-900">
+      {/* Top Navbar */}
+      <header className="w-full bg-white border-b-4 border-neutral-900 h-[76px]">
+        <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-8 flex items-center justify-between">
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 px-3 py-1 bg-bauhaus-blue text-white border-2 border-neutral-900 shadow-hard hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+          >
+            <span className="w-2.5 h-2.5 bg-bauhaus-yellow border border-neutral-900" />
+            <span className="font-display font-black text-xl tracking-tighter uppercase">
+              KotaU
+            </span>
+          </Link>
+          <Link
+            to="/"
+            className="text-xs font-black uppercase tracking-wider text-neutral-900 hover:text-bauhaus-red transition-colors flex items-center gap-1.5"
+          >
+            <span>← Kembali ke Beranda</span>
+          </Link>
+        </div>
+      </header>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.42, delay: 0.06, ease: EASE_OUT }}
-        >
-          <Card bezel padding="lg">
-            {}
-            <div
-              className="flex rounded-xl bg-surface-secondary p-1 mb-6"
-              role="tablist"
-              aria-label="Mode autentikasi"
-            >
-              {(['login', 'register'] as AuthTab[]).map((t) => (
-                <button
-                  key={t}
-                  role="tab"
-                  aria-selected={tab === t}
-                  aria-controls={`panel-${t}`}
-                  id={`tab-${t}`}
-                  onClick={() => setTab(t)}
-                  className={`
-                    flex-1 py-2 rounded-lg text-sm font-semibold cursor-pointer
-                    transition-all duration-200
-                    ${tab === t
-                      ? 'bg-surface-card text-text-primary shadow-sm'
-                      : 'text-text-muted hover:text-text-secondary'
-                    }
-                  `}
-                >
-                  {t === 'login' ? 'Masuk' : 'Daftar'}
-                </button>
-              ))}
+      {/* Main Auth Container */}
+      <main className="flex-1 flex items-center justify-center py-12 px-4 md:py-16 md:px-6 lg:py-24 lg:px-8">
+        <div className="w-full max-w-[460px]">
+          {/* Brand Heading */}
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center gap-2 mb-2">
+              <span className="w-3 h-3 bg-bauhaus-blue border border-neutral-900" />
+              <span className="w-3 h-3 bg-bauhaus-yellow border border-neutral-900" />
+              <span className="w-3 h-3 bg-bauhaus-red border border-neutral-900 rounded-full" />
+            </div>
+            <h1 className="font-display font-black text-3xl sm:text-4xl text-neutral-900 uppercase tracking-tight leading-tight">
+              Selamat Datang di <span className="text-bauhaus-blue">KotaU</span>
+            </h1>
+            <p className="text-xs font-bold text-neutral-600 uppercase tracking-wider mt-2">
+              {tab === 'login'
+                ? 'Masuk ke akun Anda dan lanjutkan perencanaan perjalanan.'
+                : 'Bergabunglah dengan komunitas traveler & mitra lokal se-Indonesia.'}
+            </p>
+          </div>
+
+          {/* Geometric Auth Card */}
+          <div className="bg-white border-2 border-neutral-900 shadow-hard p-6 sm:p-8 rounded-none">
+            {/* Mode Switcher Tabs */}
+            <div className="flex border-b-2 border-neutral-900 mb-6 gap-2">
+              <button
+                type="button"
+                onClick={() => setTab('login')}
+                className={`flex-1 py-3 text-xs font-black uppercase tracking-wider text-center transition-all cursor-pointer border-2 rounded-none ${
+                  tab === 'login'
+                    ? 'border-neutral-900 text-neutral-900 bg-bauhaus-yellow shadow-hard'
+                    : 'border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
+                }`}
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('register')}
+                className={`flex-1 py-3 text-xs font-black uppercase tracking-wider text-center transition-all cursor-pointer border-2 rounded-none ${
+                  tab === 'register'
+                    ? 'border-neutral-900 text-neutral-900 bg-bauhaus-yellow shadow-hard'
+                    : 'border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
+                }`}
+              >
+                Daftar Baru
+              </button>
             </div>
 
-            {}
-            <AnimatePresence mode="wait" initial={false}>
-              {tab === 'login' ? (
-                <motion.div
-                  key="login"
-                  id="panel-login"
-                  role="tabpanel"
-                  aria-labelledby="tab-login"
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 16 }}
-                  transition={{ duration: 0.24, ease: EASE_OUT }}
-                >
-                  <LoginForm
-                    onSuccess={() => {  }}
-                    onSwitchToRegister={() => setTab('register')}
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="register"
-                  id="panel-register"
-                  role="tabpanel"
-                  aria-labelledby="tab-register"
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  transition={{ duration: 0.24, ease: EASE_OUT }}
-                >
-                  <RegisterForm
-                    onSwitchToLogin={() => setTab('login')}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </Card>
-        </motion.div>
-      </div>
+            {/* Forms */}
+            {tab === 'login' ? (
+              <LoginForm onSwitchToRegister={() => setTab('register')} />
+            ) : (
+              <RegisterForm onSwitchToLogin={() => setTab('login')} />
+            )}
+          </div>
+        </div>
+      </main>
+
+      {/* Mini Footer */}
+      <footer className="w-full bg-white border-t-2 border-neutral-900 py-4 text-center text-xs font-bold text-neutral-600 uppercase tracking-wider">
+        © 2026 KotaU. Platform Eksplorasi Perkotaan & Perencana Perjalanan Indonesia.
+      </footer>
     </div>
   )
 }

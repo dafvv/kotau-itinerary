@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createArticle } from '@/lib/api/articles'
 import { uploadImageToSupabase } from '@/lib/api/storage'
 import type { CreateArticlePayload } from '@/types/article'
+import { Upload } from 'lucide-react'
 
 export function WriteArticlePage() {
   const { isAuthenticated } = useAuth()
@@ -56,9 +57,9 @@ export function WriteArticlePage() {
   if (!isAuthenticated) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4">
-        <h2 className="font-display text-3xl font-black text-text-primary mb-4">Login Diperlukan</h2>
-        <p className="text-text-secondary mb-8">Silakan masuk untuk membagikan ceritamu.</p>
-        <Link to="/auth" className="px-8 py-3 bg-brand-blue text-white rounded-full font-bold hover:bg-brand-blue/90 transition-transform">
+        <h2 className="font-display text-2xl font-bold text-neutral-900 mb-3 uppercase tracking-tight">Login Diperlukan</h2>
+        <p className="text-neutral-600 mb-6 text-xs">Silakan masuk untuk membagikan panduan travel Anda.</p>
+        <Link to="/auth" className="px-6 py-3 bg-primary-700 hover:bg-primary-600 active:bg-primary-800 text-neutral-0 border border-neutral-900 shadow-hard-sm font-bold text-xs uppercase tracking-wider rounded-none">
           Masuk / Daftar
         </Link>
       </div>
@@ -83,171 +84,171 @@ export function WriteArticlePage() {
   }
 
   return (
-    <div className="w-full h-[100dvh] overflow-y-auto bg-surface scrollbar-thin">
+    <div className="w-full h-[100dvh] overflow-y-auto bg-neutral-50 scrollbar-thin">
       <div className="w-full max-w-3xl mx-auto p-4 sm:p-6 lg:p-8 pt-24 lg:pt-28 pb-24 min-h-[calc(100vh-64px)]">
-        <div className="mb-8">
-        <h1 className="font-display font-black text-3xl text-text-primary mb-2">
-          Tulis Cerita
-        </h1>
-        <p className="text-text-secondary">
-          Bagikan pengalaman dan tips perjalananmu ke komunitas KotaU.
-        </p>
-      </div>
+        <div className="mb-6 pb-4 border-b border-neutral-200">
+          <h1 className="font-display font-bold text-2xl text-neutral-900 mb-1 uppercase tracking-tight">
+            Tulis Panduan Travel
+          </h1>
+          <p className="text-neutral-600 text-xs">
+            Bagikan panduan rute, tips, dan pengalaman perjalananmu ke komunitas KotaU.
+          </p>
+        </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Cover Image Input with Live Preview & WebP File Upload */}
-        <div className="space-y-3">
-          <label className="text-sm font-bold text-text-primary flex items-center justify-between">
-            <span>Gambar Sampul (Cover Image)</span>
-            <span className="text-xs font-semibold text-brand-blue bg-brand-blue/10 px-2 py-0.5 rounded-md">Auto-WebP 80%</span>
-          </label>
+        <form onSubmit={handleSubmit} className="space-y-5 bg-neutral-0 p-6 border-2 border-neutral-900 shadow-hard-4 rounded-none">
+          {/* Cover Image Input with Live Preview & WebP File Upload */}
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700 flex items-center justify-between">
+              <span>Gambar Sampul (Cover Image)</span>
+              <span className="text-[10px] font-bold text-primary-700 bg-primary-50 px-2 py-0.5 border border-primary-200">Auto-WebP</span>
+            </label>
 
-          {/* Upload Button + File Input */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            {/* Upload Button + File Input */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                className="px-4 py-2.5 rounded-none border border-neutral-900 bg-primary-50 hover:bg-primary-100 text-primary-700 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-hard-sm disabled:opacity-50"
+              >
+                <Upload className="text-base" strokeWidth={2} />
+                {isUploading ? 'Mengompresi & Mengunggah...' : 'Unggah Foto'}
+              </button>
+              <span className="text-[11px] text-neutral-500 text-center sm:text-left">atau masukkan URL gambar di bawah</span>
+            </div>
+
+            {uploadError && (
+              <p className="text-[11px] font-bold text-error">{uploadError}</p>
+            )}
+
             <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileUpload}
-              className="hidden"
+              id="coverImageUrl"
+              type="url"
+              required
+              value={coverImageUrl}
+              onChange={e => setCoverImageUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:outline-none focus:border-2 focus:border-primary-700"
+              placeholder="https://images.unsplash.com/..."
             />
+
+            {coverImageUrl && (
+              <div className="relative w-full aspect-video rounded-none overflow-hidden bg-neutral-100 border border-neutral-900 mt-2 shadow-hard-sm">
+                <img src={coverImageUrl} alt="Preview Sampul" className="w-full h-full object-cover" />
+                {isUploading && (
+                  <div className="absolute inset-0 bg-neutral-900/60 flex items-center justify-center text-white font-bold text-xs">
+                    Mengompresi ke WebP & Mengunggah...
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Title */}
+          <div className="space-y-1">
+            <label htmlFor="title" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Judul Panduan</label>
+            <input
+              id="title"
+              type="text"
+              required
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs font-medium focus:outline-none focus:border-2 focus:border-primary-700"
+              placeholder="Contoh: 3 Hari Eksplorasi Kuliner Malam di Jogja"
+            />
+          </div>
+
+          {/* City & Tag Dropdowns */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label htmlFor="city" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Kota / Wilayah</label>
+              <select
+                id="city"
+                value={city}
+                onChange={e => setCity(e.target.value)}
+                className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs font-medium focus:outline-none focus:border-2 focus:border-primary-700 cursor-pointer"
+              >
+                <option value="Yogyakarta">Yogyakarta</option>
+                <option value="Sleman">Sleman</option>
+                <option value="Bantul">Bantul</option>
+                <option value="Kulon Progo">Kulon Progo</option>
+                <option value="Gunungkidul">Gunungkidul</option>
+                <option value="Magelang">Magelang</option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="tag" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Kategori / Tag</label>
+              <input
+                id="tag"
+                type="text"
+                value={tagInput}
+                onChange={e => setTagInput(e.target.value)}
+                className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs font-medium focus:outline-none focus:border-2 focus:border-primary-700"
+                placeholder="Contoh: Sejarah, Kuliner, Alam"
+              />
+            </div>
+          </div>
+
+          {/* Excerpt */}
+          <div className="space-y-1">
+            <label htmlFor="excerpt" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Ringkasan Panduan</label>
+            <textarea
+              id="excerpt"
+              required
+              value={excerpt}
+              onChange={e => setExcerpt(e.target.value)}
+              rows={2}
+              className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:outline-none focus:border-2 focus:border-primary-700 resize-none"
+              placeholder="Tulis ringkasan singkat tentang panduan ini..."
+            />
+          </div>
+
+          {/* Content */}
+          <div className="space-y-1">
+            <label htmlFor="content" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Isi Panduan Travel</label>
+            <textarea
+              id="content"
+              required
+              value={content}
+              onChange={e => setContent(e.target.value)}
+              rows={8}
+              className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:outline-none focus:border-2 focus:border-primary-700"
+              placeholder="Tulis detail panduan travel di sini..."
+            />
+          </div>
+
+          {/* Action Buttons */}
+          <div className="pt-3 flex justify-end gap-3 border-t border-neutral-200">
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading}
-              className="px-5 py-3 rounded-xl border border-dashed border-brand-blue/40 bg-brand-blue/5 hover:bg-brand-blue/10 text-brand-blue font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              onClick={() => {
+                if (window.history.length > 2) {
+                  navigate(-1)
+                } else {
+                  navigate(returnTo, { state: returnState, replace: true })
+                }
+              }}
+              className="px-5 h-[40px] border-2 border-neutral-900 bg-transparent rounded-none font-bold text-xs uppercase tracking-wider text-neutral-900 hover:bg-neutral-100:bg-neutral-800 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-lg">upload_file</span>
-              {isUploading ? 'Mengompresi WebP & Uploading...' : 'Unggah Foto dari Perangkat'}
+              Batal
             </button>
-            <span className="text-xs text-text-muted text-center sm:text-left">atau masukkan URL gambar di bawah</span>
-          </div>
-
-          {uploadError && (
-            <p className="text-xs font-semibold text-red-500">{uploadError}</p>
-          )}
-
-          <input
-            id="coverImageUrl"
-            type="url"
-            required
-            value={coverImageUrl}
-            onChange={e => setCoverImageUrl(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all text-sm"
-            placeholder="https://images.unsplash.com/..."
-          />
-
-          {coverImageUrl && (
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-surface-secondary border border-border mt-2 shadow-sm group">
-              <img src={coverImageUrl} alt="Preview Sampul" className="w-full h-full object-cover" />
-              {isUploading && (
-                <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center text-white font-bold text-sm">
-                  Mengompresi ke WebP & Mengunggah...
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Title */}
-        <div className="space-y-1">
-          <label htmlFor="title" className="text-sm font-bold text-text-primary">Judul Artikel</label>
-          <input
-            id="title"
-            type="text"
-            required
-            value={title}
-            onChange={e => setTitle(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all"
-            placeholder="Contoh: 3 Hari Eksplorasi Kuliner Malam di Jogja"
-          />
-        </div>
-
-        {/* City & Tag Dropdowns */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1">
-            <label htmlFor="city" className="text-sm font-bold text-text-primary">Kota / Wilayah</label>
-            <select
-              id="city"
-              value={city}
-              onChange={e => setCity(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all cursor-pointer"
+            <button 
+              type="submit" 
+              disabled={mutation.isPending}
+              className="px-6 h-[40px] bg-bauhaus-yellow hover:bg-bauhaus-yellow/90 text-neutral-900 border-2 border-neutral-900 rounded-none font-bold text-xs uppercase tracking-wider shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
             >
-              <option value="Yogyakarta">Yogyakarta</option>
-              <option value="Sleman">Sleman</option>
-              <option value="Bantul">Bantul</option>
-              <option value="Kulon Progo">Kulon Progo</option>
-              <option value="Gunungkidul">Gunungkidul</option>
-              <option value="Magelang">Magelang</option>
-            </select>
+              {mutation.isPending ? 'Menerbitkan...' : 'Terbitkan Panduan'}
+            </button>
           </div>
-
-          <div className="space-y-1">
-            <label htmlFor="tag" className="text-sm font-bold text-text-primary">Kategori / Tag</label>
-            <input
-              id="tag"
-              type="text"
-              value={tagInput}
-              onChange={e => setTagInput(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all"
-              placeholder="Contoh: Sejarah, Kuliner, Alam"
-            />
-          </div>
-        </div>
-
-        {/* Excerpt */}
-        <div className="space-y-1">
-          <label htmlFor="excerpt" className="text-sm font-bold text-text-primary">Ringkasan (Excerpt)</label>
-          <textarea
-            id="excerpt"
-            required
-            value={excerpt}
-            onChange={e => setExcerpt(e.target.value)}
-            rows={2}
-            className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all resize-none"
-            placeholder="Tulis ringkasan singkat tentang ceritamu..."
-          />
-        </div>
-
-        {/* Content */}
-        <div className="space-y-1">
-          <label htmlFor="content" className="text-sm font-bold text-text-primary">Isi Cerita</label>
-          <textarea
-            id="content"
-            required
-            value={content}
-            onChange={e => setContent(e.target.value)}
-            rows={10}
-            className="w-full px-4 py-3 rounded-xl border border-border bg-surface text-text-primary focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition-all"
-            placeholder="Tulis detail ceritamu di sini..."
-          />
-        </div>
-
-        {/* Action Buttons */}
-        <div className="pt-4 flex justify-end gap-3 border-t border-border/50">
-          <button
-            type="button"
-            onClick={() => {
-              if (window.history.length > 2) {
-                navigate(-1)
-              } else {
-                navigate(returnTo, { state: returnState, replace: true })
-              }
-            }}
-            className="px-6 py-3 rounded-full font-bold text-text-secondary hover:bg-surface-secondary transition-colors cursor-pointer"
-          >
-            Batal
-          </button>
-          <button 
-            type="submit" 
-            disabled={mutation.isPending}
-            className="px-8 py-3 bg-brand-blue text-white rounded-full font-bold hover:bg-brand-blue/90 transition-transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
-          >
-            {mutation.isPending ? 'Menerbitkan...' : 'Terbitkan Cerita'}
-          </button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
-  </div>
-)
+  )
 }

@@ -2,16 +2,18 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
-  bezel?: boolean
+  emphasized?: boolean
   hoverable?: boolean
   padding?: 'none' | 'sm' | 'md' | 'lg'
+  accentColor?: 'red' | 'blue' | 'yellow'
 }
 
 export function Card({
   children,
-  bezel = true,
+  emphasized = false,
   hoverable = false,
   padding = 'md',
+  accentColor,
   className = '',
   ...props
 }: CardProps) {
@@ -22,45 +24,22 @@ export function Card({
     lg: 'p-8',
   }
 
-  if (!bezel) {
-    return (
-      <div
-        className={`
-          rounded-[--radius-card] bg-surface-card border border-border
-          ${paddingClasses[padding]}
-          ${hoverable ? 'cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_32px_oklch(0_0_0/0.1)]' : ''}
-          ${className}
-        `}
-        {...props}
-      >
-        {children}
-      </div>
-    )
-  }
-
   return (
     <div
       className={`
-        bezel-shell
-        ${hoverable
-          ? 'cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_40px_oklch(0_0_0/0.12)]'
-          : ''
+        rounded-none bg-white relative
+        ${emphasized 
+          ? 'border-2 border-neutral-900 shadow-hard-4 lg:border-4 lg:shadow-hard-8' 
+          : 'border-2 border-neutral-900 shadow-hard'
         }
+        ${paddingClasses[padding]}
+        ${hoverable ? 'cursor-pointer hover:-translate-y-1 transition-transform duration-200' : ''}
         ${className}
       `}
       {...props}
     >
-      {}
-      <div
-        className={`
-          rounded-[--radius-inner] bg-surface-card
-          shadow-[inset_0_1px_1px_oklch(1_0_0/0.12)]
-          border border-border-subtle
-          ${paddingClasses[padding]}
-        `}
-      >
-        {children}
-      </div>
+      {accentColor && <div className={`absolute top-2 right-2 w-2 h-2 bg-bauhaus-${accentColor}`} />}
+      {children}
     </div>
   )
 }
@@ -74,16 +53,16 @@ interface CardHeaderProps {
 
 export function CardHeader({ eyebrow, title, subtitle, action }: CardHeaderProps) {
   return (
-    <div className="flex items-start justify-between gap-4 mb-4">
+    <div className="flex items-start justify-between gap-4 mb-4 pb-2 border-b-4 border-neutral-900">
       <div>
         {eyebrow && (
-          <span className="inline-block rounded-full bg-brand-blue/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-blue mb-2">
+          <span className="inline-block bg-bauhaus-yellow/20 text-bauhaus-blue border border-bauhaus-blue px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] mb-1.5">
             {eyebrow}
           </span>
         )}
-        <h3 className="font-display text-lg font-bold text-text-primary">{title}</h3>
+        <h3 className="font-display text-[18px] font-bold text-neutral-900 leading-snug">{title}</h3>
         {subtitle && (
-          <p className="text-sm text-text-secondary mt-0.5">{subtitle}</p>
+          <p className="text-xs text-neutral-600 mt-0.5">{subtitle}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

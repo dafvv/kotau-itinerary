@@ -137,7 +137,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(async () => {
     await logoutUser()
-    window.location.replace('/explore')
+    window.location.replace('/')
   }, [])
 
   const refreshProfile = useCallback(async () => {

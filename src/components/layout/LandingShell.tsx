@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { LandingNavbar } from './LandingNavbar'
-import { Footer } from './Footer'
 import { EASE_OUT } from '@/lib/motion'
 
 interface LandingShellProps {
@@ -13,8 +11,7 @@ interface LandingShellProps {
  * KotaU Landing Shell
  *
  * Dedicated layout for the landing/marketing page.
- * Uses a transparent/blur navbar that becomes solid on scroll.
- * Desktop-only page transitions: snappy slide-up entrance.
+ * Includes standardized Bauhaus header with KotaU logo and Auth CTA.
  */
 
 const PAGE_TRANSITION = {
@@ -28,9 +25,7 @@ export function LandingShell({ children }: LandingShellProps) {
   const location = useLocation()
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col font-sans text-text-primary">
-      <LandingNavbar />
-
+    <div className="min-h-screen bg-[#F0F0F0] flex flex-col font-sans text-[#121212]">
       <main className="flex-1 w-full flex flex-col">
         {/* Desktop-only AnimatePresence page transitions */}
         <AnimatePresence mode="wait" initial={false}>
@@ -48,8 +43,6 @@ export function LandingShell({ children }: LandingShellProps) {
           {children}
         </div>
       </main>
-
-      <Footer />
     </div>
   )
 }
