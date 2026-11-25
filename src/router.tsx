@@ -19,6 +19,9 @@ const DashboardLG = lazy(() => import('@/pages/DashboardLG').then(m => ({ defaul
 const AccountPage = lazy(() => import('@/pages/AccountPage').then(m => ({ default: m.AccountPage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then(m => ({ default: m.DashboardPage })))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage').then(m => ({ default: m.ProfilePage })))
+const AuthCallbackPage = lazy(() =>
+  import('@/pages/AuthCallbackPage').then(m => ({ default: m.AuthCallbackPage }))
+)
 
 function DashboardLayout() {
   return (
@@ -53,17 +56,6 @@ function LandingLayout() {
         <Outlet />
       </Suspense>
     </LandingShell>
-  )
-}
-
-function AuthCallbackPage() {
-  return (
-    <div className="min-h-[50vh] flex items-center justify-center">
-      <div className="text-center">
-        <div className="mx-auto mb-4 h-8 w-8 animate-spin border-4 border-neutral-900 border-t-bauhaus-yellow shadow-hard-sm" />
-        <p className="text-xs font-black text-neutral-900 uppercase tracking-wider">Memproses autentikasi...</p>
-      </div>
-    </div>
   )
 }
 

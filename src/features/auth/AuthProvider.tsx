@@ -1,7 +1,15 @@
-import { useCallback, useState, useEffect, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AuthState, AuthUser } from '@/types/user'
 import { supabase } from '@/lib/supabase'
-import { loginWithEmail, registerWithEmail, logoutUser, fetchProfile } from '@/lib/api/auth'
+import {
+  fetchProfile,
+  loginWithEmail,
+  logoutUser,
+  registerWithEmail,
+  requestRoleUpgrade,
+  toAuthUser,
+  type RoleRequestInput,
+} from '@/lib/api/auth'
 import { AuthContext } from './authContext'
 
 interface AuthProviderProps {
@@ -16,35 +24,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isAuthenticated: false,
   })
 
-  const loadUserProfile = useCallback(async (authUser: AuthUser | null) => {
+  const isMountedRef = useRef(true)
+
+  const syncUserSession = useCallback(async (authUser: AuthUser | null) => {
     if (!authUser) {
-      setState({
-        user: null,
-        profile: null,
-        isLoading: false,
-        isAuthenticated: false,
-      })
+      if (isMountedRef.current) {
+        setState({
+          user: null,
+          profile: null,
+          isLoading: false,
+          isAuthenticated: false,
+        })
+      }
       return
     }
 
     try {
-      let profile = await fetchProfile(authUser.id)
-      if (!profile) {
-        // Fallback profile if auto-trigger hasn't completed yet
-        profile = {
-          id: authUser.id,
-          username: authUser.email ? authUser.email.split('@')[0] : 'user',
-          full_name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'User',
-          avatar_url: authUser.user_metadata?.avatar_url || null,
-          category: (authUser.email?.startsWith('gov') ? 'lg' : authUser.email?.startsWith('mitra') ? 'lc' : 'traveler'),
-          bio: 'Pengguna KotaU',
-          location: 'Indonesia',
-          website: null,
-          is_verified: false,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        }
-      }
+      const profile = await fetchProfile(authUser.id)
+      if (!isMountedRef.current) return
 
       setState({
         user: authUser,
@@ -54,6 +51,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       })
     } catch (err) {
       console.error('[KotaU Auth] Error fetching profile:', err)
+      if (!isMountedRef.current) return
+
       setState({
         user: authUser,
         profile: null,
@@ -64,113 +63,103 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [])
 
   useEffect(() => {
-    // 1. Initial session check
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        const authUser: AuthUser = {
-          id: session.user.id,
-          email: session.user.email || null,
-          user_metadata: session.user.user_metadata || {},
-        }
-        loadUserProfile(authUser)
-      } else {
-        setState({ user: null, profile: null, isLoading: false, isAuthenticated: false })
-      }
-    })
+    isMountedRef.current = true
 
-    // 2. Auth state change listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user) {
-        const authUser: AuthUser = {
-          id: session.user.id,
-          email: session.user.email || null,
-          user_metadata: session.user.user_metadata || {},
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        if (!isMountedRef.current) return
+        if (session?.user) {
+          void syncUserSession(toAuthUser(session.user))
+        } else {
+          setState({ user: null, profile: null, isLoading: false, isAuthenticated: false })
         }
-        await loadUserProfile(authUser)
+      })
+      .catch((err) => {
+        console.error('[KotaU Auth] Error getting initial session:', err)
+        if (isMountedRef.current) {
+          setState({ user: null, profile: null, isLoading: false, isAuthenticated: false })
+        }
+      })
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!isMountedRef.current) return
+      if (session?.user) {
+        void syncUserSession(toAuthUser(session.user))
       } else {
         setState({ user: null, profile: null, isLoading: false, isAuthenticated: false })
       }
     })
 
     return () => {
+      isMountedRef.current = false
       subscription.unsubscribe()
     }
-  }, [loadUserProfile])
+  }, [syncUserSession])
 
-  const login = useCallback(async (email: string, password = 'password123') => {
-    setState(s => ({ ...s, isLoading: true }))
-    try {
-      await loginWithEmail(email, password)
-    } catch (err: any) {
-      console.error('[KotaU Auth] Login error:', err)
-      if (err?.message?.includes('Invalid login credentials') || err?.status === 400) {
-        const category = email.startsWith('gov') ? 'lg' : email.startsWith('mitra') ? 'lc' : 'traveler'
-        await registerWithEmail(email, password, category)
-      } else {
-        setState(s => ({ ...s, isLoading: false }))
-        throw err
+  const login = useCallback(async (email: string, password: string) => {
+    const profile = await loginWithEmail(email, password)
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (user && isMountedRef.current) {
+      setState({
+        user: toAuthUser(user),
+        profile,
+        isLoading: false,
+        isAuthenticated: true,
+      })
+    }
+  }, [])
+
+  const register = useCallback(
+    async (email: string, password: string, username: string, fullName?: string) => {
+      const result = await registerWithEmail({ email, password, username, fullName })
+      if (!result.needsEmailConfirmation && result.user && isMountedRef.current) {
+        setState({
+          user: result.user,
+          profile: result.profile,
+          isLoading: false,
+          isAuthenticated: true,
+        })
       }
-    }
-  }, [])
-
-  const register = useCallback(async (email: string, password = 'password123', username?: string) => {
-    setState(s => ({ ...s, isLoading: true }))
-    try {
-      const category = email.startsWith('gov') ? 'lg' : email.startsWith('mitra') ? 'lc' : 'traveler'
-      await registerWithEmail(email, password, category, username)
-    } catch (err: any) {
-      console.error('[KotaU Auth] Register error:', err)
-      setState(s => ({ ...s, isLoading: false }))
-      throw err
-    }
-  }, [])
+      return result
+    },
+    []
+  )
 
   const logout = useCallback(async () => {
     await logoutUser()
+    if (isMountedRef.current) {
+      setState({ user: null, profile: null, isLoading: false, isAuthenticated: false })
+    }
     window.location.replace('/')
   }, [])
 
   const refreshProfile = useCallback(async () => {
     if (state.user) {
-      await loadUserProfile(state.user)
+      await syncUserSession(state.user)
     }
-  }, [state.user, loadUserProfile])
+  }, [state.user, syncUserSession])
 
-  const upgradeToLC = useCallback(async (businessName: string, category: string, address: string, phone: string) => {
-    if (!state.user) return
-    const bioText = `Kategori: ${category}. Alamat: ${address}. Hubungi: ${phone}`
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        category: 'lc',
-        full_name: businessName,
-        bio: bioText,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', state.user.id)
-
-    if (error) throw error
-    await refreshProfile()
-  }, [state.user, refreshProfile])
-
-  const upgradeToLG = useCallback(async () => {
-    if (!state.user) return
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        category: 'lg',
-        full_name: 'Pemerintah Kota Yogyakarta',
-        bio: 'Akun Resmi Pemerintah Kota Yogyakarta.',
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', state.user.id)
-
-    if (error) throw error
-    await refreshProfile()
-  }, [state.user, refreshProfile])
+  const submitRoleRequest = useCallback(async (input: RoleRequestInput) => {
+    return requestRoleUpgrade(input)
+  }, [])
 
   return (
-    <AuthContext.Provider value={{ ...state, login, register, logout, refreshProfile, upgradeToLC, upgradeToLG }}>
+    <AuthContext.Provider
+      value={{
+        ...state,
+        login,
+        register,
+        logout,
+        refreshProfile,
+        submitRoleRequest,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )

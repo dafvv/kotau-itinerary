@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '@/features/auth/useAuth'
+import { mapAuthErrorMessage, registerSchema } from '@/lib/api/auth'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
@@ -14,28 +15,78 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
   const [username, setUsername] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null)
   const { register } = useAuth()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!email) return
     setError(null)
-    setIsLoading(true)
 
+    const validation = registerSchema.safeParse({ email, password, username })
+    if (!validation.success) {
+      setError(validation.error.issues[0]?.message ?? 'Periksa kembali data pendaftaran Anda.')
+      return
+    }
+
+    setIsLoading(true)
     try {
-      await register(email, password || 'password123', username || email.split('@')[0])
-      onSuccess?.()
-    } catch (err: any) {
-      setError(err?.message || 'Registrasi gagal. Silakan coba lagi.')
+      const result = await register(
+        validation.data.email,
+        validation.data.password,
+        validation.data.username,
+        validation.data.fullName
+      )
+
+      if (result.needsEmailConfirmation) {
+        setConfirmationEmail(validation.data.email)
+      } else {
+        onSuccess?.()
+      }
+    } catch (err: unknown) {
+      setError(mapAuthErrorMessage(err))
     } finally {
       setIsLoading(false)
     }
   }
 
+  if (confirmationEmail) {
+    return (
+      <div className="w-full space-y-4">
+        <div
+          role="status"
+          className="p-4 bg-primary-50 border-2 border-primary-700 text-neutral-900 space-y-2"
+        >
+          <h2 className="text-sm font-black uppercase tracking-wider text-primary-800">
+            Cek Kotak Masuk Email Anda
+          </h2>
+          <p className="text-xs leading-relaxed text-neutral-700">
+            Kami telah mengirimkan tautan konfirmasi ke <strong>{confirmationEmail}</strong>.
+            Silakan buka email tersebut untuk mengaktifkan akun Anda sebelum masuk.
+          </p>
+        </div>
+
+        {onSwitchToLogin && (
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="w-full uppercase tracking-widest"
+            onClick={onSwitchToLogin}
+          >
+            Kembali ke Halaman Masuk
+          </Button>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="w-full">
       {error && (
-        <div className="p-3 mb-4 bg-bauhaus-red/10 border-2 border-bauhaus-red text-bauhaus-red text-xs font-black uppercase tracking-wider">
+        <div
+          role="alert"
+          className="p-3 mb-4 bg-bauhaus-red/10 border-2 border-bauhaus-red text-bauhaus-red text-xs font-bold tracking-wide"
+        >
           {error}
         </div>
       )}
@@ -65,7 +116,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
 
         <Input
           id="reg-password"
-          label="PASSWORD"
+          label="KATA SANDI"
           type="password"
           autoComplete="new-password"
           placeholder="Min. 8 karakter"
@@ -80,7 +131,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
           size="lg"
           className="w-full mt-2"
           isLoading={isLoading}
-          disabled={!email}
+          disabled={!email.trim() || !username.trim() || !password}
         >
           Buat Akun Sekarang
         </Button>
@@ -101,4 +152,3 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
     </div>
   )
 }
-
