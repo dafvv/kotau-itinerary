@@ -1,16 +1,14 @@
 /**
  * Supabase Client Singleton for KotaU
  *
- * Uses @supabase/ssr (the modern replacement for auth-helpers-react).
- * The browser client handles auth with PKCE flow and secure cookie storage.
+ * Uses @supabase/supabase-js browser client with PKCE auth flow.
  *
  * Security directives:
  * - Never expose service_role key here — use only the anon key
- * - Tokens managed by Supabase via httpOnly cookies in SSR mode;
- *   in this SPA (Vite) context, Supabase handles storage securely
+ * - Tokens managed by Supabase via browser storage with auto-refresh
  * - Always use Row Level Security (RLS) policies on the DB side
  */
-import { createBrowserClient } from '@supabase/ssr'
+import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -26,7 +24,14 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * Singleton Supabase browser client.
  * Import this directly — do NOT create new clients elsewhere.
  */
-export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    flowType: 'pkce',
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+})
 
 
 /**
