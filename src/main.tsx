@@ -27,3 +27,16 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>
 )
+
+// Force unregister any old service workers from previous PWA setups
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker
+    .getRegistrations()
+    .then((registrations) => {
+      for (const registration of registrations) {
+        void registration.unregister()
+      }
+    })
+    .catch(() => {})
+}
+

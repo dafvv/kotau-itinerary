@@ -38,11 +38,11 @@
       http-equiv="Content-Security-Policy"
       content="
         default-src 'self';
-        script-src 'self' 'unsafe-inline';
+        script-src 'self';
         style-src 'self' 'unsafe-inline';
         font-src 'self';
-        img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://*.tile.openstreetmap.org https://*.tile.opentopomap.org;
-        connect-src 'self' https://*.supabase.co https://*.supabase.io wss://*.supabase.co;
+        img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://*.tile.openstreetmap.org https://*.tile.opentopomap.org https://*.basemaps.cartocdn.com;
+        connect-src 'self' https://*.supabase.co https://*.supabase.io wss://*.supabase.co https://photon.komoot.io https://router.project-osrm.org;
         frame-src 'none';
         object-src 'none';
         base-uri 'self';
@@ -59,16 +59,5 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Force unregister any old service workers from previous PWA setups
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(registrations) {
-          for(let registration of registrations) {
-            registration.unregister();
-            console.log('Unregistered stale service worker');
-          }
-        });
-      }
-    </script>
   </body>
 </html>
