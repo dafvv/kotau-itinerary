@@ -1,18 +1,8 @@
-import { createContext, useCallback, useContext, useState, useEffect, type ReactNode } from 'react'
+import { useCallback, useState, useEffect, type ReactNode } from 'react'
 import type { AuthState, AuthUser } from '@/types/user'
 import { supabase } from '@/lib/supabase'
 import { loginWithEmail, registerWithEmail, logoutUser, fetchProfile } from '@/lib/api/auth'
-
-const AuthContext = createContext<AuthContextValue | null>(null)
-
-interface AuthContextValue extends AuthState {
-  login: (email: string, password?: string) => Promise<void>
-  register: (email: string, password?: string, username?: string) => Promise<void>
-  logout: () => Promise<void>
-  refreshProfile: () => Promise<void>
-  upgradeToLC: (businessName: string, category: string, address: string, phone: string) => Promise<void>
-  upgradeToLG: () => Promise<void>
-}
+import { AuthContext } from './authContext'
 
 interface AuthProviderProps {
   children: ReactNode
@@ -185,12 +175,3 @@ export function AuthProvider({ children }: AuthProviderProps) {
     </AuthContext.Provider>
   )
 }
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext)
-  if (!ctx) {
-    throw new Error('useAuth must be used within <AuthProvider>')
-  }
-  return ctx
-}
-

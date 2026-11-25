@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import { Suspense } from 'react'
-import { MapProvider, useMapContext } from '@/contexts/MapContext'
+import { MapProvider } from '@/contexts/MapContext'
+import { useMapContext } from '@/contexts/useMapContext'
 import { KotaUMap } from '@/components/map/MapContainer'
 import { PageLoading } from '@/components/ui/PageLoading'
 

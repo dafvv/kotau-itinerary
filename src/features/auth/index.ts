@@ -1,4 +1,5 @@
-export { AuthProvider, useAuth } from './useAuth.tsx'
+export { AuthProvider } from './AuthProvider'
+export { useAuth } from './useAuth'
 export { LoginForm } from './LoginForm'
 export { RegisterForm } from './RegisterForm'
 export { AuthGuard } from './AuthGuard'

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
 /**
  * Returns true when the viewport matches the given CSS media query.
@@ -9,22 +9,18 @@ import { useEffect, useState } from 'react'
  * const isDesktop = useMediaQuery('(min-width: 1024px)')
  */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia(query).matches
-  })
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      const mediaQuery = window.matchMedia(query)
+      mediaQuery.addEventListener('change', onStoreChange)
+      return () => mediaQuery.removeEventListener('change', onStoreChange)
+    },
+    [query]
+  )
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia(query)
-    setMatches(mediaQuery.matches)
+  const getSnapshot = useCallback(() => window.matchMedia(query).matches, [query])
 
-    const handler = (e: MediaQueryListEvent) => setMatches(e.matches)
-    // Modern API — addEventListener (not deprecated addListener)
-    mediaQuery.addEventListener('change', handler)
-    return () => mediaQuery.removeEventListener('change', handler)
-  }, [query])
-
-  return matches
+  return useSyncExternalStore(subscribe, getSnapshot, () => false)
 }
 
 export function useIsMobile(): boolean {

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchArticles } from '@/lib/api/articles'
@@ -74,11 +74,6 @@ export function PanduanTravelView() {
 
   const [currentPage, setCurrentPage] = useState(1)
 
-  // Reset page when category or search changes
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [activeCategory, searchQuery])
-
   const ITEMS_PER_PAGE = 6
   const totalPages = Math.max(1, Math.ceil(filteredArticles.length / ITEMS_PER_PAGE))
   const paginatedArticles = useMemo(() => {
@@ -121,7 +116,10 @@ export function PanduanTravelView() {
               <button
                 key={chip.id}
                 type="button"
-                onClick={() => setActiveCategory(chip.id)}
+                onClick={() => {
+                  setActiveCategory(chip.id)
+                  setCurrentPage(1)
+                }}
                 className={`h-[36px] px-3.5 text-xs font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer border-2 rounded-none flex items-center gap-1.5 ${
                   isActive
                     ? 'bg-bauhaus-yellow border-neutral-900 text-neutral-900 shadow-hard-sm'
@@ -140,14 +138,20 @@ export function PanduanTravelView() {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setCurrentPage(1)
+            }}
             placeholder="Cari topik..."
             className="w-full bg-transparent text-xs font-bold text-neutral-900 placeholder:text-neutral-500 focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
-              onClick={() => setSearchQuery('')}
+              onClick={() => {
+                setSearchQuery('')
+                setCurrentPage(1)
+              }}
               className="text-neutral-600 hover:text-neutral-900 p-0.5 cursor-pointer flex items-center justify-center"
             >
               <X size={13} strokeWidth={2.5} />

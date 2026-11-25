@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { DashboardHeader, type DashboardTab } from '@/components/dashboard/DashboardHeader'
 import { DashboardHomeView } from '@/features/dashboard/DashboardHomeView'
@@ -10,21 +9,18 @@ interface DashboardPageProps {
   defaultTab?: DashboardTab
 }
 
+const VALID_TABS: readonly DashboardTab[] = ['home', 'panduan', 'komunitas', 'akun']
+
+function isValidDashboardTab(value: string | null): value is DashboardTab {
+  return value !== null && (VALID_TABS as readonly string[]).includes(value)
+}
+
 export function DashboardPage({ defaultTab = 'home' }: DashboardPageProps) {
   const [searchParams, setSearchParams] = useSearchParams()
-  const tabParam = searchParams.get('tab') as DashboardTab | null
-  const [activeTab, setActiveTab] = useState<DashboardTab>(
-    tabParam || defaultTab || 'home'
-  )
-
-  useEffect(() => {
-    if (tabParam && ['home', 'panduan', 'komunitas', 'akun'].includes(tabParam)) {
-      setActiveTab(tabParam)
-    }
-  }, [tabParam])
+  const tabParam = searchParams.get('tab')
+  const activeTab: DashboardTab = isValidDashboardTab(tabParam) ? tabParam : defaultTab
 
   const handleTabChange = (tab: DashboardTab) => {
-    setActiveTab(tab)
     setSearchParams({ tab })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
