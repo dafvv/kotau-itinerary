@@ -57,3 +57,19 @@ export interface AuthState {
   isLoading: boolean
   isAuthenticated: boolean
 }
+
+export type RoleRequestStatus = 'pending' | 'approved' | 'rejected'
+
+export interface RoleRequest {
+  id: string
+  user_id: string
+  requested_category: 'lc' | 'lg'
+  business_name: string | null
+  organization: string | null
+  details: Record<string, unknown>
+  status: RoleRequestStatus
+  reviewed_by: string | null
+  reviewed_at: string | null
+  created_at: string
+  updated_at: string
+}

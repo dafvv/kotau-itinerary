@@ -70,6 +70,7 @@ export interface POI {
   entrance_fee?: number | null
   /** Google Maps Place ID — for "Open in Google Maps" feature (F07) */
   google_place_id: string | null
+  osm_id?: string | null
   created_by: string | null
   is_verified: boolean
   metadata: Record<string, unknown>

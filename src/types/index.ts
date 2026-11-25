@@ -12,6 +12,8 @@ export {
   parsePostGISLineString,
 } from './geo'
 
+export type { Database, Json } from './database'
+
 export type {
   UserCategory,
   Profile,
@@ -19,8 +21,17 @@ export type {
   UpdateProfilePayload,
   AuthUser,
   AuthState,
+  RoleRequestStatus,
+  RoleRequest,
 } from './user'
 export { USER_CATEGORY_LABELS } from './user'
+
+export type {
+  Post,
+  PostComment,
+  Follow,
+  FeedCursor,
+} from './feed'
 
 export type {
   POICategory,
