@@ -35,12 +35,12 @@ export function WriteArticlePage() {
     setUploadError(null)
 
     try {
-      // Compress to WebP & Upload to Supabase Storage articles bucket
-      const cdnUrl = await uploadImageToSupabase(file, 'articles')
+      // Compress to WebP & Upload to Supabase Storage article-images bucket
+      const cdnUrl = await uploadImageToSupabase(file, 'article-images')
       setCoverImageUrl(cdnUrl)
-    } catch (err: any) {
-      console.error('Upload error:', err)
-      setUploadError(err.message || 'Gagal mengunggah dan mengompresi gambar.')
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Gagal mengunggah dan mengompresi gambar.'
+      setUploadError(message)
     } finally {
       setIsUploading(false)
     }

@@ -33,7 +33,6 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 })
 
-
 /**
  * Get the current session. Returns null if not authenticated.
  * Prefer using the AuthContext/useAuth hook in components.
@@ -45,8 +44,8 @@ export async function getSession() {
 }
 
 /**
- * Get the current user from the session.
- * This is synchronous from cache — does not make a network request.
+ * Get the current verified user from Supabase Auth.
+ * Returns null if unauthenticated.
  */
 export async function getCurrentUser() {
   const {
@@ -57,21 +56,23 @@ export async function getCurrentUser() {
   return user
 }
 
-
 /** Supabase Storage bucket names */
 export const STORAGE_BUCKETS = {
   AVATARS: 'avatars',
   POI_IMAGES: 'poi-images',
   ARTICLE_IMAGES: 'article-images',
   LISTING_IMAGES: 'listing-images',
+  POST_IMAGES: 'post-images',
 } as const
+
+export type StorageBucket = (typeof STORAGE_BUCKETS)[keyof typeof STORAGE_BUCKETS]
 
 /**
  * Generates a public URL for a file in Supabase Storage.
  * Returns null if path is null/undefined.
  */
 export function getStorageUrl(
-  bucket: (typeof STORAGE_BUCKETS)[keyof typeof STORAGE_BUCKETS],
+  bucket: StorageBucket,
   path: string | null | undefined
 ): string | null {
   if (!path) return null
@@ -81,11 +82,13 @@ export function getStorageUrl(
   return publicUrl
 }
 
-
 /** Extracts a human-readable message from a Supabase error */
 export function getSupabaseErrorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error) {
-    return String((error as { message: string }).message)
+    return String((error as { message: unknown }).message)
+  }
+  if (error instanceof Error) {
+    return error.message
   }
   return 'Terjadi kesalahan. Silakan coba lagi.'
 }
