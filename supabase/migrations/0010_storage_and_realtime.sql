@@ -13,39 +13,58 @@ ON CONFLICT (id) DO UPDATE SET
   file_size_limit = EXCLUDED.file_size_limit,
   allowed_mime_types = EXCLUDED.allowed_mime_types;
 
-DROP POLICY IF EXISTS kotau_storage_public_read ON storage.objects;
-DROP POLICY IF EXISTS kotau_storage_auth_insert ON storage.objects;
-DROP POLICY IF EXISTS kotau_storage_owner_update ON storage.objects;
-DROP POLICY IF EXISTS kotau_storage_owner_delete ON storage.objects;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'kotau_storage_public_read'
+  ) THEN
+    CREATE POLICY kotau_storage_public_read ON storage.objects
+      FOR SELECT
+      USING (bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images'));
+  END IF;
 
-CREATE POLICY kotau_storage_public_read ON storage.objects
-  FOR SELECT
-  USING (bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images'));
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'kotau_storage_auth_insert'
+  ) THEN
+    CREATE POLICY kotau_storage_auth_insert ON storage.objects
+      FOR INSERT TO authenticated
+      WITH CHECK (
+        bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images')
+        AND (SELECT auth.uid()) IS NOT NULL
+      );
+  END IF;
 
-CREATE POLICY kotau_storage_auth_insert ON storage.objects
-  FOR INSERT TO authenticated
-  WITH CHECK (
-    bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images')
-    AND (SELECT auth.uid()) IS NOT NULL
-  );
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'kotau_storage_owner_update'
+  ) THEN
+    CREATE POLICY kotau_storage_owner_update ON storage.objects
+      FOR UPDATE TO authenticated
+      USING (
+        bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images')
+        AND owner = (SELECT auth.uid())
+      )
+      WITH CHECK (
+        bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images')
+        AND owner = (SELECT auth.uid())
+      );
+  END IF;
 
-CREATE POLICY kotau_storage_owner_update ON storage.objects
-  FOR UPDATE TO authenticated
-  USING (
-    bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images')
-    AND owner = (SELECT auth.uid())
-  )
-  WITH CHECK (
-    bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images')
-    AND owner = (SELECT auth.uid())
-  );
-
-CREATE POLICY kotau_storage_owner_delete ON storage.objects
-  FOR DELETE TO authenticated
-  USING (
-    bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images')
-    AND owner = (SELECT auth.uid())
-  );
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'kotau_storage_owner_delete'
+  ) THEN
+    CREATE POLICY kotau_storage_owner_delete ON storage.objects
+      FOR DELETE TO authenticated
+      USING (
+        bucket_id IN ('avatars', 'poi-images', 'article-images', 'listing-images', 'post-images')
+        AND owner = (SELECT auth.uid())
+      );
+  END IF;
+END;
+$$;
 
 ALTER TABLE public.post_likes REPLICA IDENTITY FULL;
 ALTER TABLE public.post_comments REPLICA IDENTITY FULL;
