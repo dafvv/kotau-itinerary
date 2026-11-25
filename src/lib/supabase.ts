@@ -9,6 +9,7 @@
  * - Always use Row Level Security (RLS) policies on the DB side
  */
 import { createClient } from '@supabase/supabase-js'
+import type { Database } from '@/types/database'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -24,7 +25,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * Singleton Supabase browser client.
  * Import this directly — do NOT create new clients elsewhere.
  */
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
     flowType: 'pkce',
     persistSession: true,

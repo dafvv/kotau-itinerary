@@ -1,136 +1,260 @@
 import { supabase } from '../supabase'
-import type { POIMarker } from '@/types/poi'
+import type { Database } from '@/types/database'
+import type { PostGISPoint } from '@/types/geo'
+import type { Listing, ListingType, OperatingHours, PriceRange, SavedListing } from '@/types/listing'
+import type { POICategory, POIMarker } from '@/types/poi'
 
-const LOCAL_STORAGE_KEY = 'kotau_saved_poi_ids'
+type POIRow = Database['public']['Tables']['pois']['Row']
+type ListingRow = Database['public']['Tables']['listings']['Row']
 
-function getLocalSavedIds(): string[] {
-  try {
-    const data = localStorage.getItem(LOCAL_STORAGE_KEY)
-    return data ? JSON.parse(data) : []
-  } catch {
-    return []
+const VALID_POI_CATEGORIES: ReadonlySet<string> = new Set<POICategory>([
+  'destination',
+  'culinary',
+  'accommodation',
+  'transport',
+  'activity',
+  'shopping',
+  'rental',
+  'other',
+])
+
+const VALID_LISTING_TYPES: ReadonlySet<string> = new Set<ListingType>([
+  'accommodation',
+  'culinary',
+  'rental',
+  'guide',
+  'activity',
+  'shopping',
+])
+
+const VALID_PRICE_RANGES: ReadonlySet<string> = new Set<PriceRange>(['budget', 'mid', 'upscale'])
+
+function mapPOIMarker(
+  row: Pick<
+    POIRow,
+    'id' | 'name' | 'category' | 'location' | 'rating' | 'cover_image_url' | 'address' | 'city' | 'entrance_fee'
+  >
+): POIMarker {
+  const category: POICategory = VALID_POI_CATEGORIES.has(row.category)
+    ? (row.category as POICategory)
+    : 'other'
+
+  return {
+    id: row.id,
+    name: row.name,
+    category,
+    location: row.location as PostGISPoint,
+    rating: row.rating,
+    cover_image_url: row.cover_image_url,
+    address: row.address,
+    city: row.city,
+    entrance_fee: row.entrance_fee,
   }
 }
 
-function setLocalSavedIds(ids: string[]) {
-  try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(ids))
-  } catch {
-    // ignore
+function mapListingRow(row: ListingRow): Listing {
+  const type: ListingType = VALID_LISTING_TYPES.has(row.type)
+    ? (row.type as ListingType)
+    : 'activity'
+  const priceRange: PriceRange | null =
+    row.price_range && VALID_PRICE_RANGES.has(row.price_range)
+      ? (row.price_range as PriceRange)
+      : null
+
+  return {
+    id: row.id,
+    owner_id: row.owner_id,
+    poi_id: row.poi_id,
+    name: row.name,
+    type,
+    description: row.description,
+    address: row.address,
+    city: row.city,
+    location: row.location as PostGISPoint,
+    cover_image_url: row.cover_image_url,
+    images: row.images ?? [],
+    price_range: priceRange,
+    price_from: row.price_from,
+    price_unit: row.price_unit,
+    contact_phone: row.contact_phone,
+    contact_whatsapp: row.contact_whatsapp,
+    contact_email: row.contact_email,
+    contact_instagram: row.contact_instagram,
+    operating_hours: (row.operating_hours ?? null) as OperatingHours | null,
+    amenities: row.amenities ?? [],
+    is_active: row.is_active,
+    is_verified: row.is_verified,
+    save_count: row.save_count,
+    metadata:
+      row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+        ? (row.metadata as Record<string, unknown>)
+        : {},
+    created_at: row.created_at,
+    updated_at: row.updated_at,
   }
 }
 
 export async function fetchSavedPOIs(): Promise<POIMarker[]> {
-  const localIds = getLocalSavedIds()
-  const poiMap = new Map<string, POIMarker>()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
-  try {
-    const { data: userData } = await supabase.auth.getUser()
-    if (userData?.user?.id) {
-      const { data, error } = await supabase
-        .from('saved_listings')
-        .select('poi_id, pois(id, name, category, location, rating, cover_image_url, address, city)')
-        .eq('user_id', userData.user.id)
-        .not('poi_id', 'is', null)
+  if (!user) return []
 
-      if (!error && data) {
-        data.forEach((item: any) => {
-          if (item.pois) {
-            poiMap.set(item.pois.id, item.pois as POIMarker)
-          }
-        })
-      }
-    }
-  } catch (err) {
-    console.warn('[KotaU Saved API] Supabase fetch error:', err)
-  }
+  const { data, error } = await supabase
+    .from('saved_pois')
+    .select(
+      'poi_id, saved_at, poi:pois!saved_pois_poi_id_fkey(id, name, category, location, rating, cover_image_url, address, city, entrance_fee)'
+    )
+    .eq('user_id', user.id)
+    .order('saved_at', { ascending: false })
 
-  // Also fetch any locally-stored IDs not yet in the map from Supabase
-  const missingIds = localIds.filter(id => !poiMap.has(id))
-  if (missingIds.length > 0) {
-    try {
-      const { data: poiData } = await supabase
-        .from('pois')
-        .select('id, name, category, location, rating, cover_image_url, address, city')
-        .in('id', missingIds)
+  if (error) throw error
 
-      if (poiData) {
-        poiData.forEach((poi: any) => poiMap.set(poi.id, poi as POIMarker))
-      }
-    } catch (err) {
-      console.warn('[KotaU Saved API] Error fetching missing local POIs:', err)
+  const results: POIMarker[] = []
+  for (const row of data ?? []) {
+    if (row.poi) {
+      results.push(mapPOIMarker(row.poi))
     }
   }
-
-  return Array.from(poiMap.values())
+  return results
 }
 
 export async function checkIsPOISaved(poiId: string): Promise<boolean> {
-  const localIds = getLocalSavedIds()
-  if (localIds.includes(poiId)) return true
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
-  try {
-    const { data: userData } = await supabase.auth.getUser()
-    if (userData?.user?.id) {
-      const { data } = await supabase
-        .from('saved_listings')
-        .select('id')
-        .eq('user_id', userData.user.id)
-        .eq('poi_id', poiId)
-        .maybeSingle()
+  if (!user) return false
 
-      if (data) return true
-    }
-  } catch {
-    // ignore
-  }
+  const { data, error } = await supabase
+    .from('saved_pois')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('poi_id', poiId)
+    .maybeSingle()
 
-  return false
+  if (error) throw error
+  return data !== null
 }
 
 export async function toggleSavePOI(poiId: string): Promise<boolean> {
-  const isSavedCurrently = await checkIsPOISaved(poiId)
-  const localIds = getLocalSavedIds()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
 
-  if (isSavedCurrently) {
-    // Unsave
-    setLocalSavedIds(localIds.filter(id => id !== poiId))
-
-    try {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        await supabase
-          .from('saved_listings')
-          .delete()
-          .eq('user_id', userData.user.id)
-          .eq('poi_id', poiId)
-      }
-    } catch (err) {
-      console.warn('[KotaU Saved API] Error deleting saved POI:', err)
-    }
-
-    return false
-  } else {
-    // Save
-    if (!localIds.includes(poiId)) {
-      setLocalSavedIds([...localIds, poiId])
-    }
-
-    try {
-      const { data: userData } = await supabase.auth.getUser()
-      if (userData?.user?.id) {
-        await supabase
-          .from('saved_listings')
-          .insert({
-            user_id: userData.user.id,
-            poi_id: poiId,
-            saved_at: new Date().toISOString()
-          })
-      }
-    } catch (err) {
-      console.warn('[KotaU Saved API] Error inserting saved POI:', err)
-    }
-
-    return true
+  if (authError || !user) {
+    throw new Error('Anda harus masuk terlebih dahulu untuk menyimpan destinasi.')
   }
+
+  const { data: existing, error: lookupError } = await supabase
+    .from('saved_pois')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('poi_id', poiId)
+    .maybeSingle()
+
+  if (lookupError) throw lookupError
+
+  if (existing) {
+    const { error: deleteError } = await supabase
+      .from('saved_pois')
+      .delete()
+      .eq('id', existing.id)
+      .eq('user_id', user.id)
+
+    if (deleteError) throw deleteError
+    return false
+  }
+
+  const { error: insertError } = await supabase.from('saved_pois').insert({
+    user_id: user.id,
+    poi_id: poiId,
+  })
+
+  if (insertError) throw insertError
+  return true
+}
+
+export async function fetchSavedListings(): Promise<SavedListing[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return []
+
+  const { data, error } = await supabase
+    .from('saved_listings')
+    .select('id, user_id, listing_id, notes, saved_at, listing:listings!saved_listings_listing_id_fkey(*)')
+    .eq('user_id', user.id)
+    .order('saved_at', { ascending: false })
+
+  if (error) throw error
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    user_id: row.user_id,
+    listing_id: row.listing_id,
+    notes: row.notes,
+    saved_at: row.saved_at,
+    listing: row.listing ? mapListingRow(row.listing) : undefined,
+  }))
+}
+
+export async function checkIsListingSaved(listingId: string): Promise<boolean> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return false
+
+  const { data, error } = await supabase
+    .from('saved_listings')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('listing_id', listingId)
+    .maybeSingle()
+
+  if (error) throw error
+  return data !== null
+}
+
+export async function toggleSaveListing(listingId: string): Promise<boolean> {
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+
+  if (authError || !user) {
+    throw new Error('Anda harus masuk terlebih dahulu untuk menyimpan listing.')
+  }
+
+  const { data: existing, error: lookupError } = await supabase
+    .from('saved_listings')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('listing_id', listingId)
+    .maybeSingle()
+
+  if (lookupError) throw lookupError
+
+  if (existing) {
+    const { error: deleteError } = await supabase
+      .from('saved_listings')
+      .delete()
+      .eq('id', existing.id)
+      .eq('user_id', user.id)
+
+    if (deleteError) throw deleteError
+    return false
+  }
+
+  const { error: insertError } = await supabase.from('saved_listings').insert({
+    user_id: user.id,
+    listing_id: listingId,
+  })
+
+  if (insertError) throw insertError
+  return true
 }
