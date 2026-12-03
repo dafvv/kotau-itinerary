@@ -1,118 +1,96 @@
-
 @import "tailwindcss";
-
-@import "@fontsource/outfit/400.css";
-@import "@fontsource/outfit/500.css";
-@import "@fontsource/outfit/700.css";
-@import "@fontsource/outfit/900.css";
 @import "leaflet/dist/leaflet.css";
 
 /* ─── Typography ─────────────────────────────────────────── */
 @theme {
-  --font-display: "Outfit", system-ui, sans-serif;
-  --font-body: "Outfit", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Lora", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* ─── Bauhaus Color Tokens ───────────────────────────────── */
+/* ─── Warm Editorial Travel Color Tokens ─────────────────── */
 @theme {
-  /* Bauhaus primaries */
-  --color-bauhaus-red: #D02020;
-  --color-bauhaus-blue: #1040C0;
-  --color-bauhaus-yellow: #F0C020;
-
-  /* Legacy aliases (mapped to Bauhaus) */
-  --color-brand-blue: #1040C0;
-  --color-brand-red: #D02020;
-  --color-accent-yellow: #F0C020;
-  --color-accent-orange: #F0C020;
-  --color-primary: #1040C0;
-  --color-secondary: #D02020;
-
-  /* Primary scale (Blue #1040C0 base at 700) */
-  --color-primary-50: #E8EBF8;
-  --color-primary-100: #C4CCF0;
-  --color-primary-200: #9CAAE4;
-  --color-primary-300: #7488D8;
-  --color-primary-400: #4C66CC;
-  --color-primary-500: #2050D0;
-  --color-primary-600: #1848B8;
-  --color-primary-700: #1040C0;
-  --color-primary-800: #0C34A0;
-  --color-primary-900: #082880;
-
-  /* Accent scale (Yellow #F0C020 base at 500) */
-  --color-accent-50: #FEF8E4;
-  --color-accent-100: #FCEFC4;
-  --color-accent-200: #F8E08C;
-  --color-accent-300: #F4D458;
-  --color-accent-400: #F2CC38;
-  --color-accent-500: #F0C020;
-  --color-accent-600: #D8A818;
-  --color-accent-700: #B88C10;
-  --color-accent-800: #987010;
-  --color-accent-900: #785808;
-
-  /* Neutral scale (pure grays — Bauhaus neutrality) */
-  --color-neutral-0: #FFFFFF;
-  --color-neutral-50: #F0F0F0;
-  --color-neutral-100: #E0E0E0;
-  --color-neutral-200: #C8C8C8;
-  --color-neutral-300: #A8A8A8;
-  --color-neutral-400: #888888;
-  --color-neutral-500: #707070;
-  --color-neutral-600: #505050;
-  --color-neutral-700: #383838;
-  --color-neutral-800: #202020;
-  --color-neutral-900: #121212;
-
-  /* Semantic */
-  --color-success: #1E8E5A;
-  --color-success-bg: #E4F5EC;
-  --color-warning: #C99A0A;
-  --color-warning-bg: #FBF2D9;
-  --color-error: #D02020;
-  --color-error-bg: #FBE7E7;
-  --color-info: #1040C0;
-  --color-info-bg: #E8EBF8;
-
-  /* Surface & Text */
-  --color-surface: #F0F0F0;
-  --color-surface-secondary: #E0E0E0;
+  /* Surfaces */
+  --color-surface: #FAF9F6;
   --color-surface-card: #FFFFFF;
-  --color-border: #121212;
-  --color-border-subtle: #E0E0E0;
+  --color-surface-subtle: #F3F1EC;
 
-  --color-text-primary: #121212;
-  --color-text-secondary: #383838;
-  --color-text-muted: #707070;
+  /* Primary — Deep Forest Teal (#0F6B5B base) */
+  --color-primary-50: #EDF7F5;
+  --color-primary-100: #D1ECE7;
+  --color-primary-200: #A4D9CF;
+  --color-primary-300: #6DC0B1;
+  --color-primary-400: #39A18F;
+  --color-primary-500: #1B8270;
+  --color-primary-600: #0F6B5B;
+  --color-primary-700: #0C5649;
+  --color-primary-800: #0A443A;
+  --color-primary-900: #07332C;
+
+  /* Accent — Indonesian Terracotta (#C85A32 base) */
+  --color-accent-50: #FDF3EE;
+  --color-accent-100: #FAE2D6;
+  --color-accent-200: #F3C1AA;
+  --color-accent-300: #E99A77;
+  --color-accent-400: #DC764B;
+  --color-accent-500: #C85A32;
+  --color-accent-600: #AC4723;
+  --color-accent-700: #8B381C;
+
+  /* Warm Stone Neutrals */
+  --color-stone-0: #FFFFFF;
+  --color-stone-50: #FAF9F6;
+  --color-stone-100: #F3F1EC;
+  --color-stone-200: #E7E4DC;
+  --color-stone-300: #D4CFC4;
+  --color-stone-400: #A8A297;
+  --color-stone-500: #787268;
+  --color-stone-600: #57534B;
+  --color-stone-700: #3F3C36;
+  --color-stone-800: #292723;
+  --color-stone-900: #1C1B18;
+
+  /* Semantic Status */
+  --color-success: #1D7A52;
+  --color-success-bg: #EAF6F0;
+  --color-warning: #B4690E;
+  --color-warning-bg: #FEF5E7;
+  --color-error: #C0392B;
+  --color-error-bg: #FDEEEC;
+  --color-info: #1D5F8A;
+  --color-info-bg: #EDF5FA;
+
+  /* Semantic Text & Border Aliases */
+  --color-border: #E7E4DC;
+  --color-border-strong: #D4CFC4;
+  --color-text-primary: #1C1B18;
+  --color-text-secondary: #57534B;
+  --color-text-muted: #787268;
   --color-text-inverse: #FFFFFF;
+}
+
+/* ─── Soft Warm-Stone Elevation ──────────────────────────── */
+@theme {
+  --shadow-xs: 0 1px 2px rgba(28, 27, 24, 0.05);
+  --shadow-sm: 0 2px 8px rgba(28, 27, 24, 0.06);
+  --shadow-md: 0 8px 24px rgba(28, 27, 24, 0.08);
+  --shadow-lg: 0 16px 40px rgba(28, 27, 24, 0.12);
 }
 
 /* ─── Z-index Scale ──────────────────────────────────────── */
 @theme {
-  --z-base:     0;
-  --z-raised:   10;
-  --z-sticky:   20;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
   --z-dropdown: 30;
-  --z-overlay:  40;
-  --z-modal:    50;
-  --z-toast:    60;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
 }
 
-/* ─── Easing Curves (mechanical, snappy — Bauhaus) ───────── */
+/* ─── Easing Curve ───────────────────────────────────────── */
 @theme {
-  --ease-spring:   cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-snappy:   cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-back:  cubic-bezier(0.36, 0, 0.66, -0.56);
-}
-
-/* ─── Radius (binary: 0px or 9999px) ─────────────────────── */
-@theme {
-  --radius-card:   0px;
-  --radius-pill:   9999px;
-  --radius-inner:  0px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ─── Base Layer ─────────────────────────────────────────── */
@@ -126,7 +104,7 @@
   }
 
   html {
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
     font-size: 16px;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
@@ -135,195 +113,121 @@
   body {
     margin: 0;
     background-color: var(--color-surface);
-    color: var(--color-text-primary);
+    color: var(--color-stone-900);
     line-height: 1.6;
-    font-weight: 500;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
-    font-weight: 900;
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    text-transform: uppercase;
-  }
-
   :focus-visible {
-    outline: 2px solid var(--color-bauhaus-blue);
-    outline-offset: 3px;
-    border-radius: 0px;
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
   }
 
-  a[target="_blank"]::after {
-    content: "";
+  /* Subtle Warm Stone Scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-stone-300) transparent;
   }
 
   ::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
   }
+
   ::-webkit-scrollbar-track {
-    background: var(--color-surface-secondary);
+    background: transparent;
   }
+
   ::-webkit-scrollbar-thumb {
-    background: var(--color-neutral-400);
-    border-radius: 0px;
+    background: var(--color-stone-300);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-stone-400);
   }
 }
 
 /* ─── Leaflet Map Overrides ──────────────────────────────── */
 @layer components {
   .leaflet-container {
-    font-family: var(--font-body) !important;
-    border-radius: 0px;
+    font-family: var(--font-sans) !important;
+    background-color: var(--color-surface-subtle) !important;
   }
 
   .leaflet-popup-content-wrapper {
-    border-radius: 0px !important;
-    box-shadow: 4px 4px 0px 0px #121212 !important;
+    border-radius: 12px !important;
+    box-shadow: var(--shadow-md) !important;
     background: var(--color-surface-card) !important;
-    color: var(--color-text-primary) !important;
-    border: 2px solid #121212 !important;
+    color: var(--color-stone-900) !important;
+    border: 1px solid var(--color-stone-200) !important;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+
+  .leaflet-popup-content {
+    margin: 0 !important;
   }
 
   .leaflet-popup-tip {
     background: var(--color-surface-card) !important;
+    border: 1px solid var(--color-stone-200);
+    box-shadow: none !important;
+  }
+
+  .leaflet-control-zoom {
+    border: 1px solid var(--color-stone-200) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm) !important;
   }
 
   .leaflet-control-zoom a {
     background: var(--color-surface-card) !important;
-    color: var(--color-text-primary) !important;
-    border: 2px solid #121212 !important;
-    border-radius: 0px !important;
+    color: var(--color-stone-700) !important;
+    border-bottom: 1px solid var(--color-stone-200) !important;
+    width: 34px !important;
+    height: 34px !important;
+    line-height: 34px !important;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .leaflet-control-zoom a:last-child {
+    border-bottom: none !important;
+  }
+
+  .leaflet-control-zoom a:hover {
+    background: var(--color-surface-subtle) !important;
+    color: var(--color-stone-900) !important;
+  }
+
+  .leaflet-control-attribution {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(4px);
+    font-size: 10px !important;
+    color: var(--color-stone-500) !important;
+    padding: 2px 6px !important;
+    border-top-left-radius: 8px;
   }
 }
 
-/* ─── Utilities ──────────────────────────────────────────── */
+/* ─── Utilities & Animations ─────────────────────────────── */
 @layer utilities {
-  /* Hard Offset Shadows — Bauhaus constructivist depth */
-  .shadow-hard-sm {
-    box-shadow: 3px 3px 0px 0px #121212;
-  }
-  .shadow-hard {
-    box-shadow: 4px 4px 0px 0px #121212;
-  }
-  .shadow-hard-4 {
-    box-shadow: 6px 6px 0px 0px #121212;
-  }
-  .shadow-hard-8 {
-    box-shadow: 8px 8px 0px 0px #121212;
-  }
-  .shadow-hard-primary {
-    box-shadow: 4px 4px 0px 0px #1040C0;
-  }
-  .shadow-hard-red {
-    box-shadow: 4px 4px 0px 0px #D02020;
-  }
-  .shadow-hard-yellow {
-    box-shadow: 4px 4px 0px 0px #F0C020;
-  }
-
-  /* Bezel shell */
-  .bezel-shell {
-    background: oklch(0 0 0 / 0.04);
-    border: 1px solid oklch(0 0 0 / 0.06);
-    padding: 6px;
-    border-radius: 0px;
-  }
-
-  .will-transform {
-    will-change: transform;
-  }
-
-  /* Background Patterns — Bauhaus geometric */
-  .pattern-dots {
-    background-image: radial-gradient(var(--color-neutral-300) 1.5px, transparent 1.5px);
-    background-size: 20px 20px;
-  }
-
-  .pattern-bauhaus-dots {
-    background-image: radial-gradient(#fff 2px, transparent 2px);
-    background-size: 20px 20px;
-  }
-
-  .pattern-grid {
-    background-image:
-      linear-gradient(to right, var(--color-neutral-200) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-neutral-200) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  .pattern-diagonal {
-    background-image: repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 10px,
-      rgba(0, 0, 0, 0.03) 10px,
-      rgba(0, 0, 0, 0.03) 12px
-    );
-  }
-
-  .pattern-topography-contour {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 10c20-5 35 15 50 15s25-25 50-25M0 30c25 0 35 20 50 20s20-15 50-15M0 50c15 5 25 15 50 15s30-20 50-15M0 70c20 0 35 25 50 25s25-20 50-20M0 90c25-5 30 15 50 15s30-10 50-10' stroke='rgba(0,0,0,0.06)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
-  }
-
-  .bg-topography {
-    background-color: var(--color-bauhaus-yellow);
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z' fill='%23000000' fill-opacity='0.08' fill-rule='nonzero'/%3E%3C/g%3E%3C/svg%3E");
-  }
-
-  .bg-mesh-gradient {
-    background:
-      radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%),
-      radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%),
-      radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
-    background-color: hsla(253,16%,7%,1);
-  }
-
-  /* Scroll entry animation */
-  .animate-fade-up {
-    opacity: 0;
-    transform: translateY(2rem);
-    transition:
-      opacity 0.8s var(--ease-out-expo),
-      transform 0.8s var(--ease-out-expo);
-  }
-  .animate-fade-up.in-view {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* Animations */
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  .animate-marquee {
-    animation: marquee 20s linear infinite;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-  .animate-float {
-    animation: float 4s ease-in-out infinite;
-  }
-
   @keyframes shimmer {
     0% { background-position: -200% center; }
     100% { background-position: 200% center; }
   }
+
   .animate-shimmer {
     background-image: linear-gradient(
       105deg,
-      var(--color-neutral-200) 0%,
-      var(--color-neutral-200) 35%,
-      color-mix(in oklab, var(--color-surface-card) 70%, var(--color-neutral-200)) 50%,
-      var(--color-neutral-200) 65%,
-      var(--color-neutral-200) 100%
+      var(--color-stone-100) 0%,
+      var(--color-stone-100) 35%,
+      var(--color-stone-200) 50%,
+      var(--color-stone-100) 65%,
+      var(--color-stone-100) 100%
     );
     background-size: 200% 100%;
     animation: shimmer 1.6s ease-in-out infinite;
@@ -331,10 +235,11 @@
 
   @keyframes fade-in {
     from { opacity: 0; }
-    to   { opacity: 1; }
+    to { opacity: 1; }
   }
+
   .animate-fade-in {
-    animation: fade-in 0.25s var(--ease-out-expo) both;
+    animation: fade-in 0.2s var(--ease-editorial) both;
   }
 }
 
@@ -346,21 +251,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .animate-fade-up {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
-
-/* ─── Global Scrollbar Hiding ────────────────────────────── */
-* {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-
-*::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
-}
-
-
