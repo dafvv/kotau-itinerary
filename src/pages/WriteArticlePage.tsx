@@ -1,110 +1,134 @@
-import { useState, useRef } from 'react'
-import { useAuth } from '@/features/auth/useAuth'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { createArticle } from '@/lib/api/articles'
+import { useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowLeft, Upload } from 'lucide-react'
+import { createArticle, fetchArticleTags } from '@/lib/api/articles'
 import { uploadImageToSupabase } from '@/lib/api/storage'
-import type { CreateArticlePayload } from '@/types/article'
-import { Upload } from 'lucide-react'
+import type { ArticleStatus, CreateArticlePayload } from '@/types/article'
+import { Button, Card, Input, useToast } from '@/components/ui'
 
 export function WriteArticlePage() {
-  const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  
+  const { toast } = useToast()
+
   const [title, setTitle] = useState('')
   const [excerpt, setExcerpt] = useState('')
   const [content, setContent] = useState('')
-  const [coverImageUrl, setCoverImageUrl] = useState('https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80')
+  const [coverImageUrl, setCoverImageUrl] = useState('')
   const [city, setCity] = useState('Yogyakarta')
-  const [tagInput, setTagInput] = useState('Wisata')
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([])
+  const [status, setStatus] = useState<ArticleStatus>('published')
   const [isUploading, setIsUploading] = useState(false)
-  const [uploadError, setUploadError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  
-  const location = useLocation()
-  
-  const returnTo = location.state?.returnTo || '/account'
-  const returnState = returnTo === '/account' ? { tab: 'artikel' } : undefined
+
+  const { data: tags = [] } = useQuery({
+    queryKey: ['article-tags'],
+    queryFn: fetchArticleTags,
+    staleTime: 1000 * 60 * 10,
+  })
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
     setIsUploading(true)
-    setUploadError(null)
-
     try {
-      // Compress to WebP & Upload to Supabase Storage article-images bucket
       const cdnUrl = await uploadImageToSupabase(file, 'article-images')
       setCoverImageUrl(cdnUrl)
+      toast.success('Gambar sampul berhasil diunggah.')
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Gagal mengunggah dan mengompresi gambar.'
-      setUploadError(message)
+      toast.error(
+        err instanceof Error ? err.message : 'Gagal mengunggah gambar sampul.'
+      )
     } finally {
       setIsUploading(false)
     }
   }
 
-  const mutation = useMutation({
-    mutationFn: (payload: CreateArticlePayload) => createArticle(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['articles'] })
-      navigate('/articles', { replace: true })
-    }
-  })
-
-  if (!isAuthenticated) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4">
-        <h2 className="font-display text-2xl font-bold text-neutral-900 mb-3 uppercase tracking-tight">Login Diperlukan</h2>
-        <p className="text-neutral-600 mb-6 text-xs">Silakan masuk untuk membagikan panduan travel Anda.</p>
-        <Link to="/auth" className="px-6 py-3 bg-primary-700 hover:bg-primary-600 active:bg-primary-800 text-neutral-0 border border-neutral-900 shadow-hard-sm font-bold text-xs uppercase tracking-wider rounded-none">
-          Masuk / Daftar
-        </Link>
-      </div>
+  const toggleTag = (tagId: string) => {
+    setSelectedTagIds((prev) =>
+      prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId]
     )
   }
 
+  const mutation = useMutation({
+    mutationFn: (payload: CreateArticlePayload) => createArticle(payload),
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({ queryKey: ['articles'] })
+      toast.success(
+        created.status === 'published'
+          ? 'Panduan berhasil diterbitkan.'
+          : 'Draf panduan tersimpan.'
+      )
+      navigate(`/guides/${created.slug}`, { replace: true })
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal menerbitkan panduan.')
+    },
+  })
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    
+
+    const paragraphs = content
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+
     const payload: CreateArticlePayload = {
       title,
-      excerpt,
-      content: [{ id: 'b1', type: 'paragraph', text: content }],
-      cover_image_url: coverImageUrl || 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80',
-      status: 'published',
-      city,
-      cities: [city],
-      tag_ids: [],
+      excerpt: excerpt.trim() || null,
+      content: paragraphs.map((text, idx) => ({
+        id: `b-${idx + 1}`,
+        type: 'paragraph',
+        text,
+      })),
+      cover_image_url: coverImageUrl.trim() || null,
+      status,
+      city: city.trim() || null,
+      cities: city.trim() ? [city.trim()] : [],
+      tag_ids: selectedTagIds,
     }
-    
+
     mutation.mutate(payload)
   }
 
   return (
-    <div className="w-full h-[100dvh] overflow-y-auto bg-neutral-50 scrollbar-thin">
-      <div className="w-full max-w-3xl mx-auto p-4 sm:p-6 lg:p-8 pt-24 lg:pt-28 pb-24 min-h-[calc(100vh-64px)]">
-        <div className="mb-6 pb-4 border-b border-neutral-200">
-          <h1 className="font-display font-bold text-2xl text-neutral-900 mb-1 uppercase tracking-tight">
-            Tulis Panduan Travel
-          </h1>
-          <p className="text-neutral-600 text-xs">
-            Bagikan panduan rute, tips, dan pengalaman perjalananmu ke komunitas KotaU.
-          </p>
-        </div>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          to="/guides"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors"
+        >
+          <ArrowLeft size={16} strokeWidth={1.75} />
+          <span>Kembali ke Panduan</span>
+        </Link>
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 bg-neutral-0 p-6 border-2 border-neutral-900 shadow-hard-4 rounded-none">
-          {/* Cover Image Input with Live Preview & WebP File Upload */}
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700 flex items-center justify-between">
-              <span>Gambar Sampul (Cover Image)</span>
-              <span className="text-[10px] font-bold text-primary-700 bg-primary-50 px-2 py-0.5 border border-primary-200">Auto-WebP</span>
-            </label>
+      <div>
+        <h1 className="font-display text-3xl font-semibold text-stone-900 tracking-tight">
+          Tulis Panduan Perjalanan
+        </h1>
+        <p className="text-sm text-stone-500 mt-1">
+          Bagikan rute kota, tips transportasi, atau rekomendasi kuliner lokal untuk komunitas.
+        </p>
+      </div>
 
-            {/* Upload Button + File Input */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <Card padding="lg">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Cover Image */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-medium text-stone-700">
+                Gambar sampul (opsional)
+              </label>
+              <span className="text-[11px] text-primary-700 bg-primary-50 px-2 py-0.5 rounded-full">
+                Kompresi otomatis WebP
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -112,143 +136,154 @@ export function WriteArticlePage() {
                 onChange={handleFileUpload}
                 className="hidden"
               />
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
+                isLoading={isUploading}
+                leftIcon={<Upload size={14} strokeWidth={1.75} />}
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-                className="px-4 py-2.5 rounded-none border border-neutral-900 bg-primary-50 hover:bg-primary-100 text-primary-700 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-hard-sm disabled:opacity-50"
               >
-                <Upload className="text-base" strokeWidth={2} />
-                {isUploading ? 'Mengompresi & Mengunggah...' : 'Unggah Foto'}
-              </button>
-              <span className="text-[11px] text-neutral-500 text-center sm:text-left">atau masukkan URL gambar di bawah</span>
+                Unggah Foto
+              </Button>
+              <input
+                type="url"
+                value={coverImageUrl}
+                onChange={(e) => setCoverImageUrl(e.target.value)}
+                placeholder="Atau tempel URL gambar..."
+                className="flex-1 h-9 rounded-xl bg-white border border-stone-300 px-3 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600"
+              />
             </div>
 
-            {uploadError && (
-              <p className="text-[11px] font-bold text-error">{uploadError}</p>
-            )}
-
-            <input
-              id="coverImageUrl"
-              type="url"
-              required
-              value={coverImageUrl}
-              onChange={e => setCoverImageUrl(e.target.value)}
-              className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:outline-none focus:border-2 focus:border-primary-700"
-              placeholder="https://images.unsplash.com/..."
-            />
-
             {coverImageUrl && (
-              <div className="relative w-full aspect-video rounded-none overflow-hidden bg-neutral-100 border border-neutral-900 mt-2 shadow-hard-sm">
-                <img src={coverImageUrl} alt="Preview Sampul" className="w-full h-full object-cover" />
-                {isUploading && (
-                  <div className="absolute inset-0 bg-neutral-900/60 flex items-center justify-center text-white font-bold text-xs">
-                    Mengompresi ke WebP & Mengunggah...
-                  </div>
-                )}
+              <div className="aspect-[16/9] w-full rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
+                <img
+                  src={coverImageUrl}
+                  alt="Pratinjau sampul"
+                  className="w-full h-full object-cover"
+                />
               </div>
             )}
           </div>
 
-          {/* Title */}
-          <div className="space-y-1">
-            <label htmlFor="title" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Judul Panduan</label>
-            <input
-              id="title"
-              type="text"
-              required
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs font-medium focus:outline-none focus:border-2 focus:border-primary-700"
-              placeholder="Contoh: 3 Hari Eksplorasi Kuliner Malam di Jogja"
-            />
-          </div>
+          <Input
+            id="guide-title"
+            label="Judul panduan"
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="cth: 3 Hari Menyusuri Kuliner & Sejarah Yogyakarta"
+          />
 
-          {/* City & Tag Dropdowns */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label htmlFor="city" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Kota / Wilayah</label>
-              <select
-                id="city"
-                value={city}
-                onChange={e => setCity(e.target.value)}
-                className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs font-medium focus:outline-none focus:border-2 focus:border-primary-700 cursor-pointer"
+            <Input
+              id="guide-city"
+              label="Kota / Wilayah"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="cth: Yogyakarta"
+            />
+
+            <div>
+              <label
+                htmlFor="guide-status"
+                className="text-xs font-medium text-stone-700 mb-1.5 block"
               >
-                <option value="Yogyakarta">Yogyakarta</option>
-                <option value="Sleman">Sleman</option>
-                <option value="Bantul">Bantul</option>
-                <option value="Kulon Progo">Kulon Progo</option>
-                <option value="Gunungkidul">Gunungkidul</option>
-                <option value="Magelang">Magelang</option>
+                Status publikasi
+              </label>
+              <select
+                id="guide-status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ArticleStatus)}
+                className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 cursor-pointer"
+              >
+                <option value="published">Terbitkan langsung</option>
+                <option value="draft">Simpan sebagai draf</option>
               </select>
             </div>
+          </div>
 
-            <div className="space-y-1">
-              <label htmlFor="tag" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Kategori / Tag</label>
-              <input
-                id="tag"
-                type="text"
-                value={tagInput}
-                onChange={e => setTagInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs font-medium focus:outline-none focus:border-2 focus:border-primary-700"
-                placeholder="Contoh: Sejarah, Kuliner, Alam"
-              />
+          {tags.length > 0 && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-stone-700 block">
+                Topik panduan
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {tags.map((tag) => {
+                  const selected = selectedTagIds.includes(tag.id)
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      onClick={() => toggleTag(tag.id)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-primary-600 text-white border-primary-600'
+                          : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
+                      }`}
+                    >
+                      {tag.name}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Excerpt */}
-          <div className="space-y-1">
-            <label htmlFor="excerpt" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Ringkasan Panduan</label>
+          <div>
+            <label
+              htmlFor="guide-excerpt"
+              className="text-xs font-medium text-stone-700 mb-1.5 block"
+            >
+              Ringkasan singkat
+            </label>
             <textarea
-              id="excerpt"
-              required
-              value={excerpt}
-              onChange={e => setExcerpt(e.target.value)}
+              id="guide-excerpt"
               rows={2}
-              className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:outline-none focus:border-2 focus:border-primary-700 resize-none"
-              placeholder="Tulis ringkasan singkat tentang panduan ini..."
+              value={excerpt}
+              onChange={(e) => setExcerpt(e.target.value)}
+              placeholder="Ringkasan 1–2 kalimat tentang isi panduan ini..."
+              className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
             />
           </div>
 
-          {/* Content */}
-          <div className="space-y-1">
-            <label htmlFor="content" className="text-[11px] font-bold uppercase tracking-wider text-neutral-700">Isi Panduan Travel</label>
+          <div>
+            <label
+              htmlFor="guide-content"
+              className="text-xs font-medium text-stone-700 mb-1.5 block"
+            >
+              Isi panduan
+            </label>
             <textarea
-              id="content"
+              id="guide-content"
               required
+              rows={10}
               value={content}
-              onChange={e => setContent(e.target.value)}
-              rows={8}
-              className="w-full px-3 py-2 rounded-none border border-neutral-200 bg-neutral-50 text-neutral-900 text-xs focus:outline-none focus:border-2 focus:border-primary-700"
-              placeholder="Tulis detail panduan travel di sini..."
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Tulis cerita dan tips perjalananmu di sini. Pisahkan paragraf dengan baris kosong..."
+              className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 leading-relaxed"
             />
           </div>
 
-          {/* Action Buttons */}
-          <div className="pt-3 flex justify-end gap-3 border-t border-neutral-200">
-            <button
+          <div className="pt-3 border-t border-stone-200 flex items-center justify-end gap-3">
+            <Button
               type="button"
-              onClick={() => {
-                if (window.history.length > 2) {
-                  navigate(-1)
-                } else {
-                  navigate(returnTo, { state: returnState, replace: true })
-                }
-              }}
-              className="px-5 h-[40px] border-2 border-neutral-900 bg-transparent rounded-none font-bold text-xs uppercase tracking-wider text-neutral-900 hover:bg-neutral-100:bg-neutral-800 cursor-pointer"
+              variant="outline"
+              onClick={() => navigate('/guides')}
             >
               Batal
-            </button>
-            <button 
-              type="submit" 
-              disabled={mutation.isPending}
-              className="px-6 h-[40px] bg-bauhaus-yellow hover:bg-bauhaus-yellow/90 text-neutral-900 border-2 border-neutral-900 rounded-none font-bold text-xs uppercase tracking-wider shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              isLoading={mutation.isPending}
+              disabled={!title.trim() || !content.trim()}
             >
-              {mutation.isPending ? 'Menerbitkan...' : 'Terbitkan Panduan'}
-            </button>
+              {status === 'published' ? 'Terbitkan Panduan' : 'Simpan Draf'}
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
     </div>
   )
 }
