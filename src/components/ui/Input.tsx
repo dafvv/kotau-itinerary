@@ -16,38 +16,37 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const errorId = `${inputId}-error`
     const hintId = `${inputId}-hint`
 
-    const ariaDescribedBy = [
-      error ? errorId : null,
-      hint ? hintId : null,
-    ]
-      .filter(Boolean)
-      .join(' ') || undefined
+    const ariaDescribedBy =
+      [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined
 
     return (
-      <div className="flex flex-col gap-1 w-full">
+      <div className="flex flex-col w-full">
         {label && (
           <label
             htmlFor={inputId}
-            className="text-[11px] font-bold uppercase tracking-[0.08em] text-neutral-900"
+            className="text-xs font-medium text-stone-700 mb-1.5 block"
           >
             {label}
             {props.required && (
-              <span className="ml-1 text-bauhaus-red" aria-hidden="true">*</span>
+              <span className="ml-1 text-error" aria-hidden="true">
+                *
+              </span>
             )}
           </label>
         )}
 
         <div
           className={`
-            flex items-center bg-white transition-colors duration-150 rounded-none h-[40px]
-            ${error
-              ? 'border-2 border-bauhaus-red'
-              : 'border-2 border-neutral-200 focus-within:border-2 focus-within:border-bauhaus-blue'
+            flex items-center h-10 rounded-xl bg-white border transition-all duration-150
+            ${
+              error
+                ? 'border-error focus-within:border-error focus-within:ring-2 focus-within:ring-error/15'
+                : 'border-stone-300 focus-within:border-primary-600 focus-within:ring-2 focus-within:ring-primary-600/15'
             }
           `}
         >
           {leftAddon && (
-            <span className="pl-3 text-neutral-500 shrink-0 select-none">{leftAddon}</span>
+            <span className="pl-3.5 text-stone-400 shrink-0 select-none">{leftAddon}</span>
           )}
           <input
             ref={ref}
@@ -55,9 +54,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={ariaDescribedBy}
             aria-invalid={error ? 'true' : undefined}
             className={`
-              flex-1 bg-transparent px-3 py-2 text-xs font-normal text-neutral-900
-              placeholder:text-neutral-400
-              outline-none
+              flex-1 bg-transparent px-3.5 py-2 text-sm text-stone-900
+              placeholder:text-stone-400 outline-none
               disabled:cursor-not-allowed disabled:opacity-50
               ${leftAddon ? 'pl-2' : ''}
               ${rightAddon ? 'pr-2' : ''}
@@ -66,17 +64,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightAddon && (
-            <span className="pr-3 text-neutral-500 shrink-0">{rightAddon}</span>
+            <span className="pr-3.5 text-stone-400 shrink-0">{rightAddon}</span>
           )}
         </div>
 
         {error && (
-          <p id={errorId} className="text-[11px] font-bold text-bauhaus-red mt-0.5" role="alert">
+          <p id={errorId} className="text-xs text-error mt-1.5" role="alert">
             {error}
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="text-[11px] text-neutral-500 mt-0.5">
+          <p id={hintId} className="text-xs text-stone-500 mt-1.5">
             {hint}
           </p>
         )}

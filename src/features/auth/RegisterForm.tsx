@@ -127,7 +127,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
 
         <Button
           type="submit"
-          variant="cta"
+          variant="accent"
           size="lg"
           className="w-full mt-2"
           isLoading={isLoading}

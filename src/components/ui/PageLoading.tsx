@@ -1,9 +1,11 @@
-export function PageLoading() {
+import { Loader2 } from 'lucide-react'
+
+export function PageLoading({ label = 'Memuat...' }: { label?: string }) {
   return (
-    <div className="min-h-[50vh] flex items-center justify-center w-full h-full pointer-events-auto">
-      <div className="text-center animate-in fade-in duration-150">
-        <div className="mx-auto mb-4 h-8 w-8 animate-spin border-4 border-neutral-900 border-t-bauhaus-yellow shadow-hard-sm" />
-        <p className="text-xs font-black text-neutral-900 uppercase tracking-widest">Memuat...</p>
+    <div className="min-h-[50vh] flex items-center justify-center w-full h-full">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Loader2 className="h-7 w-7 animate-spin text-primary-600" strokeWidth={2} />
+        <p className="text-sm font-medium text-stone-500">{label}</p>
       </div>
     </div>
   )
