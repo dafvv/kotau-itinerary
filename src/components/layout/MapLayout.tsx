@@ -1,64 +1,64 @@
-import { Outlet } from 'react-router-dom'
 import { Suspense } from 'react'
+import { Outlet } from 'react-router-dom'
 import { MapProvider } from '@/contexts/MapContext'
 import { useMapContext } from '@/contexts/useMapContext'
 import { KotaUMap } from '@/components/map/MapContainer'
 import { PageLoading } from '@/components/ui/PageLoading'
+import { TopNavbar } from './TopNavbar'
+import { MobileBottomNav } from './MobileBottomNav'
 
 /**
- * A global map layout that keeps the Map component mounted persistently.
- * 
- * Pages like /explore, /itinerary, and /listing render inside the <Outlet>.
- * Because the Map is outside the Outlet, navigating between these pages
- * does NOT unmount or reload the map, eliminating flickering and network overhead.
+ * Split map layout shell keeping the Leaflet map persistently mounted
+ * across /explore and /itinerary/:id navigation.
  */
 export function MapLayout() {
   return (
     <MapProvider>
-      <MapLayoutContent />
+      <MapLayoutShell />
     </MapProvider>
   )
 }
 
-function MapLayoutContent() {
-  const { layoutMode } = useMapContext()
-  const isSidebar = layoutMode === 'sidebar'
+function MapLayoutShell() {
+  const { mobileView } = useMapContext()
 
   return (
-    <div className="w-full h-full relative overflow-hidden flex flex-row">
-      {/* Foreground Content Container (Panel on the left on desktop) */}
-      <div
-        className={
-          isSidebar
-            ? 'absolute inset-0 lg:static lg:w-auto lg:h-full z-10 pointer-events-none'
-            : 'absolute inset-0 z-10 pointer-events-none'
-        }
-      >
-        <Suspense fallback={<PageLoading />}>
-          <Outlet />
-        </Suspense>
+    <div className="min-h-dvh bg-surface text-stone-900 flex flex-col font-sans">
+      <TopNavbar />
+
+      <div className="relative flex-1 h-[calc(100dvh-8rem)] md:h-[calc(100dvh-4rem)] overflow-hidden flex flex-row">
+        {/* Left Panel / Drawer Outlet */}
+        <div className="absolute inset-0 lg:static lg:w-auto lg:h-full z-10 pointer-events-none flex">
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
+        </div>
+
+        {/* Right Persistent Leaflet Map */}
+        <div
+          className={`absolute inset-0 lg:static lg:flex-1 lg:h-full z-0 ${
+            mobileView === 'panel' ? 'hidden lg:block' : 'block'
+          }`}
+        >
+          <GlobalMapConnector />
+        </div>
       </div>
 
-      {/* Map Container: strictly beside panel on the right on desktop */}
-      <div
-        className={
-          isSidebar
-            ? 'absolute inset-0 lg:static lg:flex-1 lg:h-full z-0'
-            : 'absolute inset-0 z-0'
-        }
-      >
-        <GlobalMapConnector />
-      </div>
+      <MobileBottomNav />
     </div>
   )
 }
 
-/**
- * Internal component to connect the KotaUMap to the MapContext
- */
 function GlobalMapConnector() {
-  const { pois, center, zoom, selectedPOI, setSelectedPOI, routePoints, numberedMarkers } =
-    useMapContext()
+  const {
+    pois,
+    center,
+    zoom,
+    selectedPOI,
+    setSelectedPOI,
+    routePoints,
+    numberedMarkers,
+  } = useMapContext()
 
   return (
     <KotaUMap

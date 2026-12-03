@@ -1,177 +1,217 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import type { FeedPost } from './mockFeedData'
-import { Heart, Map, MessageCircle, Share2, User } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  CheckCircle2,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Route,
+  Share2,
+  Trash2,
+} from 'lucide-react'
+import type { FeedPost } from '@/lib/api/feed'
+import { useAuth } from '@/features/auth/useAuth'
+import { handleImageError } from '@/lib/imageFallback'
+import { Badge, Card, useToast } from '@/components/ui'
 
 interface FeedPostCardProps {
   post: FeedPost
   onToggleLike: (postId: string) => void
-  onToggleFollow: (authorId: string) => void
-  onAddComment: (postId: string, commentText: string) => void
-  onOpenDetail?: (post: FeedPost) => void
+  onDeletePost?: (postId: string) => void
+}
+
+function formatRelativeTime(isoDate: string): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000))
+  if (diffSec < 60) return 'Baru saja'
+  const diffMin = Math.floor(diffSec / 60)
+  if (diffMin < 60) return `${diffMin} mnt lalu`
+  const diffHour = Math.floor(diffMin / 60)
+  if (diffHour < 24) return `${diffHour} jam lalu`
+  const diffDay = Math.floor(diffHour / 24)
+  if (diffDay < 7) return `${diffDay} hari lalu`
+  return new Date(isoDate).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
 export function FeedPostCard({
   post,
   onToggleLike,
-  onToggleFollow,
-  onAddComment,
-  onOpenDetail,
+  onDeletePost,
 }: FeedPostCardProps) {
-  const [commentText, setCommentText] = useState('')
-  const [copied, setCopied] = useState(false)
+  const { isAuthenticated, user } = useAuth()
+  const navigate = useNavigate()
+  const { toast } = useToast()
 
-  const handleCommentSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!commentText.trim()) return
-    onAddComment(post.id, commentText.trim())
-    setCommentText('')
+  const authorUsername = post.author?.username || 'traveler'
+  const authorName = post.author?.full_name || `@${authorUsername}`
+  const isOwner = user?.id === post.author_id
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/feed/${post.id}`
+    try {
+      await navigator.clipboard.writeText(url)
+      toast.success('Tautan postingan disalin.')
+    } catch {
+      toast.info('Salin tautan dari bilah alamat.')
+    }
   }
 
-  const handleShare = () => {
-    navigator.clipboard?.writeText(window.location.href)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  const handleLike = () => {
+    if (!isAuthenticated) {
+      toast.info('Masuk terlebih dahulu untuk menyukai postingan.')
+      navigate(`/auth?redirect=${encodeURIComponent('/feed')}`)
+      return
+    }
+    onToggleLike(post.id)
   }
 
   return (
-    <article className="w-full bg-white border-4 border-neutral-900 shadow-hard-8 p-5 rounded-none">
-      {/* 1. Header: Author Avatar, Name, Handle, Time, City & Follow Action */}
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-3">
-          <div className="w-[42px] h-[42px] bg-bauhaus-blue border-2 border-neutral-900 shadow-hard-sm flex items-center justify-center text-white font-black shrink-0 overflow-hidden">
-            {post.author_avatar ? (
+    <Card padding="md" className="space-y-3.5">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <Link to={`/profile/${authorUsername}`} className="flex items-center gap-3 min-w-0 group">
+          <div className="w-10 h-10 rounded-full bg-primary-50 border border-primary-200 text-primary-700 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+            {post.author?.avatar_url ? (
               <img
-                src={post.author_avatar}
-                alt={post.author_name}
+                src={post.author.avatar_url}
+                alt={authorName}
                 className="w-full h-full object-cover"
               />
             ) : (
-              <User size={20} strokeWidth={2} />
+              authorName.charAt(0).toUpperCase()
             )}
           </div>
-          <div>
-            <h4 className="font-display font-black text-xs uppercase tracking-tight text-neutral-900 leading-tight">
-              {post.author_name}
-            </h4>
-            <p className="text-[10px] font-bold text-neutral-600 uppercase tracking-wider leading-tight mt-0.5">
-              {post.author_handle} • {post.time_ago} • {post.author_city}
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-semibold text-stone-900 truncate group-hover:text-primary-700 transition-colors">
+                {authorName}
+              </span>
+              {post.author?.is_verified && (
+                <CheckCircle2 size={14} className="text-primary-600 shrink-0" />
+              )}
+            </div>
+            <p className="text-xs text-stone-500 truncate">
+              @{authorUsername} • {formatRelativeTime(post.created_at)}
+              {post.city ? ` • ${post.city}` : ''}
             </p>
           </div>
-        </div>
+        </Link>
 
-        <button
-          type="button"
-          onClick={() => onToggleFollow(post.author_id)}
-          className={`h-[28px] px-3 text-[10px] font-black uppercase tracking-wider border-2 border-neutral-900 shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer rounded-none ${
-            post.is_following
-              ? 'bg-white text-neutral-600'
-              : 'bg-bauhaus-yellow text-neutral-900 hover:bg-bauhaus-yellow/90'
-          }`}
-        >
-          {post.is_following ? 'Mengikuti' : '+ Ikuti'}
-        </button>
+        {isOwner && onDeletePost && (
+          <button
+            type="button"
+            onClick={() => onDeletePost(post.id)}
+            className="text-stone-400 hover:text-error p-1.5 rounded-lg hover:bg-error-bg transition-colors cursor-pointer shrink-0"
+            aria-label="Hapus postingan"
+          >
+            <Trash2 size={15} strokeWidth={1.75} />
+          </button>
+        )}
       </div>
 
-      {/* 2. Caption */}
-      <p className="text-xs text-neutral-900 font-medium leading-relaxed mb-3 whitespace-pre-line">
-        {post.caption}
+      {/* Caption */}
+      <p className="text-sm text-stone-800 leading-relaxed whitespace-pre-line">
+        {post.content}
       </p>
 
-      {/* 3. Photo Attachment (if present) */}
-      {post.image_url && (
-        <div
-          onClick={() => onOpenDetail?.(post)}
-          className="w-full h-[280px] sm:h-[320px] bg-neutral-100 border-2 border-neutral-900 mb-3 overflow-hidden cursor-pointer group relative"
-        >
-          <img
-            src={post.image_url}
-            alt={post.caption}
-            className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-102 transition-all duration-300"
-          />
-        </div>
-      )}
-
-      {/* 4. Attached Itinerary Banner (Figma Node 39:774) */}
-      {post.attached_itinerary && (
-        <div className="w-full bg-bauhaus-yellow/10 border-2 border-neutral-900 p-3 mb-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-hard-sm">
-          <div>
-            <div className="flex items-center gap-1.5">
-              <Map size={14} strokeWidth={2.5} className="text-neutral-900" />
-              <p className="text-[10px] font-black text-neutral-900 tracking-widest uppercase">
-                TERTAUT ITINERARY:
-              </p>
-            </div>
-            <p className="font-display font-black text-xs uppercase tracking-tight text-neutral-900 mt-0.5">
-              {post.attached_itinerary.title}
-            </p>
-          </div>
-
-          <Link
-            to="/itinerary"
-            className="shrink-0 h-[30px] px-3.5 bg-bauhaus-blue border-2 border-neutral-900 text-white text-[10px] font-black uppercase tracking-wider flex items-center justify-center hover:bg-bauhaus-blue/90 active:translate-x-[1px] active:translate-y-[1px] shadow-hard-sm transition-all whitespace-nowrap rounded-none"
-          >
-            Buka & Salin Rute →
+      {/* Optional POI / City chips */}
+      {post.poi && (
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/explore?poi=${post.poi.id}`}>
+            <Badge variant="accent" className="hover:opacity-90 transition-opacity">
+              <MapPin size={12} strokeWidth={1.75} />
+              <span>{post.poi.name}</span>
+            </Badge>
           </Link>
         </div>
       )}
 
-      {/* 5. Stats & Interactions Bar */}
-      <div className="flex items-center gap-4 py-2 border-t-2 border-neutral-900 text-xs font-black text-neutral-900">
+      {/* Gallery */}
+      {post.image_urls.length > 0 && (
+        <Link
+          to={`/feed/${post.id}`}
+          className={`grid gap-2 overflow-hidden rounded-xl ${
+            post.image_urls.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+          }`}
+        >
+          {post.image_urls.slice(0, 4).map((url, idx) => (
+            <div
+              key={`${post.id}-img-${idx}`}
+              className="aspect-[16/10] bg-stone-100 overflow-hidden rounded-xl border border-stone-200"
+            >
+              <img
+                src={url}
+                alt={`Foto perjalanan ${idx + 1}`}
+                referrerPolicy="no-referrer"
+                onError={handleImageError}
+                className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                loading="lazy"
+              />
+            </div>
+          ))}
+        </Link>
+      )}
+
+      {/* Attached Itinerary */}
+      {post.itinerary && (
+        <Link
+          to={`/itinerary/${post.itinerary.id}`}
+          className="flex items-center justify-between gap-3 p-3 rounded-xl bg-primary-50/70 border border-primary-200 hover:bg-primary-50 transition-colors"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-white text-primary-700 border border-primary-200 flex items-center justify-center shrink-0">
+              <Route size={16} strokeWidth={1.75} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-primary-800">Rute Perjalanan</p>
+              <p className="text-sm font-semibold text-stone-900 truncate">
+                {post.itinerary.title}
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-primary-700 shrink-0">
+            Lihat Rute →
+          </span>
+        </Link>
+      )}
+
+      {/* Actions Bar */}
+      <div className="pt-2.5 border-t border-stone-200 flex items-center gap-4 text-xs font-medium text-stone-600">
         <button
           type="button"
-          onClick={() => onToggleLike(post.id)}
-          className={`flex items-center gap-1.5 cursor-pointer uppercase tracking-wider transition-colors ${
-            post.is_liked ? 'text-bauhaus-red' : 'text-neutral-900 hover:text-bauhaus-red'
+          onClick={handleLike}
+          className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+            post.is_liked ? 'text-accent-600 font-semibold' : 'hover:text-accent-600'
           }`}
         >
           <Heart
             size={16}
-            strokeWidth={2.5}
-            className={post.is_liked ? 'fill-bauhaus-red text-bauhaus-red' : ''}
+            strokeWidth={1.75}
+            className={post.is_liked ? 'fill-accent-500 text-accent-500' : ''}
           />
           <span>{post.like_count} Suka</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onOpenDetail?.(post)}
-          className="flex items-center gap-1.5 text-neutral-900 hover:text-bauhaus-blue transition-colors cursor-pointer uppercase tracking-wider"
+        <Link
+          to={`/feed/${post.id}`}
+          className="inline-flex items-center gap-1.5 hover:text-primary-700 transition-colors"
         >
-          <MessageCircle size={16} strokeWidth={2.5} />
-          <span>{post.comment_count || post.comments.length} Komentar</span>
-        </button>
+          <MessageCircle size={16} strokeWidth={1.75} />
+          <span>{post.comment_count} Komentar</span>
+        </Link>
 
         <button
           type="button"
           onClick={handleShare}
-          className="flex items-center gap-1.5 hover:text-bauhaus-blue transition-colors cursor-pointer ml-auto uppercase tracking-wider"
+          className="inline-flex items-center gap-1.5 hover:text-primary-700 transition-colors cursor-pointer ml-auto"
         >
-          <Share2 size={16} strokeWidth={2.5} />
-          <span>{copied ? 'Tersalin!' : 'Bagikan'}</span>
+          <Share2 size={15} strokeWidth={1.75} />
+          <span>Bagikan</span>
         </button>
       </div>
-
-      {/* 6. Quick Comment Input Box */}
-      <form onSubmit={handleCommentSubmit} className="mt-3">
-        <div className="flex items-center gap-2 h-[38px] bg-neutral-50 border-2 border-neutral-900 px-3 shadow-hard-sm focus-within:bg-white transition-colors">
-          <input
-            type="text"
-            value={commentText}
-            onChange={(e) => setCommentText(e.target.value)}
-            placeholder={`Tulis komentar untuk ${post.author_name.split(' ')[0]}...`}
-            className="flex-1 bg-transparent text-xs font-bold text-neutral-900 placeholder:text-neutral-500 focus:outline-none"
-          />
-          {commentText.trim() && (
-            <button
-              type="submit"
-              className="text-xs font-black text-bauhaus-blue uppercase tracking-wider hover:underline cursor-pointer"
-            >
-              Kirim
-            </button>
-          )}
-        </div>
-      </form>
-    </article>
+    </Card>
   )
 }

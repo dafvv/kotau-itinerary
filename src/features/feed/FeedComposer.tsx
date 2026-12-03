@@ -1,261 +1,293 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Image, MapPin, Route, Send, X } from 'lucide-react'
+import { createPost } from '@/lib/api/feed'
+import { fetchUserItineraries } from '@/lib/api/itinerary'
+import { fetchPOIs } from '@/lib/api/poi'
+import { uploadImageToSupabase } from '@/lib/api/storage'
 import { useAuth } from '@/features/auth/useAuth'
-import type { FeedPost } from './mockFeedData'
-import { Image, Map, MapPin, User, X } from 'lucide-react'
-
+import { Button, Card, useToast } from '@/components/ui'
 
 interface FeedComposerProps {
-  onPostCreated: (newPost: FeedPost) => void
+  onPostCreated?: () => void
 }
 
 export function FeedComposer({ onPostCreated }: FeedComposerProps) {
-  const { profile } = useAuth()
-  const [caption, setCaption] = useState('')
-  const [showPhotoInput, setShowPhotoInput] = useState(false)
-  const [photoUrl, setPhotoUrl] = useState('')
-  const [attachedItineraryTitle, setAttachedItineraryTitle] = useState('')
+  const { profile, user } = useAuth()
+  const queryClient = useQueryClient()
+  const { toast } = useToast()
+
+  const [content, setContent] = useState('')
+  const [city, setCity] = useState(profile?.location ?? '')
+  const [imageUrls, setImageUrls] = useState<string[]>([])
+  const [selectedItineraryId, setSelectedItineraryId] = useState<string>('')
+  const [selectedPoiId, setSelectedPoiId] = useState<string>('')
   const [showItinPicker, setShowItinPicker] = useState(false)
-  const [attachedPoiName, setAttachedPoiName] = useState('')
   const [showPoiPicker, setShowPoiPicker] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!caption.trim()) return
+  const { data: userItineraries = [] } = useQuery({
+    queryKey: ['itineraries'],
+    queryFn: fetchUserItineraries,
+    enabled: showItinPicker,
+  })
 
-    const newPost: FeedPost = {
-      id: `post-${Date.now()}`,
-      author_id: profile?.id || 'current-user',
-      author_name: profile?.full_name || 'Budi Pratama',
-      author_handle: `@${profile?.username || 'budipratama'}`,
-      author_avatar: profile?.avatar_url || undefined,
-      author_city: profile?.location || 'Yogyakarta',
-      time_ago: 'Baru saja',
-      is_following: false,
-      caption: caption.trim(),
-      image_url:
-        photoUrl ||
-        (showPhotoInput
-          ? 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1000&q=80'
-          : undefined),
-      attached_itinerary: attachedItineraryTitle
-        ? {
-            id: `it-${Date.now()}`,
-            title: attachedItineraryTitle,
-            destinationCount: 5,
-            duration: '2 Hari',
-            city: profile?.location || 'Yogyakarta',
-          }
-        : undefined,
-      like_count: 0,
-      is_liked: false,
-      comment_count: 0,
-      comments: [],
-      created_at: new Date().toISOString(),
-      category_tag: attachedItineraryTitle
-        ? 'itinerary'
-        : attachedPoiName
-        ? 'poi'
-        : 'general',
+  const { data: pois = [] } = useQuery({
+    queryKey: ['composer-pois'],
+    queryFn: () => fetchPOIs(),
+    enabled: showPoiPicker,
+  })
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      createPost({
+        content,
+        image_urls: imageUrls,
+        itinerary_id: selectedItineraryId || null,
+        poi_id: selectedPoiId || null,
+        city: city.trim() || null,
+      }),
+    onSuccess: () => {
+      setContent('')
+      setImageUrls([])
+      setSelectedItineraryId('')
+      setSelectedPoiId('')
+      setShowItinPicker(false)
+      setShowPoiPicker(false)
+      queryClient.invalidateQueries({ queryKey: ['feed'] })
+      toast.success('Cerita perjalanan Anda berhasil dibagikan.')
+      onPostCreated?.()
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal membagikan postingan.')
+    },
+  })
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setIsUploading(true)
+    try {
+      const url = await uploadImageToSupabase(file, 'post-images')
+      setImageUrls((prev) => [...prev.slice(0, 3), url])
+      toast.success('Foto diunggah.')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengunggah foto.')
+    } finally {
+      setIsUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
     }
-
-    onPostCreated(newPost)
-    setCaption('')
-    setPhotoUrl('')
-    setShowPhotoInput(false)
-    setAttachedItineraryTitle('')
-    setShowItinPicker(false)
-    setAttachedPoiName('')
-    setShowPoiPicker(false)
   }
 
-  const SAMPLE_ITINERARIES = [
-    'Magelang Sunrise & Heritage 2D1N',
-    'Eksplorasi Budaya & Kuliner Yogyakarta 3D2N',
-    'Jelajah Kopi & Art Space Bandung',
-    'Rute Angkot Kuliner Pasar Gede Solo',
-  ]
+  const displayName =
+    profile?.full_name ||
+    profile?.username ||
+    user?.email?.split('@')[0] ||
+    'Traveler'
 
-  const SAMPLE_POIS = [
-    'Keraton Ngayogyakarta Hadiningrat',
-    'Candi Borobudur',
-    'Punthuk Setumbu Sunrise Point',
-    'Kawasan Wisata Malioboro',
-  ]
+  const selectedItinerary = userItineraries.find((it) => it.id === selectedItineraryId)
+  const selectedPoi = pois.find((p) => p.id === selectedPoiId)
 
   return (
-    <div className="w-full bg-white border border-[#d3cdcf] shadow-[3px_3px_0px_0px_#131010] p-4 mb-6">
-      <form onSubmit={handleSubmit}>
+    <Card padding="md">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!content.trim()) return
+          createMutation.mutate()
+        }}
+        className="space-y-3"
+      >
         <div className="flex gap-3 items-start">
-          {/* Avatar */}
-          <div className="w-[40px] h-[40px] bg-[#e9ebfa] border border-[#021f94] flex items-center justify-center text-[16px] text-[#021f94] font-bold shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-full bg-primary-50 border border-primary-200 text-primary-700 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
             {profile?.avatar_url ? (
               <img
                 src={profile.avatar_url}
-                alt={profile.full_name || 'User'}
+                alt={displayName}
                 className="w-full h-full object-cover"
               />
-            ) : profile?.username ? (
-              profile.username.charAt(0).toUpperCase()
             ) : (
-              <User size={18} strokeWidth={1.5} />
+              displayName.charAt(0).toUpperCase()
             )}
           </div>
 
-          {/* Textarea Input Box */}
-          <div className="flex-1">
-            <textarea
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              placeholder="Bagikan cerita, foto perjalanan, atau tautkan itinerary-mu..."
-              rows={2}
-              className="w-full p-2.5 bg-[#f5f2f3] border border-[#d3cdcf] text-[#131010] placeholder:text-[#6e6567] text-[12px] focus:outline-none focus:border-[#021f94] resize-none font-normal"
-            />
-          </div>
+          <textarea
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Bagikan cerita perjalanan, foto kota, atau rute favoritmu..."
+            rows={3}
+            className="flex-1 rounded-xl bg-surface-subtle border border-stone-200 p-3 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
+          />
         </div>
 
-        {/* Attachment Indicators */}
-        {(showPhotoInput || attachedItineraryTitle || attachedPoiName) && (
-          <div className="mt-2 pl-12 space-y-2">
-            {showPhotoInput && (
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={photoUrl}
-                  onChange={(e) => setPhotoUrl(e.target.value)}
-                  placeholder="URL Foto (opsional, kosongkan untuk foto sampel)..."
-                  className="flex-1 px-2.5 py-1 text-[11px] bg-[#f5f2f3] border border-[#d3cdcf] focus:outline-none focus:border-[#021f94]"
-                />
+        {/* Uploaded Image Previews */}
+        {imageUrls.length > 0 && (
+          <div className="flex flex-wrap gap-2 pl-13">
+            {imageUrls.map((url, idx) => (
+              <div
+                key={url}
+                className="relative w-20 h-20 rounded-xl overflow-hidden border border-stone-200"
+              >
+                <img src={url} alt={`Lampiran ${idx + 1}`} className="w-full h-full object-cover" />
                 <button
                   type="button"
-                  onClick={() => setShowPhotoInput(false)}
-                  className="text-[#6e6567] hover:text-[#131010] p-0.5 cursor-pointer flex items-center justify-center"
+                  onClick={() => setImageUrls((prev) => prev.filter((u) => u !== url))}
+                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-stone-900/70 text-white flex items-center justify-center cursor-pointer"
+                  aria-label="Hapus foto"
                 >
-                  <X size={13} strokeWidth={1.5} />
+                  <X size={12} />
                 </button>
               </div>
-            )}
+            ))}
+          </div>
+        )}
 
-            {attachedItineraryTitle && (
-              <div className="flex items-center justify-between px-2.5 py-1 bg-[#fdf0e4] border border-[#de7014] text-[11px] text-[#131010] font-bold">
-                <span className="flex items-center gap-1.5">
-                  <Map size={14} strokeWidth={1.5} className="text-[#de7014]" />
-                  <span>Tertaut: {attachedItineraryTitle}</span>
-                </span>
+        {/* Attached Tags */}
+        {(selectedItinerary || selectedPoi) && (
+          <div className="flex flex-wrap gap-2 pl-13">
+            {selectedItinerary && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-50 border border-primary-200 text-xs font-medium text-primary-800">
+                <Route size={12} />
+                <span>{selectedItinerary.title}</span>
                 <button
                   type="button"
-                  onClick={() => setAttachedItineraryTitle('')}
-                  className="text-[#de7014] hover:text-[#9c4c0c] ml-2 cursor-pointer p-0.5"
+                  onClick={() => setSelectedItineraryId('')}
+                  className="hover:text-primary-950 cursor-pointer"
                 >
-                  <X size={13} strokeWidth={1.5} />
+                  <X size={12} />
                 </button>
-              </div>
+              </span>
             )}
-
-            {attachedPoiName && (
-              <div className="flex items-center justify-between px-2.5 py-1 bg-[#e9ebfa] border border-[#021f94] text-[11px] text-[#021f94] font-bold">
-                <span className="flex items-center gap-1.5">
-                  <MapPin size={14} strokeWidth={1.5} className="text-[#021f94]" />
-                  <span>Check-in POI: {attachedPoiName}</span>
-                </span>
+            {selectedPoi && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-50 border border-accent-200 text-xs font-medium text-accent-700">
+                <MapPin size={12} />
+                <span>{selectedPoi.name}</span>
                 <button
                   type="button"
-                  onClick={() => setAttachedPoiName('')}
-                  className="text-[#021f94] hover:text-[#011366] ml-2 cursor-pointer p-0.5"
+                  onClick={() => setSelectedPoiId('')}
+                  className="hover:text-accent-900 cursor-pointer"
                 >
-                  <X size={13} strokeWidth={1.5} />
+                  <X size={12} />
                 </button>
-              </div>
+              </span>
             )}
           </div>
         )}
 
-        {/* Pickers dropdowns */}
+        {/* Pickers */}
         {showItinPicker && (
-          <div className="mt-2 pl-12 p-2 bg-[#f5f2f3] border border-[#d3cdcf] space-y-1">
-            <p className="text-[10px] font-bold text-[#6e6567] uppercase">Pilih Itinerary untuk Ditautkan:</p>
-            {SAMPLE_ITINERARIES.map((title) => (
-              <button
-                key={title}
-                type="button"
-                onClick={() => {
-                  setAttachedItineraryTitle(title)
-                  setShowItinPicker(false)
-                }}
-                className="w-full text-left px-2 py-1 text-[11px] font-medium text-[#131010] hover:bg-[#e9ebfa] hover:text-[#021f94] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Map size={14} strokeWidth={1.5} />
-                <span>{title}</span>
-              </button>
-            ))}
+          <div className="ml-13 p-3 rounded-xl bg-surface-subtle border border-stone-200 space-y-1.5">
+            <p className="text-xs font-medium text-stone-600">Pilih Itinerary:</p>
+            {userItineraries.length === 0 ? (
+              <p className="text-xs text-stone-500">Belum ada itinerary tersimpan.</p>
+            ) : (
+              <div className="max-h-36 overflow-y-auto space-y-1">
+                {userItineraries.map((trip) => (
+                  <button
+                    key={trip.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedItineraryId(trip.id)
+                      setShowItinPicker(false)
+                    }}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-stone-800 hover:bg-white transition-colors cursor-pointer"
+                  >
+                    {trip.title} ({trip.city})
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {showPoiPicker && (
-          <div className="mt-2 pl-12 p-2 bg-[#f5f2f3] border border-[#d3cdcf] space-y-1">
-            <p className="text-[10px] font-bold text-[#6e6567] uppercase">Pilih Destinasi POI:</p>
-            {SAMPLE_POIS.map((poi) => (
-              <button
-                key={poi}
-                type="button"
-                onClick={() => {
-                  setAttachedPoiName(poi)
-                  setShowPoiPicker(false)
-                }}
-                className="w-full text-left px-2 py-1 text-[11px] font-medium text-[#131010] hover:bg-[#e9ebfa] hover:text-[#021f94] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <MapPin size={14} strokeWidth={1.5} />
-                <span>{poi}</span>
-              </button>
-            ))}
+          <div className="ml-13 p-3 rounded-xl bg-surface-subtle border border-stone-200 space-y-1.5">
+            <p className="text-xs font-medium text-stone-600">Tandai Lokasi:</p>
+            <div className="max-h-36 overflow-y-auto space-y-1">
+              {pois.slice(0, 15).map((poi) => (
+                <button
+                  key={poi.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPoiId(poi.id)
+                    if (!city && poi.city) setCity(poi.city)
+                    setShowPoiPicker(false)
+                  }}
+                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-stone-800 hover:bg-white transition-colors cursor-pointer"
+                >
+                  {poi.name} {poi.city ? `• ${poi.city}` : ''}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
-        {/* Bottom Actions Bar */}
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#d3cdcf] pl-12">
-          <div className="flex items-center gap-2 flex-wrap">
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200 sm:pl-13">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoUpload}
+              className="hidden"
+            />
             <button
               type="button"
-              onClick={() => setShowPhotoInput((v) => !v)}
-              className={`h-[28px] px-3 bg-[#f5f2f3] border border-[#131010] text-[#131010] text-[12px] font-bold hover:bg-[#e8e4e5] transition-colors cursor-pointer flex items-center gap-1.5 ${
-                showPhotoInput ? 'bg-[#e9ebfa] text-[#021f94]' : ''
-              }`}
+              disabled={isUploading}
+              onClick={() => fileInputRef.current?.click()}
+              className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-stone-200/70 text-stone-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              <Image size={14} strokeWidth={1.5} />
-              <span>Foto</span>
+              <Image size={14} strokeWidth={1.75} />
+              <span>{isUploading ? 'Mengunggah...' : 'Foto'}</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setShowItinPicker((v) => !v)}
-              className={`h-[28px] px-3 bg-[#f5f2f3] border border-[#131010] text-[#131010] text-[12px] font-bold hover:bg-[#e8e4e5] transition-colors cursor-pointer flex items-center gap-1.5 ${
-                attachedItineraryTitle ? 'bg-[#fdf0e4] text-[#de7014]' : ''
-              }`}
+              onClick={() => {
+                setShowItinPicker((v) => !v)
+                setShowPoiPicker(false)
+              }}
+              className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-stone-200/70 text-stone-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Map size={14} strokeWidth={1.5} />
-              <span>Tag Itinerary</span>
+              <Route size={14} strokeWidth={1.75} />
+              <span>Tautkan Rute</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setShowPoiPicker((v) => !v)}
-              className={`h-[28px] px-3 bg-[#f5f2f3] border border-[#131010] text-[#131010] text-[12px] font-bold hover:bg-[#e8e4e5] transition-colors cursor-pointer flex items-center gap-1.5 ${
-                attachedPoiName ? 'bg-[#e9ebfa] text-[#021f94]' : ''
-              }`}
+              onClick={() => {
+                setShowPoiPicker((v) => !v)
+                setShowItinPicker(false)
+              }}
+              className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-stone-200/70 text-stone-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <MapPin size={14} strokeWidth={1.5} />
-              <span>Tag POI</span>
+              <MapPin size={14} strokeWidth={1.75} />
+              <span>Lokasi</span>
             </button>
+
+            <input
+              type="text"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="Kota..."
+              className="h-8 w-28 rounded-full bg-surface-subtle border border-stone-200 px-3 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-primary-600"
+            />
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={!caption.trim()}
-            className="h-[28px] px-5 bg-[#021f94] border border-[#131010] text-white text-[13px] font-bold hover:bg-[#1b2aa0] active:bg-[#011a7d] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            variant="primary"
+            size="sm"
+            isLoading={createMutation.isPending}
+            disabled={!content.trim()}
+            leftIcon={<Send size={13} strokeWidth={1.75} />}
           >
-            Posting
-          </button>
+            Bagikan
+          </Button>
         </div>
       </form>
-    </div>
+    </Card>
   )
 }
