@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useAuth } from '@/features/auth/useAuth'
 import { mapAuthErrorMessage, registerSchema } from '@/lib/api/auth'
-import { Input } from '@/components/ui/Input'
-import { Button } from '@/components/ui/Button'
+import { Input, Button } from '@/components/ui'
+import { MailCheck } from 'lucide-react'
 
 interface RegisterFormProps {
   onSuccess?: () => void
@@ -24,7 +24,10 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
 
     const validation = registerSchema.safeParse({ email, password, username })
     if (!validation.success) {
-      setError(validation.error.issues[0]?.message ?? 'Periksa kembali data pendaftaran Anda.')
+      setError(
+        validation.error.issues[0]?.message ??
+          'Periksa kembali data pendaftaran Anda.'
+      )
       return
     }
 
@@ -54,26 +57,28 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
       <div className="w-full space-y-4">
         <div
           role="status"
-          className="p-4 bg-primary-50 border-2 border-primary-700 text-neutral-900 space-y-2"
+          className="p-4 rounded-xl bg-primary-50 border border-primary-200 text-stone-800 space-y-2"
         >
-          <h2 className="text-sm font-black uppercase tracking-wider text-primary-800">
-            Cek Kotak Masuk Email Anda
-          </h2>
-          <p className="text-xs leading-relaxed text-neutral-700">
-            Kami telah mengirimkan tautan konfirmasi ke <strong>{confirmationEmail}</strong>.
-            Silakan buka email tersebut untuk mengaktifkan akun Anda sebelum masuk.
+          <div className="flex items-center gap-2 text-primary-800 font-semibold text-sm">
+            <MailCheck size={18} strokeWidth={1.75} />
+            <h2>Cek kotak masuk email Anda</h2>
+          </div>
+          <p className="text-xs leading-relaxed text-stone-600">
+            Kami telah mengirimkan tautan konfirmasi ke{' '}
+            <strong className="text-stone-900">{confirmationEmail}</strong>. Silakan buka email
+            tersebut untuk mengaktifkan akun sebelum masuk.
           </p>
         </div>
 
         {onSwitchToLogin && (
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             size="lg"
-            className="w-full uppercase tracking-widest"
+            className="w-full"
             onClick={onSwitchToLogin}
           >
-            Kembali ke Halaman Masuk
+            Kembali ke halaman masuk
           </Button>
         )}
       </div>
@@ -85,7 +90,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
       {error && (
         <div
           role="alert"
-          className="p-3 mb-4 bg-bauhaus-red/10 border-2 border-bauhaus-red text-bauhaus-red text-xs font-bold tracking-wide"
+          className="p-3.5 mb-4 rounded-xl bg-error-bg border border-error/20 text-error text-xs font-medium"
         >
           {error}
         </div>
@@ -94,10 +99,11 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
           id="reg-username"
-          label="USERNAME"
+          label="Username"
           type="text"
           autoComplete="username"
-          placeholder="cth: budi_traveler"
+          placeholder="cth: nadia_traveler"
+          hint="3–24 karakter: huruf kecil, angka, atau garis bawah."
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           required
@@ -105,7 +111,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
 
         <Input
           id="reg-email"
-          label="EMAIL"
+          label="Email"
           type="email"
           autoComplete="email"
           placeholder="nama@email.com"
@@ -116,10 +122,10 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
 
         <Input
           id="reg-password"
-          label="KATA SANDI"
+          label="Kata sandi"
           type="password"
           autoComplete="new-password"
-          placeholder="Min. 8 karakter"
+          placeholder="Minimal 8 karakter"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -127,23 +133,23 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
 
         <Button
           type="submit"
-          variant="accent"
+          variant="primary"
           size="lg"
           className="w-full mt-2"
           isLoading={isLoading}
           disabled={!email.trim() || !username.trim() || !password}
         >
-          Buat Akun Sekarang
+          Buat Akun
         </Button>
       </form>
 
       {onSwitchToLogin && (
-        <p className="mt-5 text-center text-xs font-bold text-neutral-600 uppercase tracking-wider">
+        <p className="mt-5 text-center text-xs text-stone-500">
           Sudah punya akun?{' '}
           <button
             type="button"
             onClick={onSwitchToLogin}
-            className="font-black text-bauhaus-blue hover:text-bauhaus-red underline cursor-pointer"
+            className="font-semibold text-primary-600 hover:text-primary-700 hover:underline cursor-pointer"
           >
             Masuk di sini
           </button>

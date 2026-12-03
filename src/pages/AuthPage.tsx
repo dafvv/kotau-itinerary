@@ -1,89 +1,91 @@
 import { useState } from 'react'
-import { Navigate, useLocation, Link } from 'react-router-dom'
+import { Navigate, useLocation, useSearchParams, Link } from 'react-router-dom'
+import { ArrowLeft, Compass, Loader2 } from 'lucide-react'
 import { LoginForm } from '@/features/auth/LoginForm'
 import { RegisterForm } from '@/features/auth/RegisterForm'
 import { useAuth } from '@/features/auth/useAuth'
 
 type AuthTab = 'login' | 'register'
 
+function getSafeRedirect(raw: string | null | undefined, fallback = '/trips'): string {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
+    return fallback
+  }
+  return raw
+}
+
 export function AuthPage() {
   const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
+  const [searchParams] = useSearchParams()
   const [tab, setTab] = useState<AuthTab>('login')
 
-  // Redirect destination after login, default to dashboard
-  const from = (location.state as { from?: Location })?.from?.pathname ?? '/dashboard'
+  const stateFrom = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from
+  const statePath = stateFrom?.pathname
+    ? `${stateFrom.pathname}${stateFrom.search ?? ''}`
+    : null
+  const redirectTarget = getSafeRedirect(searchParams.get('redirect') ?? statePath, '/trips')
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F0F0F0] flex items-center justify-center">
-        <div
-          className="h-8 w-8 animate-spin border-4 border-neutral-900 border-t-transparent"
-          role="status"
-          aria-label="Memuat..."
-        />
+      <div className="min-h-screen bg-surface flex items-center justify-center">
+        <Loader2 className="h-7 w-7 animate-spin text-primary-600" aria-label="Memuat..." />
       </div>
     )
   }
 
   if (isAuthenticated) {
-    return <Navigate to={from} replace />
+    return <Navigate to={redirectTarget} replace />
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F0F0] flex flex-col justify-between font-sans text-neutral-900">
-      {/* Top Navbar */}
-      <header className="w-full bg-white border-b-4 border-neutral-900 h-[76px]">
-        <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-8 flex items-center justify-between">
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 px-3 py-1 bg-bauhaus-blue text-white border-2 border-neutral-900 shadow-hard hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
-          >
-            <span className="w-2.5 h-2.5 bg-bauhaus-yellow border border-neutral-900" />
-            <span className="font-display font-black text-xl tracking-tighter uppercase">
+    <div className="min-h-screen bg-surface flex flex-col justify-between font-sans text-stone-900">
+      {/* Minimal Header */}
+      <header className="w-full bg-white/95 backdrop-blur-md border-b border-stone-200 h-16">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <span className="w-8 h-8 rounded-xl bg-primary-600 text-white flex items-center justify-center shadow-xs">
+              <Compass size={18} strokeWidth={1.75} />
+            </span>
+            <span className="font-display font-semibold text-xl tracking-tight text-stone-900">
               KotaU
             </span>
           </Link>
+
           <Link
             to="/"
-            className="text-xs font-black uppercase tracking-wider text-neutral-900 hover:text-bauhaus-red transition-colors flex items-center gap-1.5"
+            className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors inline-flex items-center gap-1.5"
           >
-            <span>← Kembali ke Beranda</span>
+            <ArrowLeft size={16} strokeWidth={1.75} />
+            <span>Kembali ke Beranda</span>
           </Link>
         </div>
       </header>
 
-      {/* Main Auth Container */}
-      <main className="flex-1 flex items-center justify-center py-12 px-4 md:py-16 md:px-6 lg:py-24 lg:px-8">
-        <div className="w-full max-w-[460px]">
-          {/* Brand Heading */}
+      {/* Main Centered Auth Card */}
+      <main className="flex-1 flex items-center justify-center py-10 px-4 sm:px-6">
+        <div className="w-full max-w-md">
           <div className="text-center mb-6">
-            <div className="inline-flex items-center gap-2 mb-2">
-              <span className="w-3 h-3 bg-bauhaus-blue border border-neutral-900" />
-              <span className="w-3 h-3 bg-bauhaus-yellow border border-neutral-900" />
-              <span className="w-3 h-3 bg-bauhaus-red border border-neutral-900 rounded-full" />
-            </div>
-            <h1 className="font-display font-black text-3xl sm:text-4xl text-neutral-900 uppercase tracking-tight leading-tight">
-              Selamat Datang di <span className="text-bauhaus-blue">KotaU</span>
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-stone-900">
+              {tab === 'login' ? 'Selamat datang kembali' : 'Mulai perjalananmu'}
             </h1>
-            <p className="text-xs font-bold text-neutral-600 uppercase tracking-wider mt-2">
+            <p className="text-sm text-stone-500 mt-2">
               {tab === 'login'
-                ? 'Masuk ke akun Anda dan lanjutkan perencanaan perjalanan.'
-                : 'Bergabunglah dengan komunitas traveler & mitra lokal se-Indonesia.'}
+                ? 'Masuk ke akun KotaU untuk menyusun rute dan menjelajah kota.'
+                : 'Daftar gratis untuk menyimpan destinasi, membuat itinerary, dan berbagi cerita.'}
             </p>
           </div>
 
-          {/* Geometric Auth Card */}
-          <div className="bg-white border-2 border-neutral-900 shadow-hard p-6 sm:p-8 rounded-none">
-            {/* Mode Switcher Tabs */}
-            <div className="flex border-b-2 border-neutral-900 mb-6 gap-2">
+          <div className="bg-surface-card border border-stone-200 rounded-2xl shadow-sm p-6 sm:p-7">
+            {/* Segmented Toggle */}
+            <div className="grid grid-cols-2 gap-1 bg-stone-100 p-1 rounded-xl mb-6">
               <button
                 type="button"
                 onClick={() => setTab('login')}
-                className={`flex-1 py-3 text-xs font-black uppercase tracking-wider text-center transition-all cursor-pointer border-2 rounded-none ${
+                className={`py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
                   tab === 'login'
-                    ? 'border-neutral-900 text-neutral-900 bg-bauhaus-yellow shadow-hard'
-                    : 'border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
+                    ? 'bg-white text-stone-900 shadow-xs'
+                    : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
                 Masuk
@@ -91,17 +93,16 @@ export function AuthPage() {
               <button
                 type="button"
                 onClick={() => setTab('register')}
-                className={`flex-1 py-3 text-xs font-black uppercase tracking-wider text-center transition-all cursor-pointer border-2 rounded-none ${
+                className={`py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
                   tab === 'register'
-                    ? 'border-neutral-900 text-neutral-900 bg-bauhaus-yellow shadow-hard'
-                    : 'border-transparent text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
+                    ? 'bg-white text-stone-900 shadow-xs'
+                    : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
-                Daftar Baru
+                Daftar
               </button>
             </div>
 
-            {/* Forms */}
             {tab === 'login' ? (
               <LoginForm onSwitchToRegister={() => setTab('register')} />
             ) : (
@@ -111,9 +112,9 @@ export function AuthPage() {
         </div>
       </main>
 
-      {/* Mini Footer */}
-      <footer className="w-full bg-white border-t-2 border-neutral-900 py-4 text-center text-xs font-bold text-neutral-600 uppercase tracking-wider">
-        © 2026 KotaU. Platform Eksplorasi Perkotaan & Perencana Perjalanan Indonesia.
+      {/* Minimal Footer */}
+      <footer className="w-full py-5 text-center text-xs text-stone-500 border-t border-stone-200 bg-surface-card">
+        © 2026 KotaU — Perencana Perjalanan & Eksplorasi Kota Indonesia
       </footer>
     </div>
   )

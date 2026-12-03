@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Loader2, ShieldAlert } from 'lucide-react'
 import { useAuth } from './useAuth'
 
 interface AuthGuardProps {
@@ -19,9 +20,9 @@ export function AuthGuard({
   // Wait for initial session resolution — avoid flash of redirect
   if (isLoading) {
     return (
-      <div className="min-h-[100dvh] bg-[#F0F0F0] flex items-center justify-center">
-        <div
-          className="h-8 w-8 animate-spin border-4 border-neutral-900 border-t-bauhaus-yellow shadow-hard-sm"
+      <div className="min-h-[60vh] bg-surface flex items-center justify-center">
+        <Loader2
+          className="h-7 w-7 animate-spin text-primary-600"
           role="status"
           aria-label="Memuat..."
         />
@@ -30,28 +31,32 @@ export function AuthGuard({
   }
 
   if (!isAuthenticated) {
-    return (
-      <Navigate
-        to={redirectTo}
-        state={{ from: location }}
-        replace
-      />
-    )
+    const redirectPath = `${location.pathname}${location.search}`
+    const target = redirectTo.includes('?')
+      ? redirectTo
+      : `${redirectTo}?redirect=${encodeURIComponent(redirectPath)}`
+    return <Navigate to={target} state={{ from: location }} replace />
   }
 
   if (requiredCategory && profile?.category !== requiredCategory) {
     return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center gap-4 text-center px-4">
-        <div className="h-14 w-14 rounded-none bg-error-bg border-2 border-neutral-900 shadow-hard-sm flex items-center justify-center">
-          <svg className="h-7 w-7 text-error" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-          </svg>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
+        <div className="w-12 h-12 rounded-full bg-error-bg text-error flex items-center justify-center">
+          <ShieldAlert size={22} strokeWidth={1.75} />
         </div>
-        <h2 className="font-display text-xl font-bold text-neutral-900 uppercase tracking-tight">Akses Ditolak</h2>
-        <p className="text-neutral-600 text-xs max-w-xs">
-          Halaman ini hanya untuk pengguna dengan kategori{' '}
-          <strong>{requiredCategory.toUpperCase()}</strong>.
-        </p>
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-stone-900">Akses terbatas</h2>
+          <p className="text-sm text-stone-500 max-w-sm">
+            Halaman ini hanya tersedia untuk akun dengan peran{' '}
+            <strong className="text-stone-800">{requiredCategory.toUpperCase()}</strong>.
+          </p>
+        </div>
+        <Link
+          to="/explore"
+          className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-xs transition-colors"
+        >
+          Kembali ke Eksplorasi
+        </Link>
       </div>
     )
   }

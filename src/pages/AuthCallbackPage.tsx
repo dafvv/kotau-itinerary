@@ -1,16 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mapAuthErrorMessage, passwordResetSchema, updatePassword } from '@/lib/api/auth'
-import { Input } from '@/components/ui/Input'
-import { Button } from '@/components/ui/Button'
+import { Input, Button } from '@/components/ui'
 
 type CallbackStatus = 'processing' | 'recovery' | 'success' | 'error'
+
+function getSafeRedirect(raw: string | null, fallback = '/trips'): string {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
+    return fallback
+  }
+  return raw
+}
 
 export function AuthCallbackPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const urlError = searchParams.get('error_description') || searchParams.get('error')
+  const redirectTarget = getSafeRedirect(searchParams.get('redirect'), '/trips')
   const [status, setStatus] = useState<CallbackStatus>(urlError ? 'error' : 'processing')
   const [errorMessage, setErrorMessage] = useState<string | null>(
     urlError ? mapAuthErrorMessage(new Error(urlError)) : null
@@ -42,7 +50,7 @@ export function AuthCallbackPage() {
           setStatus('recovery')
         } else {
           setStatus('success')
-          navigate('/dashboard', { replace: true })
+          navigate(redirectTarget, { replace: true })
         }
       }
     })
@@ -59,7 +67,7 @@ export function AuthCallbackPage() {
             setStatus('recovery')
           } else {
             setStatus('success')
-            navigate('/dashboard', { replace: true })
+            navigate(redirectTarget, { replace: true })
           }
           return
         }
@@ -75,7 +83,7 @@ export function AuthCallbackPage() {
           }
           if (data.session) {
             setStatus('success')
-            navigate('/dashboard', { replace: true })
+            navigate(redirectTarget, { replace: true })
             return
           }
         }
@@ -93,7 +101,7 @@ export function AuthCallbackPage() {
             setStatus('recovery')
           } else {
             setStatus('success')
-            navigate('/dashboard', { replace: true })
+            navigate(redirectTarget, { replace: true })
           }
           return
         }
@@ -113,7 +121,7 @@ export function AuthCallbackPage() {
       isActive = false
       subscription.unsubscribe()
     }
-  }, [navigate, searchParams, urlError])
+  }, [navigate, redirectTarget, searchParams, urlError])
 
   const handlePasswordReset = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -142,19 +150,21 @@ export function AuthCallbackPage() {
 
   if (status === 'recovery') {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white border-2 border-neutral-900 shadow-hard p-6 space-y-4">
-          <h1 className="font-display text-xl font-black uppercase tracking-tight text-neutral-900">
-            Atur Kata Sandi Baru
-          </h1>
-          <p className="text-xs text-neutral-600">
-            Masukkan kata sandi baru minimal 8 karakter untuk akun KotaU Anda.
-          </p>
+      <div className="min-h-screen bg-surface flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md bg-surface-card border border-stone-200 rounded-2xl shadow-sm p-6 sm:p-7 space-y-4">
+          <div>
+            <h1 className="font-display text-2xl font-semibold text-stone-900">
+              Atur kata sandi baru
+            </h1>
+            <p className="text-xs text-stone-500 mt-1">
+              Masukkan kata sandi baru minimal 8 karakter untuk akun KotaU Anda.
+            </p>
+          </div>
 
           {passwordError && (
             <div
               role="alert"
-              className="p-3 bg-bauhaus-red/10 border-2 border-bauhaus-red text-bauhaus-red text-xs font-bold"
+              className="p-3.5 rounded-xl bg-error-bg border border-error/20 text-error text-xs font-medium"
             >
               {passwordError}
             </div>
@@ -163,17 +173,17 @@ export function AuthCallbackPage() {
           <form onSubmit={handlePasswordReset} noValidate className="space-y-4">
             <Input
               id="recovery-password"
-              label="KATA SANDI BARU"
+              label="Kata sandi baru"
               type="password"
               autoComplete="new-password"
-              placeholder="Min. 8 karakter"
+              placeholder="Minimal 8 karakter"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
             />
             <Input
               id="recovery-confirm-password"
-              label="KONFIRMASI KATA SANDI"
+              label="Konfirmasi kata sandi"
               type="password"
               autoComplete="new-password"
               placeholder="Ulangi kata sandi baru"
@@ -183,9 +193,9 @@ export function AuthCallbackPage() {
             />
             <Button
               type="submit"
-              variant="secondary"
+              variant="primary"
               size="lg"
-              className="w-full uppercase tracking-widest"
+              className="w-full"
               isLoading={isUpdatingPassword}
             >
               Simpan Kata Sandi Baru
@@ -198,19 +208,22 @@ export function AuthCallbackPage() {
 
   if (status === 'error') {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white border-2 border-neutral-900 shadow-hard p-6 text-center space-y-4">
-          <h1 className="font-display text-xl font-black uppercase tracking-tight text-neutral-900">
-            Verifikasi Autentikasi Gagal
+      <div className="min-h-screen bg-surface flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md bg-surface-card border border-stone-200 rounded-2xl shadow-sm p-6 sm:p-7 text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-error-bg text-error flex items-center justify-center mx-auto">
+            <AlertCircle size={22} strokeWidth={1.75} />
+          </div>
+          <h1 className="text-lg font-semibold text-stone-900">
+            Verifikasi autentikasi gagal
           </h1>
-          <p className="text-xs text-neutral-700 leading-relaxed">
+          <p className="text-sm text-stone-600 leading-relaxed">
             {errorMessage ?? 'Tautan tidak valid atau sudah kedaluwarsa.'}
           </p>
           <Link
             to="/auth"
-            className="inline-flex items-center justify-center px-6 h-[40px] bg-primary-700 hover:bg-primary-600 text-neutral-0 font-bold text-xs uppercase tracking-wider border border-neutral-900 shadow-hard-sm transition-colors"
+            className="inline-flex items-center justify-center px-5 h-10 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm shadow-xs transition-colors"
           >
-            Kembali ke Halaman Masuk
+            Kembali ke halaman masuk
           </Link>
         </div>
       </div>
@@ -218,15 +231,15 @@ export function AuthCallbackPage() {
   }
 
   return (
-    <div className="min-h-[50vh] flex items-center justify-center">
-      <div className="text-center">
-        <div
-          className="mx-auto mb-4 h-8 w-8 animate-spin border-4 border-neutral-900 border-t-bauhaus-yellow shadow-hard-sm"
+    <div className="min-h-screen bg-surface flex items-center justify-center px-4">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Loader2
+          className="h-7 w-7 animate-spin text-primary-600"
           role="status"
           aria-label="Memproses autentikasi..."
         />
-        <p className="text-xs font-black text-neutral-900 uppercase tracking-wider">
-          Memproses autentikasi...
+        <p className="text-sm font-medium text-stone-600">
+          Memproses verifikasi akun...
         </p>
       </div>
     </div>

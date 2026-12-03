@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '@/features/auth/useAuth'
 import { loginSchema, mapAuthErrorMessage } from '@/lib/api/auth'
-import { Input } from '@/components/ui/Input'
-import { Button } from '@/components/ui/Button'
+import { Input, Button } from '@/components/ui'
 
 interface LoginFormProps {
   onSuccess?: () => void
@@ -22,7 +21,10 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
 
     const validation = loginSchema.safeParse({ email, password })
     if (!validation.success) {
-      setError(validation.error.issues[0]?.message ?? 'Periksa kembali email dan kata sandi Anda.')
+      setError(
+        validation.error.issues[0]?.message ??
+          'Periksa kembali email dan kata sandi Anda.'
+      )
       return
     }
 
@@ -42,7 +44,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       {error && (
         <div
           role="alert"
-          className="p-3 mb-4 bg-bauhaus-red/10 border-2 border-bauhaus-red text-bauhaus-red text-xs font-bold tracking-wide"
+          className="p-3.5 mb-4 rounded-xl bg-error-bg border border-error/20 text-error text-xs font-medium"
         >
           {error}
         </div>
@@ -51,7 +53,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
           id="login-email"
-          label="EMAIL"
+          label="Email"
           type="email"
           autoComplete="email"
           placeholder="nama@email.com"
@@ -62,10 +64,10 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
 
         <Input
           id="login-password"
-          label="KATA SANDI"
+          label="Kata sandi"
           type="password"
           autoComplete="current-password"
-          placeholder="Min. 8 karakter"
+          placeholder="Minimal 8 karakter"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -73,23 +75,23 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
 
         <Button
           type="submit"
-          variant="secondary"
+          variant="primary"
           size="lg"
-          className="w-full uppercase tracking-widest mt-2"
+          className="w-full mt-2"
           isLoading={isLoading}
           disabled={!email.trim() || !password}
         >
-          Masuk Sekarang
+          Masuk
         </Button>
       </form>
 
       {onSwitchToRegister && (
-        <p className="mt-5 text-center text-xs font-bold text-neutral-600 uppercase tracking-wider">
+        <p className="mt-5 text-center text-xs text-stone-500">
           Belum punya akun?{' '}
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="font-black text-bauhaus-blue hover:text-bauhaus-red underline cursor-pointer"
+            className="font-semibold text-primary-600 hover:text-primary-700 hover:underline cursor-pointer"
           >
             Daftar di sini
           </button>
