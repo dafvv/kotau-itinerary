@@ -1,8 +1,7 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { POIMarker } from '@/types/poi'
 import type { LatLng } from '@/types/geo'
-import { MapContext, type MapLayoutMode } from './useMapContext'
+import { MapContext, type MapLayoutMode, type MapMobileView } from './useMapContext'
 
 const DEFAULT_CENTER: LatLng = { lat: -7.7956, lng: 110.3695 }
 
@@ -13,6 +12,8 @@ export function MapProvider({ children }: { children: ReactNode }) {
   const [selectedPOI, setSelectedPOI] = useState<POIMarker | null>(null)
   const [routePoints, setRoutePoints] = useState<LatLng[]>([])
   const [layoutMode, setLayoutMode] = useState<MapLayoutMode>('fullscreen')
+  const [mobileView, setMobileView] = useState<MapMobileView>('panel')
+  const [numberedMarkers, setNumberedMarkers] = useState(false)
 
   return (
     <MapContext.Provider
@@ -29,6 +30,10 @@ export function MapProvider({ children }: { children: ReactNode }) {
         setRoutePoints,
         layoutMode,
         setLayoutMode,
+        mobileView,
+        setMobileView,
+        numberedMarkers,
+        setNumberedMarkers,
       }}
     >
       {children}

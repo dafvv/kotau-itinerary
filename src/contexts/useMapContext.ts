@@ -3,6 +3,7 @@ import type { POIMarker } from '@/types/poi'
 import type { LatLng } from '@/types/geo'
 
 export type MapLayoutMode = 'fullscreen' | 'sidebar'
+export type MapMobileView = 'panel' | 'map'
 
 export interface MapContextState {
   pois: POIMarker[]
@@ -17,6 +18,10 @@ export interface MapContextState {
   setRoutePoints: (points: LatLng[]) => void
   layoutMode: MapLayoutMode
   setLayoutMode: (mode: MapLayoutMode) => void
+  mobileView: MapMobileView
+  setMobileView: (view: MapMobileView) => void
+  numberedMarkers: boolean
+  setNumberedMarkers: (enabled: boolean) => void
 }
 
 export const MapContext = createContext<MapContextState | null>(null)

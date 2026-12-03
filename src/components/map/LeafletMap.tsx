@@ -5,19 +5,27 @@ import { POI_CATEGORY_COLORS } from '@/types/poi'
 import { MapContainer, TileLayer, Marker, Popup, useMap, ZoomControl, Polyline } from 'react-leaflet'
 import { divIcon, type Map } from 'leaflet'
 import L from 'leaflet'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
+import { Layers } from 'lucide-react'
 import { POIPopup } from './POIPopup'
 
 // Override Leaflet's default image path to prevent remote network requests
 L.Icon.Default.imagePath = '/assets/leaflet/images/'
+
+type BasemapStyle = 'voyager' | 'positron'
+
+const TILE_URLS: Record<BasemapStyle, string> = {
+  voyager: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+  positron: 'https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png',
+}
 
 interface LeafletMapProps {
   /** Array of POI markers to render on the map */
   pois: POIMarker[]
   /** Currently selected POI to focus on */
   selectedPOI?: POIMarker | null
-  /** Initial map center — defaults to central Indonesia */
+  /** Initial map center — defaults to Yogyakarta */
   center?: LatLng
   /** Initial zoom level */
   zoom?: number
@@ -27,6 +35,7 @@ interface LeafletMapProps {
   /** Expose the Leaflet map instance to parent */
   mapRef?: RefObject<Map | null>
   routePoints?: LatLng[]
+  numberedMarkers?: boolean
   className?: string
 }
 
@@ -42,87 +51,133 @@ export function LeafletMap({
   onPOIClick,
   mapRef,
   routePoints,
+  numberedMarkers = false,
   className = '',
 }: LeafletMapProps) {
+  const [basemap, setBasemap] = useState<BasemapStyle>('voyager')
+
   return (
-    <MapContainer
-      center={[center.lat, center.lng]}
-      zoom={zoom}
-      style={{ height, width: '100%' }}
-      className={`rounded-[--radius-inner] ${className}`}
-      zoomControl={false}
-    >
-      <ZoomControl position="bottomright" />
-      {/* MapRef injector — exposes Leaflet Map instance to parent */}
-      {mapRef && <MapRefSetter mapRef={mapRef} />}
-      <MapFlyToSelected selectedPOI={selectedPOI} />
+    <div className={`relative w-full h-full ${className}`} style={height !== '100%' ? { height } : undefined}>
+      {/* Basemap style toggle */}
+      <div className="absolute top-3 right-3 z-[400]">
+        <button
+          type="button"
+          onClick={() => setBasemap((prev) => (prev === 'voyager' ? 'positron' : 'voyager'))}
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/95 backdrop-blur-sm border border-stone-200 shadow-sm text-xs font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 transition-colors cursor-pointer"
+          title="Ganti gaya peta"
+        >
+          <Layers size={14} strokeWidth={1.75} className="text-primary-600" />
+          <span>{basemap === 'voyager' ? 'Voyager' : 'Minimal'}</span>
+        </button>
+      </div>
 
-      {}
-      {routePoints && routePoints.length > 1 && (
-        <Polyline
-          positions={routePoints.map(p => [p.lat, p.lng])}
-          pathOptions={{ color: '#0055C0', weight: 4, opacity: 0.7, dashArray: '8, 8' }}
-        />
-      )}
+      <MapContainer
+        center={[center.lat, center.lng]}
+        zoom={zoom}
+        style={{ height: '100%', width: '100%' }}
+        zoomControl={false}
+      >
+        <ZoomControl position="bottomright" />
+        <MapResizeObserver />
+        {mapRef && <MapRefSetter mapRef={mapRef} />}
+        <MapFlyToSelected selectedPOI={selectedPOI} />
 
-      {/* OpenStreetMap tiles */}
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a> contributors'
-        maxZoom={19}
-      />
-
-      {}
-      {pois.map((poi) => {
-        const latLng = parsePostGISPoint(poi.location)
-        const color = POI_CATEGORY_COLORS[poi.category]
-        const icon = createPOIIcon(color)
-
-        return (
-          <Marker
-            key={poi.id}
-            position={[latLng.lat, latLng.lng]}
-            icon={icon}
-            eventHandlers={{
-              click: () => onPOIClick?.(poi),
+        {routePoints && routePoints.length > 1 && (
+          <Polyline
+            positions={routePoints.map((p) => [p.lat, p.lng])}
+            pathOptions={{
+              color: '#0F6B5B',
+              weight: 3.5,
+              opacity: 0.85,
+              lineJoin: 'round',
+              lineCap: 'round',
             }}
-          >
-            <Popup
-              closeButton={false}
-              className="kotau-popup"
-              maxWidth={280}
+          />
+        )}
+
+        <TileLayer
+          url={TILE_URLS[basemap]}
+          subdomains="abcd"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" rel="noopener noreferrer" target="_blank">CARTO</a>'
+          maxZoom={19}
+        />
+
+        {pois.map((poi, idx) => {
+          const latLng = parsePostGISPoint(poi.location)
+          const color = POI_CATEGORY_COLORS[poi.category]
+          const isSelected = selectedPOI?.id === poi.id
+          const icon = createPOIIcon(
+            color,
+            isSelected,
+            numberedMarkers ? idx + 1 : undefined
+          )
+
+          return (
+            <Marker
+              key={poi.id}
+              position={[latLng.lat, latLng.lng]}
+              icon={icon}
+              zIndexOffset={isSelected ? 500 : 0}
+              eventHandlers={{
+                click: () => onPOIClick?.(poi),
+              }}
             >
-              <POIPopup poi={poi} />
-            </Popup>
-          </Marker>
-        )
-      })}
-    </MapContainer>
+              <Popup closeButton={false} className="kotau-popup" maxWidth={260}>
+                <POIPopup poi={poi} onSelectDetail={onPOIClick} />
+              </Popup>
+            </Marker>
+          )
+        })}
+      </MapContainer>
+    </div>
   )
 }
 
-function createPOIIcon(color: string) {
+function createPOIIcon(color: string, isSelected: boolean, stopNumber?: number) {
+  const scale = isSelected ? 1.18 : 1
+  const width = Math.round(30 * scale)
+  const height = Math.round(38 * scale)
+
+  const innerContent =
+    stopNumber !== undefined
+      ? `<text x="15" y="18.5" text-anchor="middle" fill="white" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">${stopNumber}</text>`
+      : `<circle cx="15" cy="14.5" r="5" fill="white" opacity="0.95"/>`
+
   const svg = `
-    <svg width="32" height="40" viewBox="0 0 32 40" xmlns="http://www.w3.org/2000/svg">
-      <filter id="shadow" x="-20%" y="-10%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="${color}" flood-opacity="0.35"/>
-      </filter>
+    <svg width="${width}" height="${height}" viewBox="0 0 30 38" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 6px rgba(28, 27, 24, 0.22)); overflow: visible;">
       <path
-        d="M16 0C7.164 0 0 7.164 0 16c0 11 16 24 16 24s16-13 16-24C32 7.164 24.836 0 16 0z"
+        d="M15 1.5C7.544 1.5 1.5 7.544 1.5 15c0 9.6 13.5 21 13.5 21s13.5-11.4 13.5-21C28.5 7.544 22.456 1.5 15 1.5z"
         fill="${color}"
-        filter="url(#shadow)"
+        stroke="#FFFFFF"
+        stroke-width="2"
       />
-      <circle cx="16" cy="15" r="6" fill="white" opacity="0.9"/>
+      ${innerContent}
     </svg>
   `
 
   return divIcon({
     html: svg,
     className: '',
-    iconSize: [32, 40],
-    iconAnchor: [16, 40],
-    popupAnchor: [0, -40],
+    iconSize: [width, height],
+    iconAnchor: [Math.round(width / 2), height],
+    popupAnchor: [0, -height + 4],
   })
+}
+
+/** Keeps Leaflet canvas sized cleanly when layout panes toggle on mobile or resize */
+function MapResizeObserver() {
+  const map = useMap()
+
+  useEffect(() => {
+    const container = map.getContainer()
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ animate: false })
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [map])
+
+  return null
 }
 
 /** Internal component to forward the Leaflet Map instance via ref */
@@ -146,7 +201,7 @@ function MapFlyToSelected({ selectedPOI }: { selectedPOI?: POIMarker | null }) {
   useEffect(() => {
     if (selectedPOI) {
       const latLng = parsePostGISPoint(selectedPOI.location)
-      map.flyTo([latLng.lat, latLng.lng], 16, { duration: 1.2 })
+      map.flyTo([latLng.lat, latLng.lng], Math.max(map.getZoom(), 15), { duration: 0.9 })
     }
   }, [selectedPOI, map])
 
