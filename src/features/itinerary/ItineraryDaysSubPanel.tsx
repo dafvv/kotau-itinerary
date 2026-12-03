@@ -1,13 +1,40 @@
 import { useState } from 'react'
-import type { Itinerary, ItineraryDay, ItineraryItem } from '@/types/itinerary'
-import { Bike, Bus, Car, ChevronDown, ChevronUp, Clock, Footprints, Landmark, Train } from 'lucide-react'
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
-import type { DragEndEvent } from '@dnd-kit/core'
-import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import {
+  Bike,
+  Bus,
+  Car,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Footprints,
+  GripVertical,
+  Landmark,
+  Plus,
+  Train,
+  Trash2,
+} from 'lucide-react'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import type { Itinerary, ItineraryDay, ItineraryItem, MobilityMode } from '@/types/itinerary'
+import { handleImageError } from '@/lib/imageFallback'
+import { Button } from '@/components/ui'
 import { SortableItem } from './SortableItem'
 
 interface ItineraryDaysSubPanelProps {
   itinerary: Itinerary
+  isReadOnly?: boolean
   onAddDay: () => void
   onOpenAddPOIModal: (dayId: string) => void
   onRemoveItem: (dayId: string, itemId: string) => void
@@ -17,14 +44,30 @@ interface ItineraryDaysSubPanelProps {
   onCycleTransitMode: (dayId: string, itemId: string) => void
 }
 
+const TRANSIT_META: Record<MobilityMode, { label: string; icon: typeof Car }> = {
+  car: { label: 'Mobil', icon: Car },
+  rental: { label: 'Rental', icon: Car },
+  motorcycle: { label: 'Motor', icon: Bike },
+  bicycle: { label: 'Sepeda', icon: Bike },
+  ojek: { label: 'Ojek', icon: Bike },
+  taxi: { label: 'Taksi', icon: Car },
+  walking: { label: 'Jalan kaki', icon: Footprints },
+  angkot: { label: 'Angkot', icon: Bus },
+  bus: { label: 'Bus', icon: Bus },
+  train: { label: 'Kereta', icon: Train },
+  ferry: { label: 'Feri', icon: Bus },
+}
+
 export function ItineraryDaysSubPanel({
   itinerary,
+  isReadOnly = false,
   onAddDay,
   onOpenAddPOIModal,
   onRemoveItem,
   onMoveItem,
   onReorderItem,
-  onCycleTransitMode
+  onUpdateItemDetails,
+  onCycleTransitMode,
 }: ItineraryDaysSubPanelProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -34,74 +77,85 @@ export function ItineraryDaysSubPanel({
   const [expandedDayId, setExpandedDayId] = useState<string>(
     itinerary.days?.[0]?.id || ''
   )
+  const [editingItemId, setEditingItemId] = useState<string | null>(null)
 
   const toggleExpand = (dayId: string) => {
     setExpandedDayId((prev) => (prev === dayId ? '' : dayId))
   }
 
+  const totalStops =
+    itinerary.days?.reduce((acc, d) => acc + (d.items?.length ?? 0), 0) ?? 0
+
   return (
-    <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-neutral-100">
-      {/* Header with Add Day Button */}
-      <div className="flex items-center justify-between pb-3 border-b-2 border-neutral-900">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-surface">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-black uppercase tracking-tight text-neutral-900">
-            Susunan Perjalanan
-          </h2>
-          <p className="text-xs font-bold text-neutral-600 uppercase tracking-wider mt-0.5">
-            {itinerary.days?.length || 1} Hari • {itinerary.days?.reduce((acc, d) => acc + d.items.length, 0)} Stops
+          <h2 className="text-base font-semibold text-stone-900">Rute Harian</h2>
+          <p className="text-xs text-stone-500 mt-0.5">
+            {itinerary.days?.length || 0} Hari • {totalStops} Destinasi
           </p>
         </div>
 
-        <button
-          onClick={onAddDay}
-          className="h-[34px] px-3.5 bg-bauhaus-yellow hover:bg-bauhaus-yellow/90 text-neutral-900 border-2 border-neutral-900 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all rounded-none"
-        >
-          <span>+</span> Tambah Hari
-        </button>
+        {!isReadOnly && (
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<Plus size={14} strokeWidth={2} />}
+            onClick={onAddDay}
+          >
+            Tambah Hari
+          </Button>
+        )}
       </div>
 
-      {/* Days Accordion List */}
+      {/* Days Accordion */}
       <div className="space-y-3">
         {itinerary.days?.map((day: ItineraryDay) => {
           const isExpanded = expandedDayId === day.id
 
           return (
-            <div key={day.id} className="bg-white border-2 border-neutral-900 shadow-hard-sm rounded-none">
-              {/* Day Header (Figma 37:246 & 37:249) */}
+            <div
+              key={day.id}
+              className="bg-surface-card border border-stone-200 rounded-2xl shadow-xs overflow-hidden"
+            >
               <button
                 type="button"
                 onClick={() => toggleExpand(day.id)}
-                className={`w-full h-[46px] px-4 flex items-center justify-between cursor-pointer text-left transition-all ${
+                className={`w-full px-4 py-3.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
                   isExpanded
-                    ? 'bg-bauhaus-yellow border-b-2 border-neutral-900 text-neutral-900 font-black'
-                    : 'bg-white text-neutral-900 hover:bg-neutral-50 font-bold'
+                    ? 'bg-primary-50/70 border-b border-stone-200 text-stone-900'
+                    : 'bg-surface-card text-stone-900 hover:bg-stone-50'
                 }`}
               >
-                <div className="flex items-center gap-2 truncate">
-                  <span className="text-xs uppercase tracking-wider font-black">
-                    Hari {day.day_number} — {day.title || `Destinasi Hari ${day.day_number}`}
+                <div className="min-w-0 pr-3">
+                  <span className="text-sm font-semibold text-stone-900 truncate block">
+                    Hari {day.day_number} — {day.title || `Rencana Hari ${day.day_number}`}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider shrink-0">
-                  <span>{day.items.length} Stops</span>
-                  <span>{isExpanded ? '▴' : '▾'}</span>
+                <div className="flex items-center gap-2 text-xs text-stone-500 shrink-0">
+                  <span>{day.items.length} Tempat</span>
+                  {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </div>
               </button>
 
-              {/* Day Content (Expanded) */}
               {isExpanded && (
-                <div className="p-3 space-y-3 bg-white">
+                <div className="p-3.5 space-y-3">
                   {day.items.length === 0 ? (
-                    <div className="p-5 text-center border-2 border-dashed border-neutral-900 bg-neutral-50">
-                      <p className="text-xs font-bold text-neutral-600 uppercase tracking-wider mb-3">
+                    <div className="p-6 text-center rounded-xl border border-dashed border-stone-300 bg-surface">
+                      <p className="text-xs text-stone-500 mb-3">
                         Belum ada destinasi di hari ini.
                       </p>
-                      <button
-                        onClick={() => onOpenAddPOIModal(day.id)}
-                        className="px-4 py-2 bg-bauhaus-blue text-white text-xs font-black uppercase tracking-widest border-2 border-neutral-900 shadow-hard-sm hover:bg-bauhaus-blue/90 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none cursor-pointer rounded-none"
-                      >
-                        + Tambah Destinasi Pertama
-                      </button>
+                      {!isReadOnly && (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          leftIcon={<Plus size={14} strokeWidth={2} />}
+                          onClick={() => onOpenAddPOIModal(day.id)}
+                        >
+                          Tambah Tempat
+                        </Button>
+                      )}
                     </div>
                   ) : (
                     <DndContext
@@ -114,123 +168,220 @@ export function ItineraryDaysSubPanel({
                         }
                       }}
                     >
-                      <SortableContext items={day.items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+                      <SortableContext
+                        items={day.items.map((i) => i.id)}
+                        strategy={verticalListSortingStrategy}
+                      >
                         {day.items.map((item: ItineraryItem, itemIdx: number) => {
-                          const coverUrl =
-                            item.poi_snapshot?.cover_image_url ||
-                            (item.poi_id && /^[0-9a-f-]{36}$/i.test(item.poi_id)
-                              ? `https://klncaeynmhvbiolugbft.supabase.co/storage/v1/object/public/pois/${item.poi_id}.jpg`
-                              : null)
-
-                          const transitMode = item.transit_to_next?.mode || 'rental'
-                          const transitModes: Record<string, { label: string; icon: any }> = {
-                            rental: { label: 'Mobil', icon: Car },
-                            motor: { label: 'Motor', icon: Bike },
-                            walking: { label: 'Jalan', icon: Footprints },
-                            angkot: { label: 'Angkot', icon: Car },
-                            bus: { label: 'Bus', icon: Bus },
-                            train: { label: 'Kereta', icon: Train }
-                          }
-                          const CurrentTransitIcon = (transitModes[transitMode] || transitModes.rental).icon
-                          const currentTransitLabel = (transitModes[transitMode] || transitModes.rental).label
+                          const coverUrl = item.poi_snapshot?.cover_image_url || null
+                          const transitMode: MobilityMode =
+                            item.transit_to_next?.mode ?? 'car'
+                          const transitMeta = TRANSIT_META[transitMode] ?? TRANSIT_META.car
+                          const CurrentTransitIcon = transitMeta.icon
+                          const isEditingItem = editingItemId === item.id
 
                           return (
-                            <SortableItem key={item.id} id={item.id}>
+                            <SortableItem key={item.id} id={item.id} disabled={isReadOnly}>
                               {(listeners, attributes) => (
                                 <div className="relative">
                                   {/* Stop Card */}
-                                  <div className="bg-neutral-50 border-2 border-neutral-900 p-3 flex gap-3 shadow-hard-sm relative group">
-                                    {/* Drag handle & Move tools */}
-                                    <div className="flex flex-col items-center justify-between shrink-0 py-1 text-neutral-500">
-                                      <span
-                                        className="text-xs select-none cursor-grab font-black"
-                                        title="Drag to reorder"
-                                        {...attributes}
-                                        {...listeners}
-                                      >
-                                        ⋮⋮
-                                      </span>
-                                      <div className="flex flex-col gap-0.5 mt-1">
-                                        {itemIdx > 0 && (
+                                  <div className="bg-surface border border-stone-200 rounded-xl p-3 flex gap-3 hover:border-stone-300 transition-colors">
+                                    {/* Drag handle & Move buttons */}
+                                    {!isReadOnly && (
+                                      <div className="flex flex-col items-center justify-between shrink-0 py-0.5 text-stone-400">
+                                        <button
+                                          type="button"
+                                          className="cursor-grab active:cursor-grabbing hover:text-stone-700 p-0.5"
+                                          title="Seret untuk urutkan"
+                                          aria-label="Seret untuk urutkan"
+                                          {...attributes}
+                                          {...listeners}
+                                        >
+                                          <GripVertical size={15} strokeWidth={1.75} />
+                                        </button>
+
+                                        <div className="flex flex-col gap-0.5">
+                                          {itemIdx > 0 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => onMoveItem(day.id, item.id, 'up')}
+                                              className="text-stone-500 hover:text-primary-600 cursor-pointer p-0.5"
+                                              title="Geser ke atas"
+                                              aria-label="Geser ke atas"
+                                            >
+                                              <ChevronUp size={14} strokeWidth={2} />
+                                            </button>
+                                          )}
+                                          {itemIdx < day.items.length - 1 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => onMoveItem(day.id, item.id, 'down')}
+                                              className="text-stone-500 hover:text-primary-600 cursor-pointer p-0.5"
+                                              title="Geser ke bawah"
+                                              aria-label="Geser ke bawah"
+                                            >
+                                              <ChevronDown size={14} strokeWidth={2} />
+                                            </button>
+                                          )}
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    {/* Number Badge */}
+                                    <div className="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                                      {itemIdx + 1}
+                                    </div>
+
+                                    {/* Main Details */}
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                      <h4 className="text-sm font-semibold text-stone-900 truncate">
+                                        {item.title}
+                                      </h4>
+                                      <p className="text-xs text-stone-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono">
+                                        <span className="inline-flex items-center gap-1">
+                                          <Clock size={12} strokeWidth={1.75} />
+                                          <span>{item.start_time || '09:00'} WIB</span>
+                                        </span>
+                                        <span>•</span>
+                                        <span>{item.duration_minutes ?? 60} mnt</span>
+                                        {item.poi_snapshot?.entrance_fee ? (
+                                          <>
+                                            <span>•</span>
+                                            <span className="text-primary-700 font-medium">
+                                              Rp {item.poi_snapshot.entrance_fee.toLocaleString('id-ID')}
+                                            </span>
+                                          </>
+                                        ) : null}
+                                      </p>
+
+                                      <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                                        {item.description ||
+                                          item.poi_snapshot?.description ||
+                                          'Destinasi pilihan pada rute perjalanan.'}
+                                      </p>
+
+                                      {!isReadOnly && (
+                                        <div className="pt-1">
                                           <button
-                                            onClick={() => onMoveItem(day.id, item.id, 'up')}
-                                            className="text-neutral-900 hover:text-bauhaus-blue cursor-pointer p-0.5"
-                                            title="Geser ke atas"
+                                            type="button"
+                                            onClick={() =>
+                                              setEditingItemId(isEditingItem ? null : item.id)
+                                            }
+                                            className="text-xs font-medium text-primary-600 hover:text-primary-700 cursor-pointer"
                                           >
-                                    <ChevronUp size={14} strokeWidth={2.5} />
-                                  </button>
-                                )}
-                                {itemIdx < day.items.length - 1 && (
-                                  <button
-                                    onClick={() => onMoveItem(day.id, item.id, 'down')}
-                                    className="text-neutral-900 hover:text-bauhaus-blue cursor-pointer p-0.5"
-                                    title="Geser ke bawah"
-                                  >
-                                    <ChevronDown size={14} strokeWidth={2.5} />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
+                                            {isEditingItem ? 'Tutup detail' : 'Ubah waktu & catatan'}
+                                          </button>
+                                        </div>
+                                      )}
 
-                            {/* Badge */}
-                            <div className="size-[24px] bg-bauhaus-blue border border-neutral-900 text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
-                              {itemIdx + 1}
-                            </div>
+                                      {isEditingItem && !isReadOnly && onUpdateItemDetails && (
+                                        <div className="mt-2 pt-2.5 border-t border-stone-200 grid grid-cols-2 gap-2.5">
+                                          <div>
+                                            <label className="text-[11px] font-medium text-stone-600 block mb-1">
+                                              Jam Mulai
+                                            </label>
+                                            <input
+                                              type="time"
+                                              value={item.start_time || '09:00'}
+                                              onChange={(e) =>
+                                                onUpdateItemDetails(day.id, item.id, {
+                                                  start_time: e.target.value,
+                                                })
+                                              }
+                                              className="w-full h-8 rounded-lg bg-white border border-stone-300 px-2 text-xs text-stone-900"
+                                            />
+                                          </div>
+                                          <div>
+                                            <label className="text-[11px] font-medium text-stone-600 block mb-1">
+                                              Durasi (menit)
+                                            </label>
+                                            <input
+                                              type="number"
+                                              min={15}
+                                              step={15}
+                                              value={item.duration_minutes ?? 60}
+                                              onChange={(e) =>
+                                                onUpdateItemDetails(day.id, item.id, {
+                                                  duration_minutes: Math.max(
+                                                    15,
+                                                    Number(e.target.value) || 60
+                                                  ),
+                                                })
+                                              }
+                                              className="w-full h-8 rounded-lg bg-white border border-stone-300 px-2 text-xs text-stone-900"
+                                            />
+                                          </div>
+                                          <div className="col-span-2">
+                                            <label className="text-[11px] font-medium text-stone-600 block mb-1">
+                                              Catatan
+                                            </label>
+                                            <input
+                                              type="text"
+                                              value={item.description || ''}
+                                              onChange={(e) =>
+                                                onUpdateItemDetails(day.id, item.id, {
+                                                  description: e.target.value,
+                                                })
+                                              }
+                                              placeholder="Catatan singkat kunjungan..."
+                                              className="w-full h-8 rounded-lg bg-white border border-stone-300 px-2.5 text-xs text-stone-900"
+                                            />
+                                          </div>
+                                        </div>
+                                      )}
+                                    </div>
 
-                            {/* Main Details */}
-                            <div className="min-w-0 flex-1">
-                              <h4 className="font-display font-black text-xs uppercase tracking-tight text-neutral-900 truncate mb-1">
-                                {item.title}
-                              </h4>
-                              <p className="text-[11px] font-bold text-neutral-600 mb-1 flex items-center gap-1.5 uppercase tracking-wider">
-                                <Clock size={12} strokeWidth={2.5} className="text-neutral-900" />
-                                <span>{item.start_time || '08:00'} WIB • Tiket: Rp{((item.poi_snapshot as any)?.entrance_fee || 20000).toLocaleString('id-ID')}</span>
-                              </p>
-                              <p className="text-xs text-neutral-700 line-clamp-2 leading-relaxed font-medium">
-                                {item.description || (item.poi_snapshot as any)?.description || 'Destinasi wisata terkurasi di rute perjalanan.'}
-                              </p>
-                            </div>
+                                    {/* Thumbnail & Delete */}
+                                    <div className="flex flex-col items-end justify-between shrink-0 gap-2">
+                                      <div className="w-14 h-14 rounded-xl bg-stone-100 border border-stone-200 overflow-hidden">
+                                        {coverUrl ? (
+                                          <img
+                                            src={coverUrl}
+                                            alt={item.title}
+                                            referrerPolicy="no-referrer"
+                                            onError={handleImageError}
+                                            className="w-full h-full object-cover"
+                                          />
+                                        ) : (
+                                          <div className="w-full h-full flex items-center justify-center text-stone-400">
+                                            <Landmark size={20} strokeWidth={1.75} />
+                                          </div>
+                                        )}
+                                      </div>
 
-                            {/* Thumbnail & Delete */}
-                            <div className="flex flex-col items-end justify-between shrink-0">
-                              <div className="size-[58px] bg-neutral-200 border-2 border-neutral-900 overflow-hidden shadow-hard-sm">
-                                {coverUrl ? (
-                                  <img
-                                    src={coverUrl}
-                                    alt={item.title}
-                                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"
-                                  />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-bauhaus-blue">
-                                    <Landmark size={22} strokeWidth={2} />
+                                      {!isReadOnly && (
+                                        <button
+                                          type="button"
+                                          onClick={() => onRemoveItem(day.id, item.id)}
+                                          className="inline-flex items-center gap-1 text-xs text-stone-400 hover:text-error cursor-pointer transition-colors"
+                                          title="Hapus titik"
+                                          aria-label={`Hapus ${item.title}`}
+                                        >
+                                          <Trash2 size={14} strokeWidth={1.75} />
+                                        </button>
+                                      )}
+                                    </div>
                                   </div>
-                                )}
-                              </div>
 
-                              <button
-                                onClick={() => onRemoveItem(day.id, item.id)}
-                                className="text-[10px] font-black text-bauhaus-red hover:underline cursor-pointer mt-2 uppercase tracking-wider"
-                                title="Hapus stop"
-                              >
-                                Hapus
-                              </button>
-                            </div>
-                          </div>
-
-                                  {/* Transit Connector Pill (Figma 37:261) */}
+                                  {/* Transit Connector Pill */}
                                   {itemIdx < day.items.length - 1 && (
-                                    <div className="flex items-center gap-2 my-2.5 pl-8">
-                                      <div className="h-4 w-[2px] bg-neutral-900 ml-2" />
+                                    <div className="flex items-center gap-2 my-2 pl-6">
+                                      <div className="h-4 w-px bg-stone-300 ml-2.5" />
                                       <button
                                         type="button"
+                                        disabled={isReadOnly}
                                         onClick={() => onCycleTransitMode(day.id, item.id)}
-                                        className="h-[30px] px-3 bg-white hover:bg-bauhaus-yellow border-2 border-neutral-900 text-xs font-black uppercase tracking-wider text-neutral-900 flex items-center gap-2 cursor-pointer transition-all shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px]"
-                                        title="Klik untuk mengubah moda transportasi"
+                                        className="h-7 px-3 rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-xs font-medium text-stone-600 inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-default"
+                                        title={
+                                          isReadOnly
+                                            ? transitMeta.label
+                                            : 'Klik untuk ubah moda transportasi'
+                                        }
                                       >
-                                        <CurrentTransitIcon size={14} strokeWidth={2.5} />
-                                        <span>{currentTransitLabel}</span>
-                                        <span>• {item.transit_to_next?.duration_minutes || 15} mnt</span>
-                                        <ChevronDown size={14} strokeWidth={2.5} className="text-neutral-900" />
+                                        <CurrentTransitIcon size={13} strokeWidth={1.75} className="text-primary-600" />
+                                        <span>{transitMeta.label}</span>
+                                        <span className="text-stone-400">•</span>
+                                        <span>{item.transit_to_next?.duration_minutes ?? 15} mnt</span>
                                       </button>
                                     </div>
                                   )}
@@ -243,15 +394,17 @@ export function ItineraryDaysSubPanel({
                     </DndContext>
                   )}
 
-                  {/* Add Destination to this Day Button */}
-                  <div className="pt-2">
-                    <button
+                  {!isReadOnly && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      leftIcon={<Plus size={14} strokeWidth={2} />}
                       onClick={() => onOpenAddPOIModal(day.id)}
-                      className="w-full h-[38px] bg-white hover:bg-neutral-100 border-2 border-neutral-900 text-xs font-black uppercase tracking-wider text-neutral-900 flex items-center justify-center gap-1.5 shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer rounded-none"
                     >
-                      + Tambah Destinasi ke Hari {day.day_number}
-                    </button>
-                  </div>
+                      Tambah Tempat ke Hari {day.day_number}
+                    </Button>
+                  )}
                 </div>
               )}
             </div>

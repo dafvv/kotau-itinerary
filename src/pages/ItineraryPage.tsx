@@ -1,40 +1,51 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { List, Map as MapIcon, Route } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Map } from 'lucide-react'
 import { useMapContext } from '@/contexts/useMapContext'
-import type { POIMarker } from '@/types/poi'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { fetchItineraries, saveItinerary } from '@/lib/api/itinerary'
+import { fetchItineraryById, saveItinerary } from '@/lib/api/itinerary'
 import { useItinerary } from '@/features/itinerary/useItinerary'
-import { POISearchSidebar } from '@/features/itinerary/POISearchSidebar'
-import { ExportModal } from '@/features/itinerary/ExportModal'
 import { parsePostGISPoint } from '@/types/geo'
-
-import { ItineraryBuilderNavRail, type ItineraryTab } from '@/features/itinerary/ItineraryBuilderNavRail'
+import type { POIMarker } from '@/types/poi'
 import { ItineraryBuilderTopBar } from '@/features/itinerary/ItineraryBuilderTopBar'
 import { ItineraryDaysSubPanel } from '@/features/itinerary/ItineraryDaysSubPanel'
 import { ItineraryBudgetSubPanel } from '@/features/itinerary/ItineraryBudgetSubPanel'
-import { ItineraryTitikSubPanel } from '@/features/itinerary/ItineraryTitikSubPanel'
-import { ItineraryCeritaSubPanel } from '@/features/itinerary/ItineraryCeritaSubPanel'
 import { ItinerarySettingsPopover } from '@/features/itinerary/ItinerarySettingsPopover'
+import { POISearchSidebar } from '@/features/itinerary/POISearchSidebar'
+import { ExportModal } from '@/features/itinerary/ExportModal'
+import { Card, EmptyState, ErrorState, PageLoading, useToast } from '@/components/ui'
+
+type WorkspaceTab = 'days' | 'budget' | 'info'
 
 export function ItineraryPage() {
+  const { id } = useParams<{ id: string }>()
   const { isAuthenticated, profile } = useAuth()
   const queryClient = useQueryClient()
-  const location = useLocation()
-  const navigate = useNavigate()
+  const { toast } = useToast()
 
-  // 1. Fetch user itineraries
-  const { data: initialItineraries = [], isLoading: isFetching } = useQuery({
-    queryKey: ['itineraries'],
-    queryFn: fetchItineraries,
-    enabled: isAuthenticated
+  const {
+    setPois,
+    setCenter,
+    setZoom,
+    setRoutePoints,
+    setLayoutMode,
+    setNumberedMarkers,
+    mobileView,
+    setMobileView,
+  } = useMapContext()
+
+  const {
+    data: fetchedItinerary,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ['itinerary', id],
+    queryFn: () => fetchItineraryById(id!),
+    enabled: !!id,
   })
 
-  const { setPois, setRoutePoints, setLayoutMode } = useMapContext()
-
-  // 2. Local active itinerary state & mutations
   const {
     itinerary,
     setItinerary,
@@ -45,338 +56,345 @@ export function ItineraryPage() {
     moveItem,
     reorderItem,
     updateItemDetails,
-    cycleTransitMode
+    cycleTransitMode,
   } = useItinerary(null)
+
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('days')
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [activeDayIdForAdding, setActiveDayIdForAdding] = useState<string | null>(null)
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+
+  const initializedIdRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    setLayoutMode('sidebar')
+    setNumberedMarkers(true)
+    return () => {
+      setLayoutMode('fullscreen')
+      setNumberedMarkers(false)
+      setRoutePoints([])
+    }
+  }, [setLayoutMode, setNumberedMarkers, setRoutePoints])
+
+  useEffect(() => {
+    if (!fetchedItinerary) return
+    if (initializedIdRef.current !== fetchedItinerary.id) {
+      setItinerary(fetchedItinerary)
+      initializedIdRef.current = fetchedItinerary.id
+      setHasUnsavedChanges(false)
+    }
+  }, [fetchedItinerary, setItinerary])
 
   const saveMutation = useMutation({
     mutationFn: saveItinerary,
     onSuccess: (saved) => {
       setItinerary(saved)
+      initializedIdRef.current = saved.id
+      setHasUnsavedChanges(false)
+      queryClient.invalidateQueries({ queryKey: ['itinerary', saved.id] })
       queryClient.invalidateQueries({ queryKey: ['itineraries'] })
-      alert('Itinerary berhasil disimpan!')
+      toast.success('Itinerary berhasil disimpan.')
     },
-    onError: (err: any) => {
-      alert(`Gagal menyimpan: ${err.message || 'Terjadi kesalahan'}`)
-    }
+    onError: (err: unknown) => {
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan itinerary.'
+      toast.error(msg)
+    },
   })
 
-  const [activeTab, setActiveTab] = useState<ItineraryTab>('itinerary')
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
-  const [activeDayIdForAdding, setActiveDayIdForAdding] = useState<string | null>(null)
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
-
-  const processedPoiRef = useRef<string | null>(null)
-  const isInitializedRef = useRef(false)
-
-  // Force sidebar layout on map when builder is mounted
+  // Sync markers and route polyline to MapContext
   useEffect(() => {
-    setLayoutMode('sidebar')
-    return () => {
-      setLayoutMode('fullscreen')
-    }
-  }, [setLayoutMode])
-
-  // Handle incoming POI added from ListingPage
-  useEffect(() => {
-    const state = location.state as { addPoi?: POIMarker; targetDayIndex?: number; timestamp?: number } | null
-    if (!state?.addPoi || !itinerary || !itinerary.days || itinerary.days.length === 0) return
-
-    const key = `${state.addPoi.id}-${state.targetDayIndex ?? 0}-${state.timestamp ?? ''}`
-    if (processedPoiRef.current === key) return
-
-    processedPoiRef.current = key
-    const targetDayIndex = state.targetDayIndex ?? 0
-    const day = itinerary.days[targetDayIndex] || itinerary.days[0]
-
-    addItemToDay(day.id, state.addPoi)
-    setActiveTab('itinerary')
-    navigate('.', { replace: true, state: {} })
-  }, [location.state, itinerary, addItemToDay, navigate])
-
-  // Sync initial fetch to local state ONLY ONCE upon load
-  useEffect(() => {
-    if (isInitializedRef.current || isFetching) return
-
-    if (initialItineraries?.[0]) {
-      setItinerary(initialItineraries[0])
-      isInitializedRef.current = true
-    } else {
-      setItinerary({
-        id: `it-${Date.now()}`,
-        creator_id: profile?.id || 'guest',
-        title: 'Magelang Heritage Trip',
-        description: 'Eksplorasi warisan budaya Magelang dan sekitarnya',
-        city: 'Magelang',
-        cities: ['Magelang'],
-        cover_image_url: 'https://images.unsplash.com/photo-1596402184320-417e7178b2cd?w=600&q=80',
-        visibility: 'view_only',
-        edit_token: null,
-        duration_days: 2,
-        tags: ['Heritage', 'Budaya'],
-        like_count: 24,
-        view_count: 140,
-        embedded_in_articles: [],
-        last_edited_at: new Date().toISOString(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        days: [
-          {
-            id: `day-1`,
-            itinerary_id: `it-${Date.now()}`,
-            day_number: 1,
-            title: 'Candi & Heritage (05 Sep)',
-            date: '2026-09-05',
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            route_line: null,
-            items: [
-              {
-                id: `item-1`,
-                day_id: `day-1`,
-                position: 1000,
-                poi_id: `poi-borobudur`,
-                title: 'Candi Borobudur',
-                category: 'destination',
-                description: null,
-                start_time: '07:00',
-                duration_minutes: 120,
-                transit_to_next: { mode: 'rental', duration_minutes: 15, listing_id: null, transport_route_id: null, notes: null },
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-                poi_snapshot: {
-                  id: 'poi-borobudur',
-                  name: 'Candi Borobudur',
-                  category: 'destination',
-                  location: { type: 'Point', coordinates: [110.2038, -7.6079] },
-                  entrance_fee: 50000,
-                  cover_image_url: 'https://images.unsplash.com/photo-1596402184320-417e7178b2cd?w=400&q=80'
-                }
-              },
-              {
-                id: `item-2`,
-                day_id: `day-1`,
-                position: 2000,
-                poi_id: `poi-kupat-tahu`,
-                title: 'Kupat Tahu Pak Slamet',
-                category: 'culinary',
-                description: null,
-                start_time: '12:00',
-                duration_minutes: 60,
-                transit_to_next: null,
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-                poi_snapshot: {
-                  id: 'poi-kupat-tahu',
-                  name: 'Kupat Tahu Pak Slamet',
-                  category: 'culinary',
-                  location: { type: 'Point', coordinates: [110.2185, -7.4728] },
-                  entrance_fee: 18000,
-                  cover_image_url: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&q=80'
-                }
-              }
-            ]
-          },
-          {
-            id: `day-2`,
-            itinerary_id: `it-${Date.now()}`,
-            day_number: 2,
-            title: 'Alam & Sunrise (06 Sep)',
-            date: '2026-09-06',
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            route_line: null,
-            items: [
-              {
-                id: `item-3`,
-                day_id: `day-2`,
-                position: 1000,
-                poi_id: `poi-punthuk-setumbu`,
-                title: 'Sunrise Punthuk Setumbu',
-                category: 'destination',
-                description: null,
-                start_time: '05:00',
-                duration_minutes: 90,
-                transit_to_next: { mode: 'rental', duration_minutes: 15, listing_id: null, transport_route_id: null, notes: null },
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-                poi_snapshot: {
-                  id: 'poi-punthuk-setumbu',
-                  name: 'Punthuk Setumbu',
-                  category: 'destination',
-                  location: { type: 'Point', coordinates: [110.1873, -7.6042] },
-                  entrance_fee: 20000,
-                  cover_image_url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400&q=80'
-                }
-              },
-              {
-                id: `item-4`,
-                day_id: `day-2`,
-                position: 2000,
-                poi_id: `poi-gereja-ayam`,
-                title: 'Gereja Ayam Bukit Rhema',
-                category: 'destination',
-                description: null,
-                start_time: '07:30',
-                duration_minutes: 60,
-                transit_to_next: null,
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-                poi_snapshot: {
-                  id: 'poi-gereja-ayam',
-                  name: 'Gereja Ayam Bukit Rhema',
-                  category: 'destination',
-                  location: { type: 'Point', coordinates: [110.1812, -7.6055] },
-                  entrance_fee: 25000,
-                  cover_image_url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&q=80'
-                }
-              }
-            ]
-          }
-        ]
-      })
-      isInitializedRef.current = true
-    }
-  }, [initialItineraries, isFetching, profile?.id, setItinerary])
-
-  // Sync POIs to map context
-  useEffect(() => {
-    if (itinerary) {
-      const markers: POIMarker[] = itinerary.days.flatMap((day) =>
-        day.items
-          .filter((item) => item.poi_snapshot)
-          .map((item) => ({
-            id: item.id,
-            name: item.poi_snapshot!.name,
-            category: item.poi_snapshot!.category,
-            location: item.poi_snapshot!.location,
-            rating: (item.poi_snapshot as any).rating || 4.8,
-            cover_image_url: item.poi_snapshot!.cover_image_url || null
-          }))
-      )
-      setPois(markers)
-      const routePts = markers.map((poi) => parsePostGISPoint(poi.location))
-      setRoutePoints(routePts)
-    } else {
+    if (!itinerary) {
       setPois([])
       setRoutePoints([])
+      return
     }
-  }, [itinerary, setPois, setRoutePoints])
 
-  const handleAddPOIToActiveDay = (poi: POIMarker) => {
-    if (!itinerary || !itinerary.days || itinerary.days.length === 0) return
-    const targetDayId = activeDayIdForAdding || itinerary.days[0].id
-    addItemToDay(targetDayId, poi)
-    setActiveDayIdForAdding(null)
-    setActiveTab('itinerary')
+    const markers: POIMarker[] = itinerary.days.flatMap((day) =>
+      day.items
+        .filter((item) => item.poi_snapshot)
+        .map((item) => ({
+          id: item.id,
+          name: item.poi_snapshot!.name,
+          category: item.poi_snapshot!.category,
+          location: item.poi_snapshot!.location,
+          rating: null,
+          cover_image_url: item.poi_snapshot!.cover_image_url ?? null,
+          entrance_fee: item.poi_snapshot!.entrance_fee ?? null,
+          description: item.poi_snapshot!.description ?? item.description ?? null,
+          city: itinerary.city,
+        }))
+    )
+
+    setPois(markers)
+    const pts = markers.map((poi) => parsePostGISPoint(poi.location))
+    setRoutePoints(pts)
+    if (pts.length > 0) {
+      setCenter(pts[0])
+      setZoom(13)
+    }
+  }, [itinerary, setPois, setRoutePoints, setCenter, setZoom])
+
+  if (isLoading) {
+    return (
+      <div className="w-full h-full bg-surface pointer-events-auto flex items-center justify-center">
+        <PageLoading label="Memuat itinerary..." />
+      </div>
+    )
   }
 
-  if (!isAuthenticated) {
+  if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4">
-        <div className="mb-4 size-16 bg-bauhaus-yellow border-2 border-neutral-900 shadow-hard-sm flex items-center justify-center text-neutral-900">
-          <Map size={32} strokeWidth={2.5} />
+      <div className="w-full h-full bg-surface pointer-events-auto flex items-center justify-center p-6">
+        <div className="max-w-md w-full">
+          <ErrorState
+            title="Gagal memuat itinerary"
+            message="Terjadi kesalahan saat mengambil rencana perjalanan ini."
+            onRetry={() => refetch()}
+          />
         </div>
-        <h1 className="font-display text-2xl font-black uppercase tracking-tight text-neutral-900 mb-2">
-          Itinerary Builder
-        </h1>
-        <p className="text-neutral-600 max-w-md mb-6 text-xs font-bold uppercase tracking-wider">
-          Buat dan kelola itinerary perjalananmu secara visual dengan Bauhaus precision.
-        </p>
-        <Link
-          to="/auth"
-          className="px-6 py-3 bg-bauhaus-red text-white font-black text-xs uppercase tracking-widest border-2 border-neutral-900 shadow-hard hover:bg-bauhaus-red/90 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all rounded-none"
-        >
-          Masuk / Daftar
-        </Link>
       </div>
     )
   }
 
-  if (isFetching || !itinerary) {
+  if (!itinerary) {
     return (
-      <div className="flex items-center justify-center min-h-[70vh]">
-        <div className="h-8 w-8 animate-spin border-4 border-neutral-900 border-t-bauhaus-yellow shadow-hard-sm" />
+      <div className="w-full h-full bg-surface pointer-events-auto flex items-center justify-center p-6">
+        <div className="max-w-md w-full">
+          <EmptyState
+            icon={<Route size={22} strokeWidth={1.75} />}
+            title="Itinerary tidak ditemukan"
+            description="Rencana perjalanan ini mungkin bersifat privat atau sudah dihapus."
+            action={
+              <Link
+                to="/trips"
+                className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors"
+              >
+                Kembali ke Rencana Saya
+              </Link>
+            }
+          />
+        </div>
       </div>
     )
+  }
+
+  const isOwner = Boolean(profile && itinerary.creator_id === profile.id)
+  const isReadOnly =
+    !isAuthenticated || (!isOwner && itinerary.visibility === 'view_only')
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      toast.success('Tautan itinerary disalin.')
+    } catch {
+      toast.info('Salin tautan dari bilah alamat browser.')
+    }
+  }
+
+  const markDirty = () => {
+    if (!isReadOnly) setHasUnsavedChanges(true)
   }
 
   return (
-    <div className="relative w-full h-full overflow-hidden flex flex-col pointer-events-auto">
-      <div className="h-full flex overflow-hidden pointer-events-auto">
-        {/* Left Modular Panel Container (Total Width: 480px + 10vw on Desktop) */}
-        <div className="w-full lg:w-[calc(480px+10vw)] h-full bg-white border-r-4 border-neutral-900 flex flex-col shrink-0 z-20 shadow-hard-8 pointer-events-auto">
-          {/* Top Bar for Builder */}
-          <ItineraryBuilderTopBar
-            title={itinerary.title}
-            onUpdateTitle={updateTitle}
-            onToggleSettings={() => setIsSettingsOpen(true)}
-            onSave={() => saveMutation.mutate(itinerary)}
-            isSaving={saveMutation.isPending}
+    <div className="relative w-full h-full flex pointer-events-none">
+      {/* Left Workspace Panel */}
+      <section
+        className={`pointer-events-auto w-full lg:w-[54%] lg:max-w-[760px] h-full bg-surface-card border-r border-stone-200 flex flex-col shrink-0 z-20 ${
+          mobileView === 'map' ? 'hidden lg:flex' : 'flex'
+        }`}
+      >
+        <ItineraryBuilderTopBar
+          title={itinerary.title}
+          visibility={itinerary.visibility}
+          isReadOnly={isReadOnly}
+          isSaving={saveMutation.isPending}
+          hasUnsavedChanges={hasUnsavedChanges}
+          onUpdateTitle={(t) => {
+            updateTitle(t)
+            markDirty()
+          }}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          onShare={handleShare}
+          onOpenExport={() => setIsExportModalOpen(true)}
+          onSave={() => saveMutation.mutate(itinerary)}
+        />
+
+        {/* Workspace Horizontal Tabs */}
+        <div className="px-4 sm:px-5 border-b border-stone-200 bg-surface-card flex items-center gap-1 shrink-0">
+          {(
+            [
+              { id: 'days', label: 'Rute Harian' },
+              { id: 'budget', label: 'Anggaran' },
+              { id: 'info', label: 'Info & Catatan' },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'border-primary-600 text-primary-700'
+                    : 'border-transparent text-stone-500 hover:text-stone-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Active Sub-Panel */}
+        {activeTab === 'days' && (
+          <ItineraryDaysSubPanel
+            itinerary={itinerary}
+            isReadOnly={isReadOnly}
+            onAddDay={() => {
+              addDay()
+              markDirty()
+            }}
+            onOpenAddPOIModal={(dayId) => setActiveDayIdForAdding(dayId)}
+            onRemoveItem={(dayId, itemId) => {
+              removeItemFromDay(dayId, itemId)
+              markDirty()
+            }}
+            onMoveItem={(dayId, itemId, dir) => {
+              moveItem(dayId, itemId, dir)
+              markDirty()
+            }}
+            onReorderItem={(dayId, activeId, overId) => {
+              reorderItem(dayId, activeId, overId)
+              markDirty()
+            }}
+            onUpdateItemDetails={(dayId, itemId, updates) => {
+              updateItemDetails(dayId, itemId, updates)
+              markDirty()
+            }}
+            onCycleTransitMode={(dayId, itemId) => {
+              cycleTransitMode(dayId, itemId)
+              markDirty()
+            }}
           />
+        )}
 
-          {/* Split: Nav Rail (84px) + Sub-Panel Content */}
-          <div className="flex-1 flex overflow-hidden">
-            {/* 84px Vertical Nav Rail */}
-            <ItineraryBuilderNavRail
-              activeTab={activeTab}
-              onSelectTab={setActiveTab}
-            />
+        {activeTab === 'budget' && <ItineraryBudgetSubPanel itinerary={itinerary} />}
 
-            {/* Sub-Panel Content Area */}
-            <div className="flex-1 flex flex-col overflow-hidden bg-neutral-100">
-              {activeTab === 'itinerary' && (
-                <ItineraryDaysSubPanel
-                  itinerary={itinerary}
-                  onAddDay={addDay}
-                  onOpenAddPOIModal={(dayId) => {
-                    setActiveDayIdForAdding(dayId)
-                    setActiveTab('titik')
+        {activeTab === 'info' && (
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-surface">
+            <Card padding="md" className="space-y-4">
+              <div>
+                <label
+                  htmlFor="info-city"
+                  className="text-xs font-medium text-stone-700 mb-1.5 block"
+                >
+                  Kota Tujuan
+                </label>
+                <input
+                  id="info-city"
+                  type="text"
+                  disabled={isReadOnly}
+                  value={itinerary.city}
+                  onChange={(e) => {
+                    setItinerary({
+                      ...itinerary,
+                      city: e.target.value,
+                      cities: e.target.value ? [e.target.value] : [],
+                    })
+                    markDirty()
                   }}
-                  onRemoveItem={removeItemFromDay}
-                  onMoveItem={moveItem}
-                  onReorderItem={reorderItem}
-                  onUpdateItemDetails={updateItemDetails}
-                  onCycleTransitMode={cycleTransitMode}
+                  className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 disabled:bg-stone-100 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15"
                 />
-              )}
+              </div>
 
-              {activeTab === 'budget' && (
-                <ItineraryBudgetSubPanel itinerary={itinerary} />
-              )}
-
-              {activeTab === 'titik' && (
-                <ItineraryTitikSubPanel onAddPOIToTrip={handleAddPOIToActiveDay} />
-              )}
-
-              {activeTab === 'cerita' && (
-                <ItineraryCeritaSubPanel
-                  onApplyRoute={(routeTitle) => {
-                    updateTitle(routeTitle)
-                    setActiveTab('itinerary')
+              <div>
+                <label
+                  htmlFor="info-description"
+                  className="text-xs font-medium text-stone-700 mb-1.5 block"
+                >
+                  Catatan & Deskripsi Perjalanan
+                </label>
+                <textarea
+                  id="info-description"
+                  rows={5}
+                  disabled={isReadOnly}
+                  value={itinerary.description ?? ''}
+                  onChange={(e) => {
+                    setItinerary({ ...itinerary, description: e.target.value })
+                    markDirty()
                   }}
+                  placeholder="Tulis catatan logistik, barang bawaan, atau ringkasan perjalanan..."
+                  className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 disabled:bg-stone-100 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
                 />
-              )}
-            </div>
+              </div>
+            </Card>
           </div>
+        )}
+      </section>
+
+      {/* Mobile View Switcher (Rute | Peta) */}
+      <div className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+        <div className="inline-flex items-center bg-white/95 backdrop-blur-md border border-stone-200 rounded-full p-1 shadow-md">
+          <button
+            type="button"
+            onClick={() => setMobileView('panel')}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+              mobileView === 'panel'
+                ? 'bg-primary-600 text-white'
+                : 'text-stone-700 hover:bg-stone-100'
+            }`}
+          >
+            <List size={14} strokeWidth={1.75} />
+            <span>Rute</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView('map')}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+              mobileView === 'map'
+                ? 'bg-primary-600 text-white'
+                : 'text-stone-700 hover:bg-stone-100'
+            }`}
+          >
+            <MapIcon size={14} strokeWidth={1.75} />
+            <span>Peta</span>
+          </button>
         </div>
       </div>
 
-      {/* Settings Popover */}
+      {/* Settings Modal */}
       <ItinerarySettingsPopover
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
+        city={itinerary.city}
+        description={itinerary.description ?? ''}
         visibility={itinerary.visibility}
-        onChangeVisibility={(vis) => setItinerary({ ...itinerary, visibility: vis })}
+        onChangeCity={(city) => {
+          setItinerary({ ...itinerary, city, cities: city ? [city] : [] })
+          markDirty()
+        }}
+        onChangeDescription={(description) => {
+          setItinerary({ ...itinerary, description })
+          markDirty()
+        }}
+        onChangeVisibility={(vis) => {
+          setItinerary({ ...itinerary, visibility: vis })
+          markDirty()
+        }}
       />
 
-      {/* POI Search Sidebar Drawer when explicitly triggered */}
+      {/* Add POI Modal */}
       <POISearchSidebar
-        isOpen={!!activeDayIdForAdding && activeTab !== 'titik'}
+        isOpen={!!activeDayIdForAdding}
         onClose={() => setActiveDayIdForAdding(null)}
         onSelectPOI={(poi) => {
           if (activeDayIdForAdding) {
             addItemToDay(activeDayIdForAdding, poi)
+            markDirty()
             setActiveDayIdForAdding(null)
+            toast.success(`"${poi.name}" ditambahkan ke rute.`)
           }
         }}
       />
