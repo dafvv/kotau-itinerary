@@ -12,11 +12,9 @@ import { AppShell } from '@/components/layout/AppShell'
 import { MapLayout } from '@/components/layout/MapLayout'
 import { AuthGuard } from '@/features/auth/AuthGuard'
 import { PageLoading } from '@/components/ui/PageLoading'
+import { HomePage } from '@/pages/HomePage'
 
 // Lazy-loaded page components
-const HomePage = lazy(() =>
-  import('@/pages/HomePage').then((m) => ({ default: m.HomePage }))
-)
 const ExplorePage = lazy(() =>
   import('@/pages/ExplorePage').then((m) => ({ default: m.ExplorePage }))
 )

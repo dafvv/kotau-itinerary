@@ -63,13 +63,14 @@ export function HomePage() {
 
   const featuredPois = pois.slice(0, 4)
   const featuredGuides = articles.slice(0, 3)
-  const secondaryPhoto =
-    pois.find((p) => p.cover_image_url && p.category === 'culinary')?.cover_image_url ||
-    pois[1]?.cover_image_url ||
-    borobudurImg
-  const tertiaryPhoto =
-    pois.find((p) => p.cover_image_url && p.id !== pois[1]?.id)?.cover_image_url ||
-    borobudurImg
+  const distinctPoiCovers = Array.from(
+    new Set(
+      pois
+        .map((p) => p.cover_image_url)
+        .filter((url): url is string => Boolean(url))
+    )
+  )
+  const hasCollagePhotos = distinctPoiCovers.length >= 2
 
   return (
     <div className="w-full bg-surface text-stone-900">
@@ -131,37 +132,47 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Right Editorial Photo Collage (3 images max) */}
+          {/* Right Editorial Photo Showcase (3-photo collage when distinct photos exist, otherwise single focal image) */}
           <div className="lg:col-span-6">
-            <div className="grid grid-cols-12 gap-3.5 items-stretch">
-              <div className="col-span-7 aspect-[4/5] rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
+            {hasCollagePhotos ? (
+              <div className="grid grid-cols-12 gap-3.5 items-stretch">
+                <div className="col-span-7 aspect-[4/5] rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
+                  <img
+                    src={borobudurImg}
+                    alt="Suasana destinasi dan kuliner Nusantara di KotaU"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="col-span-5 flex flex-col gap-3.5">
+                  <div className="flex-1 rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
+                    <img
+                      src={distinctPoiCovers[0]}
+                      alt="Destinasi wisata lokal Indonesia"
+                      referrerPolicy="no-referrer"
+                      onError={handleImageError}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
+                    <img
+                      src={distinctPoiCovers[1]}
+                      alt="Rekomendasi tempat pilihan KotaU"
+                      referrerPolicy="no-referrer"
+                      onError={handleImageError}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
                 <img
                   src={borobudurImg}
-                  alt="Pemandangan pagi Candi Borobudur di Jawa Tengah"
+                  alt="Suasana destinasi dan kuliner Nusantara di KotaU"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="col-span-5 flex flex-col gap-3.5">
-                <div className="flex-1 rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
-                  <img
-                    src={secondaryPhoto}
-                    alt="Kuliner dan suasana kota lokal Indonesia"
-                    referrerPolicy="no-referrer"
-                    onError={handleImageError}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex-1 rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
-                  <img
-                    src={tertiaryPhoto}
-                    alt="Destinasi wisata budaya dan alam Indonesia"
-                    referrerPolicy="no-referrer"
-                    onError={handleImageError}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </section>

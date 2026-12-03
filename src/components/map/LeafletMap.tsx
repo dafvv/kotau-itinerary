@@ -13,11 +13,21 @@ import { POIPopup } from './POIPopup'
 // Override Leaflet's default image path to prevent remote network requests
 L.Icon.Default.imagePath = '/assets/leaflet/images/'
 
-type BasemapStyle = 'voyager' | 'positron'
+type BasemapStyle = 'osm' | 'topo'
 
-const TILE_URLS: Record<BasemapStyle, string> = {
-  voyager: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  positron: 'https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png',
+const TILE_CONFIG: Record<BasemapStyle, { url: string; attribution: string; label: string }> = {
+  osm: {
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a> contributors',
+    label: 'Standar',
+  },
+  topo: {
+    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a> &copy; <a href="https://opentopomap.org" rel="noopener noreferrer" target="_blank">OpenTopoMap</a>',
+    label: 'Topografi',
+  },
 }
 
 interface LeafletMapProps {
@@ -54,7 +64,7 @@ export function LeafletMap({
   numberedMarkers = false,
   className = '',
 }: LeafletMapProps) {
-  const [basemap, setBasemap] = useState<BasemapStyle>('voyager')
+  const [basemap, setBasemap] = useState<BasemapStyle>('osm')
 
   return (
     <div className={`relative w-full h-full ${className}`} style={height !== '100%' ? { height } : undefined}>
@@ -62,12 +72,12 @@ export function LeafletMap({
       <div className="absolute top-3 right-3 z-[400]">
         <button
           type="button"
-          onClick={() => setBasemap((prev) => (prev === 'voyager' ? 'positron' : 'voyager'))}
+          onClick={() => setBasemap((prev) => (prev === 'osm' ? 'topo' : 'osm'))}
           className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/95 backdrop-blur-sm border border-stone-200 shadow-sm text-xs font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 transition-colors cursor-pointer"
           title="Ganti gaya peta"
         >
           <Layers size={14} strokeWidth={1.75} className="text-primary-600" />
-          <span>{basemap === 'voyager' ? 'Voyager' : 'Minimal'}</span>
+          <span>{TILE_CONFIG[basemap].label}</span>
         </button>
       </div>
 
@@ -96,10 +106,10 @@ export function LeafletMap({
         )}
 
         <TileLayer
-          url={TILE_URLS[basemap]}
-          subdomains="abcd"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" rel="noopener noreferrer" target="_blank">CARTO</a>'
-          maxZoom={19}
+          url={TILE_CONFIG[basemap].url}
+          subdomains="abc"
+          attribution={TILE_CONFIG[basemap].attribution}
+          maxZoom={basemap === 'topo' ? 17 : 19}
         />
 
         {pois.map((poi, idx) => {

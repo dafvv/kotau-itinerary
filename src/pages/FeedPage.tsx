@@ -139,7 +139,7 @@ export function FeedPage() {
               aria-label="Filter kota"
               value={cityFilter}
               onChange={(e) => setCityFilter(e.target.value)}
-              className="h-8 rounded-full bg-white border border-stone-200 px-3 text-xs font-medium text-stone-700 outline-none focus:border-primary-600 cursor-pointer"
+              className="h-9 leading-normal rounded-full bg-white border border-stone-200 px-3.5 text-xs font-medium text-stone-700 outline-none focus:border-primary-600 cursor-pointer"
             >
               <option value="">Semua Kota</option>
               {FEATURED_CITIES.map((city) => (

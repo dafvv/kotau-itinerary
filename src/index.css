@@ -157,6 +157,10 @@
     background-color: var(--color-surface-subtle) !important;
   }
 
+  .leaflet-tile-pane {
+    filter: saturate(0.88) contrast(0.96) brightness(1.02);
+  }
+
   .leaflet-popup-content-wrapper {
     border-radius: 12px !important;
     box-shadow: var(--shadow-md) !important;

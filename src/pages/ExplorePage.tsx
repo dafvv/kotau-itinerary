@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Compass, List, Map as MapIcon, MapPin, Search, Star, X } from 'lucide-react'
@@ -11,6 +11,8 @@ import { useMapContext } from '@/contexts/useMapContext'
 import { handleImageError, DEFAULT_IMAGE_FALLBACK } from '@/lib/imageFallback'
 import { Badge, CardSkeleton, EmptyState, ErrorState } from '@/components/ui'
 import { POIDetailDrawer } from '@/features/explore/POIDetailDrawer'
+
+const EMPTY_POIS: POIMarker[] = []
 
 const CATEGORIES: POICategory[] = [
   'destination',
@@ -48,7 +50,7 @@ export function ExplorePage() {
   } = useMapContext()
 
   const {
-    data: pois = [],
+    data: pois = EMPTY_POIS,
     isLoading,
     isError,
     refetch,
@@ -56,6 +58,8 @@ export function ExplorePage() {
     queryKey: ['explore-pois', debouncedSearch, selectedCategory],
     queryFn: () => fetchPOIs(debouncedSearch, selectedCategory),
   })
+
+  const prevPoiKeyRef = useRef<string | null>(null)
 
   // Configure split sidebar map layout while Explore is mounted
   useEffect(() => {
@@ -80,8 +84,12 @@ export function ExplorePage() {
     return pois.filter((p) => (p.city ?? '').toLowerCase() === selectedCity.toLowerCase())
   }, [pois, selectedCity])
 
-  // Sync filtered POIs to Leaflet map
+  // Sync filtered POIs to Leaflet map only when POI IDs change
   useEffect(() => {
+    const nextKey = filteredPois.map((p) => p.id).join(',')
+    if (prevPoiKeyRef.current === nextKey) return
+    prevPoiKeyRef.current = nextKey
+
     setPois(filteredPois)
     if (filteredPois.length > 0 && !poiParam && !selectedPOI) {
       const firstCoord = parsePostGISPoint(filteredPois[0].location)
@@ -163,7 +171,7 @@ export function ExplorePage() {
               </div>
 
               {/* Category Filter Pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setSelectedCategory(null)}
