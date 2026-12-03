@@ -16,7 +16,7 @@ export function Skeleton({ className = '' }: SkeletonProps) {
 export function CardSkeleton() {
   return (
     <div className="bg-surface-card border border-stone-200 rounded-2xl overflow-hidden shadow-xs">
-      <Skeleton className="h-40 w-full rounded-none" />
+      <div className="h-40 w-full bg-stone-200/70 animate-pulse" aria-hidden="true" />
       <div className="p-4 space-y-3">
         <Skeleton className="h-5 w-3/4" />
         <Skeleton className="h-4 w-1/2" />
