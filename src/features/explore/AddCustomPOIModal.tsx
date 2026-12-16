@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { MapPin, Upload, X } from 'lucide-react'
+import { AlertCircle, MapPin, Upload, X } from 'lucide-react'
 import { addCustomPOI } from '@/lib/api/poi'
 import { uploadImageToSupabase } from '@/lib/api/storage'
 import { useMapContext } from '@/contexts/useMapContext'
 import { toPostGISPoint } from '@/types/geo'
 import { POI_CATEGORY_LABELS, type POICategory, type POIMarker } from '@/types/poi'
-import { Button, Input, Modal, useToast } from '@/components/ui'
+import { Button, Input, Modal, Select, useToast } from '@/components/ui'
 
 interface AddCustomPOIModalProps {
   isOpen: boolean
@@ -41,6 +41,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
   const [lng, setLng] = useState(() => center.lng.toFixed(6))
   const [coverImageUrl, setCoverImageUrl] = useState('')
   const [isUploading, setIsUploading] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
 
   const resetForm = () => {
     setName('')
@@ -52,16 +53,27 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
     setLat(center.lat.toFixed(6))
     setLng(center.lng.toFixed(6))
     setCoverImageUrl('')
+    setFormError(null)
   }
+
+  const parsedLat = Number.parseFloat(lat)
+  const parsedLng = Number.parseFloat(lng)
+  const isLatValid = Number.isFinite(parsedLat) && parsedLat >= -90 && parsedLat <= 90
+  const isLngValid = Number.isFinite(parsedLng) && parsedLng >= -180 && parsedLng <= 180
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      const parsedLat = Number.parseFloat(lat)
-      const parsedLng = Number.parseFloat(lng)
-      if (!Number.isFinite(parsedLat) || parsedLat < -90 || parsedLat > 90) {
+      setFormError(null)
+      if (!name.trim()) {
+        throw new Error('Nama tempat wajib diisi.')
+      }
+      if (!city.trim()) {
+        throw new Error('Nama kota wajib diisi.')
+      }
+      if (!isLatValid) {
         throw new Error('Koordinat lintang (latitude) tidak valid.')
       }
-      if (!Number.isFinite(parsedLng) || parsedLng < -180 || parsedLng > 180) {
+      if (!isLngValid) {
         throw new Error('Koordinat bujur (longitude) tidak valid.')
       }
 
@@ -90,7 +102,9 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
       onClose()
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menambahkan tempat.')
+      const msg = err instanceof Error ? err.message : 'Gagal menambahkan tempat.'
+      setFormError(msg)
+      toast.error(msg)
     },
   })
 
@@ -126,43 +140,51 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
         }}
         className="space-y-4"
       >
+        {formError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-2xl bg-pastel-blush border border-pastel-blush-border px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
+          >
+            <AlertCircle size={15} strokeWidth={2} className="shrink-0 mt-0.5" />
+            <span>{formError}</span>
+          </div>
+        )}
+
         <Input
           id="custom-poi-name"
           label="Nama tempat"
           required
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            setName(e.target.value)
+            if (formError) setFormError(null)
+          }}
           placeholder="cth: Warung Kopi Klotok Kaliurang"
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label
-              htmlFor="custom-poi-category"
-              className="text-xs font-medium text-stone-700 mb-1.5 block"
-            >
-              Kategori
-            </label>
-            <select
-              id="custom-poi-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as POICategory)}
-              className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 cursor-pointer"
-            >
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {POI_CATEGORY_LABELS[cat]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            id="custom-poi-category"
+            label="Kategori"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as POICategory)}
+          >
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {POI_CATEGORY_LABELS[cat]}
+              </option>
+            ))}
+          </Select>
 
           <Input
             id="custom-poi-city"
             label="Kota"
             required
             value={city}
-            onChange={(e) => setCity(e.target.value)}
+            onChange={(e) => {
+              setCity(e.target.value)
+              if (formError) setFormError(null)
+            }}
             placeholder="cth: Yogyakarta"
           />
         </div>
@@ -187,21 +209,35 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
           />
         )}
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-stone-700">Koordinat Lokasi</span>
-            <button
+        <div className="rounded-2xl bg-surface-cream border border-ink-200/80 p-3.5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <span className="text-xs font-ui-round font-semibold text-ink-800 block">
+                Koordinat Lokasi
+              </span>
+              <span className="text-[11px] font-mono tabular-nums text-ink-500">
+                {isLatValid && isLngValid
+                  ? `${parsedLat.toFixed(5)}, ${parsedLng.toFixed(5)}`
+                  : 'Koordinat belum valid'}
+              </span>
+            </div>
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
+              pill
+              leftIcon={<MapPin size={12} strokeWidth={2} />}
               onClick={() => {
                 setLat(center.lat.toFixed(6))
                 setLng(center.lng.toFixed(6))
+                if (formError) setFormError(null)
               }}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700 cursor-pointer"
+              className="!h-8 !px-3 shrink-0"
             >
-              <MapPin size={12} strokeWidth={1.75} />
-              <span>Gunakan pusat peta</span>
-            </button>
+              Gunakan pusat peta
+            </Button>
           </div>
+
           <div className="grid grid-cols-2 gap-3">
             <Input
               id="custom-poi-lat"
@@ -210,6 +246,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
               step="any"
               required
               value={lat}
+              error={lat.trim() && !isLatValid ? 'Rentang -90 s.d. 90' : undefined}
               onChange={(e) => setLat(e.target.value)}
             />
             <Input
@@ -219,16 +256,17 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
               step="any"
               required
               value={lng}
+              error={lng.trim() && !isLngValid ? 'Rentang -180 s.d. 180' : undefined}
               onChange={(e) => setLng(e.target.value)}
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-medium text-stone-700 block">
+          <label className="text-xs font-medium font-ui-round text-ink-700 block">
             Foto tempat (opsional)
           </label>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <input
               ref={fileInputRef}
               type="file"
@@ -240,19 +278,20 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
               type="button"
               variant="outline"
               size="sm"
+              pill
               isLoading={isUploading}
-              leftIcon={<Upload size={14} strokeWidth={1.75} />}
+              leftIcon={<Upload size={14} strokeWidth={1.85} />}
               onClick={() => fileInputRef.current?.click()}
             >
               Unggah Foto
             </Button>
             {coverImageUrl && (
-              <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-stone-200">
+              <div className="relative w-12 h-12 rounded-2xl overflow-hidden border border-ink-200 shadow-xs">
                 <img src={coverImageUrl} alt="Pratinjau" className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => setCoverImageUrl('')}
-                  className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-stone-900/75 text-white flex items-center justify-center cursor-pointer"
+                  className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-ink-900/80 text-white flex items-center justify-center cursor-pointer"
                   aria-label="Hapus foto"
                 >
                   <X size={10} />
@@ -265,7 +304,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
         <div>
           <label
             htmlFor="custom-poi-desc"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
+            className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
           >
             Deskripsi singkat (opsional)
           </label>
@@ -275,20 +314,21 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Daya tarik utama atau tips berkunjung..."
-            className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
+            className="w-full rounded-2xl bg-surface-card border border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
           />
         </div>
 
         <div className="flex gap-2.5 pt-2">
-          <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+          <Button type="button" variant="outline" pill className="flex-1" onClick={onClose}>
             Batal
           </Button>
           <Button
             type="submit"
             variant="primary"
+            pill
             className="flex-1"
             isLoading={createMutation.isPending}
-            disabled={!name.trim() || !city.trim()}
+            disabled={!name.trim() || !city.trim() || !isLatValid || !isLngValid}
           >
             Simpan Tempat
           </Button>

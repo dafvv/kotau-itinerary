@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Compass, Globe, List, Map as MapIcon, MapPin, Plus, Search, Star, X } from 'lucide-react'
+import { Compass, Globe, MapPin, Plus, Search, Star, X } from 'lucide-react'
 import { fetchPOIById, fetchPOIs } from '@/lib/api/poi'
 import { searchPhotonPOIs, type PhotonPOICandidate } from '@/lib/api/geo'
 import { isValidUuid } from '@/lib/api/itinerary'
@@ -12,7 +12,17 @@ import { useDebounce } from '@/hooks/useDebounce'
 import { useMapContext } from '@/contexts/useMapContext'
 import { useAuth } from '@/features/auth/useAuth'
 import { handleImageError, DEFAULT_IMAGE_FALLBACK } from '@/lib/imageFallback'
-import { Badge, Button, CardSkeleton, EmptyState, ErrorState, useToast } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  CardSkeleton,
+  EmptyState,
+  ErrorState,
+  FilterChip,
+  Select,
+  useToast,
+  type BadgeVariant,
+} from '@/components/ui'
 import { POIDetailDrawer } from '@/features/explore/POIDetailDrawer'
 import { AddCustomPOIModal } from '@/features/explore/AddCustomPOIModal'
 
@@ -27,6 +37,17 @@ const CATEGORIES: POICategory[] = [
   'transport',
   'rental',
 ]
+
+const CATEGORY_BADGE_VARIANTS: Record<POICategory, BadgeVariant> = {
+  destination: 'sky',
+  culinary: 'peach',
+  accommodation: 'lavender',
+  activity: 'butter',
+  shopping: 'blush',
+  transport: 'default',
+  rental: 'sage',
+  other: 'default',
+}
 
 export function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -57,8 +78,8 @@ export function ExplorePage() {
     setRoutePoints,
     setLayoutMode,
     setNumberedMarkers,
-    mobileView,
-    setMobileView,
+    setSheetSnap,
+    setSheetTitle,
   } = useMapContext()
 
   const {
@@ -93,6 +114,7 @@ export function ExplorePage() {
   })
 
   const prevPoiKeyRef = useRef<string | null>(null)
+  const prevSelectedPoiIdRef = useRef<string | null>(null)
 
   // Configure split sidebar map layout while Explore is mounted
   useEffect(() => {
@@ -101,8 +123,9 @@ export function ExplorePage() {
     setRoutePoints([])
     return () => {
       setSelectedPOI(null)
+      setSheetTitle('Daftar & Rute')
     }
-  }, [setLayoutMode, setNumberedMarkers, setRoutePoints, setSelectedPOI])
+  }, [setLayoutMode, setNumberedMarkers, setRoutePoints, setSelectedPOI, setSheetTitle])
 
   const cities = useMemo(() => {
     const set = new Set<string>()
@@ -151,6 +174,24 @@ export function ExplorePage() {
     }
   }, [poiParam, pois, directPoi, setSelectedPOI, setCenter, setZoom])
 
+  // Keep mobile bottom sheet peek title synced with current selection or result count
+  useEffect(() => {
+    if (selectedPOI) {
+      setSheetTitle(selectedPOI.name)
+    } else {
+      setSheetTitle(`${filteredPois.length} Destinasi`)
+    }
+  }, [selectedPOI, filteredPois.length, setSheetTitle])
+
+  // Snap mobile sheet to half when a new POI is selected (from list or map pin)
+  useEffect(() => {
+    const nextId = selectedPOI?.id ?? null
+    if (nextId && nextId !== prevSelectedPoiIdRef.current) {
+      setSheetSnap('half')
+    }
+    prevSelectedPoiIdRef.current = nextId
+  }, [selectedPOI?.id, setSheetSnap])
+
   const activePhotonCandidate = selectedPOI?.id.startsWith('photon:')
     ? selectedPhotonCandidate
     : null
@@ -160,6 +201,7 @@ export function ExplorePage() {
     setSelectedPOI(poi)
     setCenter(parsePostGISPoint(poi.location))
     setZoom(15)
+    setSheetSnap('half')
     const next = new URLSearchParams(searchParams)
     next.set('poi', poi.id)
     setSearchParams(next, { replace: true })
@@ -182,6 +224,7 @@ export function ExplorePage() {
     setSelectedPOI(previewPoi)
     setCenter(candidate.latLng)
     setZoom(15)
+    setSheetSnap('half')
   }
 
   const handleCloseDrawer = () => {
@@ -202,13 +245,9 @@ export function ExplorePage() {
   }
 
   return (
-    <div className="relative w-full h-full flex pointer-events-none">
-      {/* Left Discovery Panel */}
-      <aside
-        className={`pointer-events-auto w-full lg:w-[440px] xl:w-[460px] h-full bg-surface-card border-r border-stone-200 flex flex-col shrink-0 z-20 ${
-          mobileView === 'map' ? 'hidden lg:flex' : 'flex'
-        }`}
-      >
+    <div className="relative w-full h-full flex">
+      {/* Discovery Panel (renders inside MapLayout's bottom sheet on <lg and left sidebar on lg+) */}
+      <aside className="w-full lg:w-[430px] xl:w-[450px] h-full bg-surface-card lg:border-r lg:border-ink-200/80 flex flex-col shrink-0 z-20">
         {selectedPOI ? (
           <POIDetailDrawer
             poi={selectedPOI}
@@ -218,111 +257,103 @@ export function ExplorePage() {
           />
         ) : (
           <>
-            {/* Search & Filters Header */}
-            <div className="p-4 border-b border-stone-200 space-y-3 shrink-0 bg-surface-card">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h1 className="text-lg font-bold text-stone-900 tracking-tight">
-                    Eksplorasi Destinasi
+            {/* Compact Crest Search & Filters Header */}
+            <div className="px-4 pt-3 pb-3 border-b border-ink-200/75 space-y-2.5 shrink-0 bg-surface-card">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h1 className="font-display text-lg font-bold text-ink-900 tracking-tight truncate">
+                    Eksplorasi
                   </h1>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    Temukan tempat menarik untuk disusun ke dalam itinerary.
-                  </p>
+                  <Badge variant="sky" className="tabular-nums shrink-0">
+                    {filteredPois.length}
+                  </Badge>
                 </div>
+
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
-                  leftIcon={<Plus size={14} strokeWidth={2} />}
+                  pill
+                  leftIcon={<Plus size={14} strokeWidth={2.2} />}
                   onClick={handleOpenAddCustomPoi}
-                  className="shrink-0"
+                  className="shrink-0 !h-8 !px-3"
                 >
                   Tambah
                 </Button>
               </div>
 
               {/* Search Input */}
-              <div className="flex items-center h-10 rounded-xl bg-white border border-stone-300 px-3 focus-within:border-primary-600 focus-within:ring-2 focus-within:ring-primary-600/15 transition-all">
-                <Search size={16} strokeWidth={1.75} className="text-stone-400 mr-2 shrink-0" />
+              <div className="flex items-center h-10 rounded-full bg-surface-subtle/90 border border-ink-200/80 px-3.5 focus-within:bg-surface-card focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all">
+                <Search size={15} strokeWidth={1.9} className="text-ink-400 mr-2 shrink-0" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari nama tempat atau destinasi..."
-                  className="flex-1 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 outline-none"
+                  className="flex-1 bg-transparent text-sm text-ink-900 placeholder:text-ink-400 outline-none"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
-                    className="text-stone-400 hover:text-stone-700 p-1 cursor-pointer"
+                    className="text-ink-400 hover:text-ink-700 p-1 rounded-full cursor-pointer transition-colors"
                     aria-label="Hapus pencarian"
                   >
-                    <X size={14} strokeWidth={1.75} />
+                    <X size={14} strokeWidth={1.9} />
                   </button>
                 )}
               </div>
 
-              {/* Category Filter Pills */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory(null)}
-                  className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                    selectedCategory === null
-                      ? 'bg-primary-600 text-white border-primary-600'
-                      : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
-                  }`}
-                >
-                  Semua
-                </button>
-                {CATEGORIES.map((cat) => {
-                  const active = selectedCategory === cat
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedCategory(active ? null : cat)}
-                      className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-primary-600 text-white border-primary-600'
-                          : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
-                      }`}
-                    >
-                      {POI_CATEGORY_LABELS[cat]}
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* City Filter */}
-              {cities.length > 0 && (
-                <div className="flex items-center gap-2">
-                  <label htmlFor="explore-city" className="text-xs font-medium text-stone-500 shrink-0">
-                    Kota:
-                  </label>
-                  <select
-                    id="explore-city"
-                    value={selectedCity}
-                    onChange={(e) => setSelectedCity(e.target.value)}
-                    className="h-8 rounded-lg bg-surface-subtle border border-stone-200 px-2.5 text-xs font-medium text-stone-800 outline-none focus:border-primary-600 cursor-pointer"
+              {/* Category Filter Strip + Compact City Select */}
+              <div className="flex items-center gap-2">
+                <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <FilterChip
+                    active={selectedCategory === null}
+                    tone="sky"
+                    onClick={() => setSelectedCategory(null)}
+                    className="shrink-0 whitespace-nowrap !py-1 !px-3"
                   >
-                    <option value="all">Semua Kota</option>
-                    {cities.map((city) => (
-                      <option key={city} value={city}>
-                        {city}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="ml-auto text-xs text-stone-500">
-                    {filteredPois.length} lokasi
-                  </span>
+                    Semua
+                  </FilterChip>
+                  {CATEGORIES.map((cat) => {
+                    const active = selectedCategory === cat
+                    return (
+                      <FilterChip
+                        key={cat}
+                        active={active}
+                        tone="sky"
+                        onClick={() => setSelectedCategory(active ? null : cat)}
+                        className="shrink-0 whitespace-nowrap !py-1 !px-3"
+                      >
+                        {POI_CATEGORY_LABELS[cat]}
+                      </FilterChip>
+                    )
+                  })}
                 </div>
-              )}
+
+                {cities.length > 0 && (
+                  <div className="shrink-0 w-[124px]">
+                    <Select
+                      id="explore-city"
+                      aria-label="Filter kota"
+                      value={selectedCity}
+                      onChange={(e) => setSelectedCity(e.target.value)}
+                      className="!h-8 !rounded-full !bg-surface-subtle/90 !border-ink-200/80 !pl-3 !pr-7 !text-xs font-ui-round font-medium text-ink-800"
+                    >
+                      <option value="all">Semua Kota</option>
+                      {cities.map((city) => (
+                        <option key={city} value={city}>
+                          {city}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* POI List */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-surface">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 bg-surface">
               {isLoading ? (
                 <>
                   <CardSkeleton />
@@ -345,6 +376,7 @@ export function ExplorePage() {
                       type="button"
                       variant="primary"
                       size="sm"
+                      pill
                       leftIcon={<Plus size={14} strokeWidth={2} />}
                       onClick={handleOpenAddCustomPoi}
                     >
@@ -359,9 +391,9 @@ export function ExplorePage() {
                       key={poi.id}
                       type="button"
                       onClick={() => handleSelectPoi(poi)}
-                      className="w-full text-left bg-surface-card border border-stone-200 hover:border-stone-300 hover:shadow-md rounded-2xl p-3 shadow-xs transition-all duration-200 flex gap-3.5 cursor-pointer group"
+                      className="w-full text-left rounded-3xl bg-surface-card border border-ink-200/80 p-3 shadow-xs hover:shadow-md hover:border-primary-200 transition-all duration-200 flex gap-3.5 cursor-pointer group"
                     >
-                      <div className="w-24 h-24 rounded-xl bg-stone-100 overflow-hidden shrink-0">
+                      <div className="w-22 h-22 sm:w-24 sm:h-24 rounded-2xl bg-surface-subtle overflow-hidden shrink-0">
                         <img
                           src={poi.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                           alt={poi.name}
@@ -375,33 +407,33 @@ export function ExplorePage() {
                       <div className="min-w-0 flex-1 flex flex-col justify-between py-0.5">
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-1">
-                            <Badge variant="primary" className="text-[11px]">
+                            <Badge variant={CATEGORY_BADGE_VARIANTS[poi.category]} className="text-[11px]">
                               {POI_CATEGORY_LABELS[poi.category]}
                             </Badge>
                             {poi.rating !== null && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-stone-700">
-                                <Star size={12} className="text-accent-500 fill-accent-500" />
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-ink-800 shrink-0">
+                                <Star size={12} className="text-amber-500 fill-amber-400" aria-hidden="true" />
                                 {poi.rating.toFixed(1)}
                               </span>
                             )}
                           </div>
-                          <h3 className="text-sm font-semibold text-stone-900 line-clamp-1 group-hover:text-primary-700 transition-colors">
+                          <h3 className="font-display text-sm font-bold text-ink-900 line-clamp-1 group-hover:text-primary-700 transition-colors">
                             {poi.name}
                           </h3>
                           {poi.description && (
-                            <p className="text-xs text-stone-500 line-clamp-2 mt-0.5">
+                            <p className="text-xs text-ink-500 line-clamp-2 mt-0.5 leading-relaxed">
                               {poi.description}
                             </p>
                           )}
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 text-xs text-stone-500 pt-1">
+                        <div className="flex items-center justify-between gap-2 text-xs text-ink-500 pt-1.5">
                           <span className="inline-flex items-center gap-1 truncate">
-                            <MapPin size={12} strokeWidth={1.75} className="shrink-0" />
-                            <span className="truncate">{poi.city || 'Indonesia'}</span>
+                            <MapPin size={12} strokeWidth={1.85} className="shrink-0 text-primary-600" />
+                            <span className="truncate">{poi.address || poi.city || 'Indonesia'}</span>
                           </span>
                           {poi.category === 'destination' && (
-                            <span className="font-medium text-primary-700 shrink-0">
+                            <span className="font-semibold tabular-nums text-primary-700 shrink-0">
                               {poi.entrance_fee && poi.entrance_fee > 0
                                 ? `Rp ${poi.entrance_fee.toLocaleString('id-ID')}`
                                 : 'Gratis'}
@@ -414,14 +446,14 @@ export function ExplorePage() {
 
                   {/* Photon Global Geocoding Fallback */}
                   {(dedupedPhoton.length > 0 || isPhotonSearching) && (
-                    <div className="pt-3 border-t border-stone-200 space-y-2.5">
-                      <div className="flex items-center justify-between text-xs font-semibold text-stone-600">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Globe size={13} strokeWidth={1.75} className="text-primary-600" />
-                          <span>Hasil Peta Global (OpenStreetMap)</span>
+                    <div className="pt-3 border-t border-ink-200/70 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-sky/45 border border-pastel-sky-border/70 text-xs font-ui-round font-semibold text-pastel-sky-ink">
+                          <Globe size={13} strokeWidth={1.85} className="text-primary-600" />
+                          <span>Hasil Peta Global (OSM)</span>
                         </span>
                         {isPhotonSearching && (
-                          <span className="text-[11px] font-normal text-stone-400">
+                          <span className="text-[11px] font-medium text-ink-400">
                             Mencari...
                           </span>
                         )}
@@ -432,23 +464,25 @@ export function ExplorePage() {
                           key={candidate.osm_id}
                           type="button"
                           onClick={() => handleSelectPhotonCandidate(candidate)}
-                          className="w-full text-left bg-surface-card border border-stone-200 hover:border-primary-300 rounded-xl p-3 transition-colors flex items-start justify-between gap-3 cursor-pointer"
+                          className="w-full text-left bg-surface-card border border-ink-200/80 hover:border-primary-200 hover:shadow-sm rounded-2xl p-3 transition-all flex items-start justify-between gap-3 cursor-pointer group"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex items-center gap-1.5">
-                              <Badge variant="default" className="text-[11px]">
+                              <Badge variant={CATEGORY_BADGE_VARIANTS[candidate.category]} className="text-[11px]">
                                 {POI_CATEGORY_LABELS[candidate.category]}
                               </Badge>
-                              <span className="text-[11px] text-stone-400">OSM</span>
+                              <span className="text-[11px] font-ui-round text-ink-400">OSM</span>
                             </div>
-                            <h4 className="text-sm font-semibold text-stone-900 truncate">
+                            <h4 className="font-display text-sm font-bold text-ink-900 truncate group-hover:text-primary-700 transition-colors">
                               {candidate.name}
                             </h4>
-                            <p className="text-xs text-stone-500 truncate">
+                            <p className="text-xs text-ink-500 truncate">
                               {candidate.address || candidate.city}
                             </p>
                           </div>
-                          <MapPin size={15} strokeWidth={1.75} className="text-primary-600 shrink-0 mt-1" />
+                          <span className="w-8 h-8 rounded-full bg-pastel-sky/60 text-primary-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <MapPin size={15} strokeWidth={1.85} />
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -459,36 +493,6 @@ export function ExplorePage() {
           </>
         )}
       </aside>
-
-      {/* Mobile View Switcher (Daftar | Peta) */}
-      <div className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
-        <div className="inline-flex items-center bg-white/95 backdrop-blur-md border border-stone-200 rounded-full p-1 shadow-md">
-          <button
-            type="button"
-            onClick={() => setMobileView('panel')}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-              mobileView === 'panel'
-                ? 'bg-primary-600 text-white'
-                : 'text-stone-700 hover:bg-stone-100'
-            }`}
-          >
-            <List size={14} strokeWidth={1.75} />
-            <span>Daftar</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileView('map')}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-              mobileView === 'map'
-                ? 'bg-primary-600 text-white'
-                : 'text-stone-700 hover:bg-stone-100'
-            }`}
-          >
-            <MapIcon size={14} strokeWidth={1.75} />
-            <span>Peta</span>
-          </button>
-        </div>
-      </div>
 
       <AddCustomPOIModal
         isOpen={isAddModalOpen}
