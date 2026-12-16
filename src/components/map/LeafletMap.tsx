@@ -209,9 +209,18 @@ function MapFlyToSelected({ selectedPOI }: { selectedPOI?: POIMarker | null }) {
   const map = useMap()
 
   useEffect(() => {
-    if (selectedPOI) {
-      const latLng = parsePostGISPoint(selectedPOI.location)
-      map.flyTo([latLng.lat, latLng.lng], Math.max(map.getZoom(), 15), { duration: 0.9 })
+    if (!selectedPOI) return
+    const latLng = parsePostGISPoint(selectedPOI.location)
+    if (!Number.isFinite(latLng.lat) || !Number.isFinite(latLng.lng)) return
+
+    const currentZoom = map.getZoom()
+    const targetZoom = Number.isFinite(currentZoom) ? Math.max(currentZoom, 15) : 15
+    const size = map.getSize()
+
+    if (size.x > 0 && size.y > 0) {
+      map.flyTo([latLng.lat, latLng.lng], targetZoom, { duration: 0.9 })
+    } else {
+      map.setView([latLng.lat, latLng.lng], targetZoom, { animate: false })
     }
   }, [selectedPOI, map])
 
