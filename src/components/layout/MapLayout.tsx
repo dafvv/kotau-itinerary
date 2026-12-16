@@ -140,7 +140,13 @@ function MapLayoutShell() {
                 : 'flex-1 min-h-0 flex overflow-hidden'
             }
           >
-            <Suspense fallback={<PageLoading />}>
+            <Suspense
+              fallback={
+                <div className="w-full lg:w-[430px] h-full bg-surface-card border-r border-ink-200/80 flex items-center justify-center">
+                  <PageLoading />
+                </div>
+              }
+            >
               <Outlet />
             </Suspense>
           </div>
