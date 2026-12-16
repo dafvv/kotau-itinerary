@@ -4,6 +4,7 @@ import type { LatLng } from '@/types/geo'
 
 export type MapLayoutMode = 'fullscreen' | 'sidebar'
 export type MapMobileView = 'panel' | 'map'
+export type MapSheetSnap = 'peek' | 'half' | 'full'
 
 export interface MapContextState {
   pois: POIMarker[]
@@ -20,6 +21,10 @@ export interface MapContextState {
   setLayoutMode: (mode: MapLayoutMode) => void
   mobileView: MapMobileView
   setMobileView: (view: MapMobileView) => void
+  sheetSnap: MapSheetSnap
+  setSheetSnap: (snap: MapSheetSnap) => void
+  sheetTitle?: string
+  setSheetTitle: (title: string) => void
   numberedMarkers: boolean
   setNumberedMarkers: (enabled: boolean) => void
 }
