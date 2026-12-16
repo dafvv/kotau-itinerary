@@ -48,7 +48,7 @@ export function AuthPage() {
   return (
     <div className="min-h-screen bg-surface flex flex-col justify-between font-sans text-ink-900">
       {/* Minimal Sticky Header */}
-      <header className="sticky top-0 z-sticky w-full bg-surface/90 backdrop-blur-md border-b border-ink-200/80 h-16">
+      <header className="sticky top-0 z-sticky w-full bg-surface/90 backdrop-blur-md border-b-2 border-ink-200 h-16">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <Link to="/" className="group inline-flex items-center">
             <BrandLogo size="md" />
@@ -56,7 +56,7 @@ export function AuthPage() {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200/90 text-xs sm:text-sm font-medium font-ui-round text-ink-700 hover:text-ink-900 shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs sm:text-sm font-medium font-ui-round text-ink-800 hover:text-ink-900 transition-colors"
           >
             <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
             <span>Kembali ke Beranda</span>
@@ -68,11 +68,11 @@ export function AuthPage() {
       <main className="relative flex-1 flex items-center justify-center overflow-hidden py-12 px-4 sm:px-6">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-[75%] w-[360px] h-[360px] rounded-full bg-pastel-sky/75 blur-3xl opacity-80"
+          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-[75%] w-[360px] h-[360px] rounded-full bg-pastel-sky blur-3xl opacity-80"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-1/2 translate-x-[-10%] w-[340px] h-[340px] rounded-full bg-pastel-butter/80 blur-3xl opacity-80"
+          className="pointer-events-none absolute -bottom-24 left-1/2 translate-x-[-10%] w-[340px] h-[340px] rounded-full bg-pastel-butter blur-3xl opacity-80"
         />
 
         <div className="relative w-full max-w-md">
@@ -87,7 +87,7 @@ export function AuthPage() {
             </p>
           </div>
 
-          <div className="rounded-[32px] bg-surface-card border border-ink-200/85 shadow-md p-6 sm:p-8">
+          <div className="rounded-[32px] bg-surface-card border-2 border-ink-200 shadow-md p-6 sm:p-8">
             <Tabs
               tabs={AUTH_TABS}
               value={tab}
@@ -108,7 +108,7 @@ export function AuthPage() {
       </main>
 
       {/* Minimal Footer */}
-      <footer className="w-full py-5 text-center text-xs text-ink-500 border-t border-ink-200/75 bg-surface-cream">
+      <footer className="w-full py-5 text-center text-xs text-ink-500 border-t-2 border-ink-200 bg-surface-cream">
         © 2026 KotaU — Perencana Perjalanan & Eksplorasi Kota Indonesia
       </footer>
     </div>

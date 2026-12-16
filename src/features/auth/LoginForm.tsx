@@ -46,7 +46,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       {error && (
         <div
           role="alert"
-          className="p-3.5 mb-4 rounded-2xl bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink text-xs font-medium"
+          className="p-3.5 mb-4 rounded-2xl bg-pastel-blush text-pastel-blush-ink text-xs font-medium"
         >
           {error}
         </div>

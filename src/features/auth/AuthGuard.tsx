@@ -41,7 +41,7 @@ export function AuthGuard({
   if (requiredCategory && profile?.category !== requiredCategory) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
-        <div className="w-12 h-12 rounded-2xl bg-pastel-blush text-error border border-pastel-blush-border flex items-center justify-center">
+        <div className="w-12 h-12 rounded-2xl bg-pastel-blush text-error flex items-center justify-center">
           <ShieldAlert size={22} strokeWidth={1.75} />
         </div>
         <div className="space-y-1">

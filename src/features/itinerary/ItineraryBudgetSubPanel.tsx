@@ -53,7 +53,7 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
 
       {/* Category Summary Pastel Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-3xl bg-pastel-sky/60 border border-pastel-sky-border p-4 space-y-2">
+        <div className="rounded-3xl bg-pastel-sky p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-ui-round font-medium text-pastel-sky-ink">
               Tiket Destinasi
@@ -65,7 +65,7 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
           </p>
         </div>
 
-        <div className="rounded-3xl bg-pastel-butter/60 border border-pastel-butter-border p-4 space-y-2">
+        <div className="rounded-3xl bg-pastel-butter p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-ui-round font-medium text-pastel-butter-ink">
               Estimasi Kuliner
@@ -82,7 +82,7 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
           </p>
         </div>
 
-        <div className="rounded-3xl bg-pastel-sage/60 border border-pastel-sage-border p-4 space-y-2">
+        <div className="rounded-3xl bg-pastel-sage p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-ui-round font-medium text-pastel-sage-ink">
               Transportasi
@@ -104,7 +104,7 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
           >
             Target Anggaran (IDR)
           </label>
-          <div className="flex items-center h-11 rounded-2xl bg-surface-card border border-ink-200 hover:border-ink-300 px-3.5 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all">
+          <div className="flex items-center h-11 rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all">
             <span className="text-sm font-semibold text-ink-500 mr-2">Rp</span>
             <input
               id="target-budget-input"
@@ -117,7 +117,7 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
           </div>
         </div>
 
-        <div className="space-y-2.5 pt-1 border-t border-ink-200/70">
+        <div className="space-y-2.5 pt-1 border-t-2 border-ink-200">
           <div>
             <p className="text-xs font-medium text-ink-500">Total Estimasi Terencana</p>
             <div className="flex flex-wrap items-baseline gap-2 mt-1">
@@ -162,7 +162,7 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
             Rincian Per Hari
           </h3>
 
-          <div className="divide-y divide-ink-200/70">
+          <div className="divide-y divide-ink-200">
             {days.map((day) => {
               const dayTotal = getDayExpense(day)
               return (

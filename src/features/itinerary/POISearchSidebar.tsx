@@ -156,7 +156,7 @@ export function POISearchSidebar({
                 <div
                   key={poi.id}
                   onClick={() => onSelectPOI(poi)}
-                  className="bg-surface-cream border border-ink-200/80 hover:border-primary-300 hover:bg-surface-card rounded-2xl p-2.5 transition-colors flex items-center gap-3 cursor-pointer group"
+                  className="bg-surface-cream border-2 border-ink-200 hover:border-ink-300 hover:bg-surface-card rounded-2xl p-2.5 transition-colors flex items-center gap-3 cursor-pointer group"
                 >
                   {poi.cover_image_url ? (
                     <img
@@ -198,7 +198,7 @@ export function POISearchSidebar({
                       e.stopPropagation()
                       onSelectPOI(poi)
                     }}
-                    className="w-8 h-8 rounded-full bg-pastel-sky hover:bg-primary-600 text-pastel-sky-ink hover:text-white border border-pastel-sky-border flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-pastel-sky hover:bg-primary-600 text-pastel-sky-ink hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                     aria-label={`Tambahkan ${poi.name}`}
                   >
                     <Plus size={16} strokeWidth={2.2} />
@@ -207,7 +207,7 @@ export function POISearchSidebar({
               ))}
 
               {(dedupedPhoton.length > 0 || isPhotonSearching) && (
-                <div className="pt-2.5 border-t border-ink-200/75 space-y-2">
+                <div className="pt-2.5 border-t-2 border-ink-200 space-y-2">
                   <div className="flex items-center justify-between text-xs font-medium text-ink-500">
                     <span className="inline-flex items-center gap-1.5">
                       <Globe size={13} className="text-primary-600" aria-hidden="true" />
@@ -223,7 +223,7 @@ export function POISearchSidebar({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleSelectPhoton(candidate)}
-                        className="w-full text-left bg-surface-cream border border-ink-200/80 hover:border-primary-300 hover:bg-surface-card rounded-2xl p-2.5 transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60"
+                        className="w-full text-left bg-surface-cream border-2 border-ink-200 hover:border-ink-300 hover:bg-surface-card rounded-2xl p-2.5 transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60"
                       >
                         <div className="min-w-0">
                           <h4 className="font-display text-sm font-semibold text-ink-900 truncate">
@@ -233,7 +233,7 @@ export function POISearchSidebar({
                             {candidate.address || candidate.city}
                           </p>
                         </div>
-                        <span className="w-8 h-8 rounded-full bg-pastel-sky text-pastel-sky-ink border border-pastel-sky-border flex items-center justify-center shrink-0">
+                        <span className="w-8 h-8 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center shrink-0">
                           {isBusy ? (
                             <Loader2 size={14} className="animate-spin" />
                           ) : (

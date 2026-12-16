@@ -93,11 +93,11 @@ export function HomePage() {
       <section className="relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 right-0 w-[420px] h-[420px] rounded-full bg-pastel-sky/70 blur-3xl opacity-75"
+          className="pointer-events-none absolute -top-28 right-0 w-[420px] h-[420px] rounded-full bg-pastel-sky blur-3xl opacity-75"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-32 -left-24 w-[320px] h-[320px] rounded-full bg-pastel-butter/80 blur-3xl opacity-70"
+          className="pointer-events-none absolute top-32 -left-24 w-[320px] h-[320px] rounded-full bg-pastel-butter blur-3xl opacity-70"
         />
 
         <motion.div
@@ -120,7 +120,7 @@ export function HomePage() {
 
               {/* Inline Pill Destination Search */}
               <form onSubmit={handleSearch} className="max-w-xl">
-                <div className="rounded-full bg-surface-card border border-ink-200 shadow-sm p-1.5 pl-4 flex items-center gap-2 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all">
+                <div className="rounded-full bg-surface-card border-2 border-ink-200 shadow-sm p-1.5 pl-4 flex items-center gap-2 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all">
                   <Search
                     size={18}
                     strokeWidth={1.75}
@@ -151,7 +151,7 @@ export function HomePage() {
                   <Link
                     key={city}
                     to={`/explore?q=${encodeURIComponent(city)}`}
-                    className="inline-flex items-center px-3 py-1 rounded-full bg-surface-card hover:bg-pastel-sky/75 text-ink-700 hover:text-pastel-sky-ink border border-ink-200/90 hover:border-pastel-sky-border text-xs font-medium font-ui-round transition-colors"
+                    className="inline-flex items-center px-3 py-1 rounded-full bg-surface-subtle hover:bg-pastel-sky text-ink-800 hover:text-pastel-sky-ink text-xs font-medium font-ui-round transition-colors"
                   >
                     {city}
                   </Link>
@@ -169,7 +169,7 @@ export function HomePage() {
                 </Link>
                 <Link
                   to="/explore"
-                  className="inline-flex items-center justify-center gap-2 h-11.5 px-6 rounded-full bg-surface-card hover:bg-surface-subtle active:scale-[0.98] text-ink-900 border border-ink-200 text-sm font-semibold font-ui-round shadow-xs transition-all"
+                  className="inline-flex items-center justify-center gap-2 h-11.5 px-6 rounded-full bg-surface-card hover:bg-surface-subtle active:scale-[0.98] text-ink-900 border-2 border-ink-200 hover:border-ink-300 text-sm font-semibold font-ui-round shadow-xs transition-all"
                 >
                   <Compass size={16} strokeWidth={1.75} className="text-primary-600" aria-hidden="true" />
                   <span>Jelajahi Peta</span>
@@ -179,10 +179,10 @@ export function HomePage() {
 
             {/* Right Crest Pastel Showcase Frame */}
             <div className="lg:col-span-6">
-              <div className="relative rounded-[32px] bg-pastel-sky/60 border border-pastel-sky-border/80 p-3 sm:p-4 shadow-md">
+              <div className="relative rounded-[32px] bg-pastel-sky p-3 sm:p-4 shadow-md">
                 {hasCollagePhotos ? (
                   <div className="grid grid-cols-12 gap-3 items-stretch">
-                    <div className="col-span-7 aspect-[4/5] rounded-2xl overflow-hidden border border-white/70 bg-surface-subtle">
+                    <div className="col-span-7 aspect-[4/5] rounded-3xl overflow-hidden bg-surface-subtle">
                       <img
                         src={borobudurImg}
                         alt="Suasana destinasi dan kuliner Nusantara di KotaU"
@@ -190,7 +190,7 @@ export function HomePage() {
                       />
                     </div>
                     <div className="col-span-5 flex flex-col gap-3">
-                      <div className="flex-1 rounded-2xl overflow-hidden border border-white/70 bg-surface-subtle">
+                      <div className="flex-1 rounded-3xl overflow-hidden bg-surface-subtle">
                         <img
                           src={distinctPoiCovers[0]}
                           alt="Destinasi wisata lokal Indonesia"
@@ -199,7 +199,7 @@ export function HomePage() {
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <div className="flex-1 rounded-2xl overflow-hidden border border-white/70 bg-surface-subtle">
+                      <div className="flex-1 rounded-3xl overflow-hidden bg-surface-subtle">
                         <img
                           src={distinctPoiCovers[1]}
                           alt="Rekomendasi tempat pilihan KotaU"
@@ -211,7 +211,7 @@ export function HomePage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-white/70 bg-surface-subtle">
+                  <div className="aspect-[4/3] rounded-3xl overflow-hidden bg-surface-subtle">
                     <img
                       src={borobudurImg}
                       alt="Suasana destinasi dan kuliner Nusantara di KotaU"
@@ -221,8 +221,8 @@ export function HomePage() {
                 )}
 
                 {/* Subtle Floating Mini-Itinerary Preview Chip */}
-                <div className="mt-3 sm:mt-0 sm:absolute sm:bottom-7 sm:left-7 sm:right-auto rounded-2xl bg-surface-cream/95 backdrop-blur-md border border-ink-200/85 shadow-float px-4 py-3 flex items-center gap-3 max-w-xs">
-                  <span className="w-9 h-9 rounded-xl bg-pastel-butter border border-pastel-butter-border text-pastel-butter-ink flex items-center justify-center shrink-0">
+                <div className="mt-3 sm:mt-0 sm:absolute sm:bottom-7 sm:left-7 sm:right-auto rounded-2xl bg-surface-card border-2 border-ink-200 shadow-md px-4 py-3 flex items-center gap-3 max-w-xs">
+                  <span className="w-9 h-9 rounded-xl bg-pastel-butter text-pastel-butter-ink flex items-center justify-center shrink-0">
                     <Route size={17} strokeWidth={1.9} aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -253,9 +253,9 @@ export function HomePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Large Feature Surface */}
-          <div className="lg:col-span-7 bg-pastel-butter/75 border border-pastel-butter-border rounded-[28px] p-7 sm:p-8 flex flex-col justify-between gap-7">
+          <div className="lg:col-span-7 bg-pastel-butter rounded-[28px] p-7 sm:p-8 flex flex-col justify-between gap-7">
             <div className="space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-surface-cream/90 border border-pastel-butter-border text-pastel-butter-ink flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-surface-card text-pastel-butter-ink shadow-xs flex items-center justify-center">
                 <Route size={20} strokeWidth={1.8} aria-hidden="true" />
               </div>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-ink-900">
@@ -268,7 +268,7 @@ export function HomePage() {
             </div>
 
             {/* Clean Visual Day-Timeline Strip Mockup (no nested cards) */}
-            <div className="pt-5 border-t border-pastel-butter-border/80">
+            <div className="pt-5 border-t-2 border-pastel-butter-border">
               <div className="flex items-center justify-between text-xs font-medium text-pastel-butter-ink mb-3.5">
                 <span className="inline-flex items-center gap-1.5 font-ui-round">
                   <Clock size={13} strokeWidth={2} aria-hidden="true" />
@@ -279,7 +279,7 @@ export function HomePage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-3">
                 {TIMELINE_PREVIEW.map((stop) => (
                   <div key={stop.time} className="flex sm:flex-col items-start gap-2.5 sm:gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-cream/90 border border-pastel-butter-border text-xs font-semibold text-ink-900 tabular-nums shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-card shadow-xs text-xs font-semibold text-ink-900 tabular-nums shrink-0">
                       <span className={`w-1.5 h-1.5 rounded-full ${stop.dotClass}`} aria-hidden="true" />
                       {stop.time}
                     </span>
@@ -297,8 +297,8 @@ export function HomePage() {
 
           {/* Stacked Right Surfaces */}
           <div className="lg:col-span-5 flex flex-col gap-5">
-            <div className="flex-1 bg-pastel-sage/75 border border-pastel-sage-border rounded-[28px] p-6 sm:p-7 flex flex-col justify-between gap-4">
-              <div className="w-10 h-10 rounded-2xl bg-surface-cream/90 border border-pastel-sage-border text-pastel-sage-ink flex items-center justify-center">
+            <div className="flex-1 bg-pastel-sage rounded-[28px] p-6 sm:p-7 flex flex-col justify-between gap-4">
+              <div className="w-10 h-10 rounded-2xl bg-surface-card text-pastel-sage-ink shadow-xs flex items-center justify-center">
                 <Compass size={19} strokeWidth={1.8} aria-hidden="true" />
               </div>
               <div>
@@ -312,8 +312,8 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="flex-1 bg-pastel-blush/70 border border-pastel-blush-border rounded-[28px] p-6 sm:p-7 flex flex-col justify-between gap-4">
-              <div className="w-10 h-10 rounded-2xl bg-surface-cream/90 border border-pastel-blush-border text-pastel-blush-ink flex items-center justify-center">
+            <div className="flex-1 bg-pastel-blush rounded-[28px] p-6 sm:p-7 flex flex-col justify-between gap-4">
+              <div className="w-10 h-10 rounded-2xl bg-surface-card text-pastel-blush-ink shadow-xs flex items-center justify-center">
                 <Users size={19} strokeWidth={1.8} aria-hidden="true" />
               </div>
               <div>
@@ -343,7 +343,7 @@ export function HomePage() {
           </div>
           <Link
             to="/explore"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200 text-xs sm:text-sm font-semibold font-ui-round text-ink-800 shadow-xs transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-subtle hover:bg-pastel-sky text-xs sm:text-sm font-semibold font-ui-round text-ink-800 hover:text-pastel-sky-ink transition-colors shrink-0"
           >
             <span>Lihat semua</span>
             <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -365,7 +365,7 @@ export function HomePage() {
                 to={`/explore?poi=${poi.id}`}
                 className="group block min-w-[268px] snap-start sm:min-w-0"
               >
-                <article className="rounded-3xl bg-surface-card border border-ink-200/80 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden h-full flex flex-col">
+                <article className="rounded-3xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden h-full flex flex-col">
                   <div className="aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
                     <img
                       src={poi.cover_image_url || borobudurImg}
@@ -383,7 +383,7 @@ export function HomePage() {
                           {POI_CATEGORY_LABELS[poi.category]}
                         </Badge>
                         {poi.rating !== null && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pastel-butter/75 border border-pastel-butter-border text-xs font-semibold text-pastel-butter-ink tabular-nums">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pastel-butter text-xs font-semibold text-pastel-butter-ink tabular-nums">
                             <Star size={11} className="fill-current" aria-hidden="true" />
                             {poi.rating.toFixed(1)}
                           </span>
@@ -403,14 +403,14 @@ export function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl bg-surface-card border border-ink-200/80 p-8 text-center text-sm text-ink-500 shadow-xs">
+          <div className="rounded-3xl bg-surface-card border-2 border-ink-200 p-8 text-center text-sm text-ink-500 shadow-xs">
             Jelajahi peta interaktif KotaU untuk menemukan destinasi menarik di berbagai kota.
           </div>
         )}
       </section>
 
       {/* ── Curated Guides Preview ───────────────────────────────────── */}
-      <section className="bg-surface-cream border-y border-ink-200/70 py-14">
+      <section className="bg-surface-cream border-y-2 border-ink-200 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between gap-4 mb-7">
             <div>
@@ -423,7 +423,7 @@ export function HomePage() {
             </div>
             <Link
               to="/guides"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200 text-xs sm:text-sm font-semibold font-ui-round text-ink-800 shadow-xs transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-subtle hover:bg-pastel-sky text-xs sm:text-sm font-semibold font-ui-round text-ink-800 hover:text-pastel-sky-ink transition-colors shrink-0"
             >
               <span>Semua panduan</span>
               <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -440,7 +440,7 @@ export function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {featuredGuides.map((article) => (
                 <Link key={article.id} to={`/guides/${article.slug}`} className="group block">
-                  <article className="rounded-3xl bg-surface-card border border-ink-200/80 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden h-full flex flex-col">
+                  <article className="rounded-3xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden h-full flex flex-col">
                     <div className="aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
                       <img
                         src={article.cover_image_url || borobudurImg}
@@ -474,7 +474,7 @@ export function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-3xl bg-surface-card border border-ink-200/80 p-8 text-center text-sm text-ink-500 shadow-xs">
+            <div className="rounded-3xl bg-surface-card border-2 border-ink-200 p-8 text-center text-sm text-ink-500 shadow-xs">
               Panduan perjalanan terbaru akan segera hadir untuk menemani rencana liburanmu.
             </div>
           )}
@@ -483,7 +483,7 @@ export function HomePage() {
 
       {/* ── Closing Soft Pastel CTA Band ─────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
-        <div className="rounded-[32px] bg-pastel-sky/75 border border-pastel-sky-border px-6 py-10 sm:px-12 sm:py-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="rounded-[32px] bg-pastel-sky px-6 py-10 sm:px-12 sm:py-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="max-w-2xl space-y-2.5">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight">
               Siap menyusun perjalanan kotamu berikutnya?
@@ -503,7 +503,7 @@ export function HomePage() {
             </Link>
             <Link
               to="/explore"
-              className="inline-flex items-center justify-center gap-2 h-11.5 px-6 rounded-full bg-surface-card hover:bg-surface-cream active:scale-[0.98] text-ink-900 border border-pastel-sky-border text-sm font-semibold font-ui-round shadow-xs transition-all"
+              className="inline-flex items-center justify-center gap-2 h-11.5 px-6 rounded-full bg-surface-card text-ink-900 hover:bg-surface-cream shadow-xs active:scale-[0.98] text-sm font-semibold font-ui-round transition-all"
             >
               <span>Eksplorasi Peta</span>
             </Link>

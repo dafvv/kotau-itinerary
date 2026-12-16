@@ -294,9 +294,9 @@ export function ExportModal({
     >
       <div className="space-y-3">
         {/* Google Maps Pastel Card */}
-        <div className="p-4 rounded-3xl border border-pastel-sky-border bg-pastel-sky/55 flex items-center justify-between gap-3">
+        <div className="p-4 rounded-3xl bg-pastel-sky flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-surface-card border border-pastel-sky-border text-pastel-sky-ink flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-surface-card text-pastel-sky-ink flex items-center justify-center shrink-0 shadow-xs">
               <Map size={18} strokeWidth={1.85} aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -321,9 +321,9 @@ export function ExportModal({
         </div>
 
         {/* PNG Image Pastel Card */}
-        <div className="p-4 rounded-3xl border border-pastel-lavender-border bg-pastel-lavender/55 flex items-center justify-between gap-3">
+        <div className="p-4 rounded-3xl bg-pastel-lavender flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-surface-card border border-pastel-lavender-border text-pastel-lavender-ink flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-surface-card text-pastel-lavender-ink flex items-center justify-center shrink-0 shadow-xs">
               <ImageIcon size={18} strokeWidth={1.85} aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -342,7 +342,7 @@ export function ExportModal({
             pill
             isLoading={isExportingImage}
             onClick={handleExportImage}
-            className="shrink-0"
+            className="shrink-0 bg-surface-card"
           >
             Unduh PNG
           </Button>
@@ -350,18 +350,18 @@ export function ExportModal({
 
         {/* PDF Pastel Card */}
         <div
-          className={`p-4 rounded-3xl border flex items-center justify-between gap-3 transition-colors ${
+          className={`p-4 rounded-3xl flex items-center justify-between gap-3 transition-colors ${
             exportSuccess
-              ? 'bg-pastel-sage/75 border-pastel-sage-border'
-              : 'bg-pastel-butter/55 border-pastel-butter-border'
+              ? 'bg-pastel-sage'
+              : 'bg-pastel-butter'
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${
+              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${
                 exportSuccess
-                  ? 'bg-success text-white border-success'
-                  : 'bg-surface-card border-pastel-butter-border text-pastel-butter-ink'
+                  ? 'bg-success text-white'
+                  : 'bg-surface-card text-pastel-butter-ink'
               }`}
             >
               {exportSuccess ? (

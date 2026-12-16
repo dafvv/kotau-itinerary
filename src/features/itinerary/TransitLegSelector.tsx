@@ -89,10 +89,10 @@ export function TransitLegSelector({
           disabled={isReadOnly}
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
-          className={`h-7 px-3 rounded-full border text-xs font-ui-round font-medium inline-flex items-center gap-1.5 transition-colors ${
+          className={`h-7 px-3 rounded-full text-xs font-ui-round font-medium inline-flex items-center gap-1.5 transition-colors ${
             activeRoute
-              ? 'bg-pastel-sky border-pastel-sky-border text-pastel-sky-ink hover:bg-primary-100'
-              : 'bg-surface-subtle border-ink-200/80 text-ink-700 hover:bg-surface-hover hover:text-ink-900'
+              ? 'bg-pastel-sky text-pastel-sky-ink hover:bg-primary-100'
+              : 'bg-surface-subtle text-ink-700 hover:bg-surface-hover hover:text-ink-900'
           } ${isReadOnly ? 'cursor-default' : 'cursor-pointer'}`}
           title={
             isReadOnly
@@ -125,7 +125,7 @@ export function TransitLegSelector({
       </div>
 
       {isOpen && !isReadOnly && (
-        <div className="ml-2.5 p-3.5 rounded-2xl bg-surface-card border border-ink-200/80 shadow-md space-y-3">
+        <div className="ml-2.5 p-3.5 rounded-2xl bg-surface-card border-2 border-ink-200 shadow-md space-y-3">
           <div className="flex items-center justify-between">
             <span className="font-display text-xs font-semibold text-ink-900">
               Moda & Durasi Perjalanan
@@ -150,10 +150,10 @@ export function TransitLegSelector({
                   key={mode}
                   type="button"
                   onClick={() => emitChange({ mode, transport_route_id: null })}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-ui-round font-medium border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-ui-round font-medium transition-colors cursor-pointer ${
                     selected
-                      ? 'bg-ink-900 text-white border-ink-900 shadow-xs'
-                      : 'bg-surface-subtle/80 text-ink-700 border-ink-200/80 hover:bg-surface-hover'
+                      ? 'bg-ink-900 text-white shadow-xs'
+                      : 'bg-surface-subtle text-ink-700 hover:bg-surface-hover'
                   }`}
                 >
                   <OptIcon size={12} strokeWidth={1.85} aria-hidden="true" />
@@ -178,7 +178,7 @@ export function TransitLegSelector({
                     duration_minutes: Math.max(5, Number(e.target.value) || 15),
                   })
                 }
-                className="w-full h-9 rounded-xl bg-surface-subtle/70 border border-ink-200 px-3 text-xs text-ink-900 tabular-nums focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+                className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-3 text-xs text-ink-900 tabular-nums focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
               />
             </div>
 
@@ -191,13 +191,13 @@ export function TransitLegSelector({
                 value={currentNotes}
                 onChange={(e) => emitChange({ notes: e.target.value || null })}
                 placeholder="cth: Turun di Halte Malioboro 1"
-                className="w-full h-9 rounded-xl bg-surface-subtle/70 border border-ink-200 px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+                className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
               />
             </div>
           </div>
 
           {transportRoutes.length > 0 && (
-            <div className="space-y-1.5 pt-2.5 border-t border-ink-200/75">
+            <div className="space-y-1.5 pt-2.5 border-t-2 border-ink-200">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold font-ui-round text-ink-700">
                   Rute Transportasi Resmi (Pemda)
@@ -226,10 +226,10 @@ export function TransitLegSelector({
                           transport_route_id: route.id,
                         })
                       }
-                      className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer space-y-0.5 ${
+                      className={`w-full text-left p-2.5 rounded-xl transition-colors cursor-pointer space-y-0.5 ${
                         selected
-                          ? 'bg-pastel-sky/75 border-pastel-sky-border'
-                          : 'bg-surface-subtle/60 border-ink-200/80 hover:bg-surface-subtle'
+                          ? 'bg-pastel-sky text-pastel-sky-ink'
+                          : 'bg-surface-subtle hover:bg-surface-hover'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">

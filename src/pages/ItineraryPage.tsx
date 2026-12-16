@@ -525,7 +525,7 @@ export function ItineraryPage() {
   return (
     <div className="relative w-full h-full flex pointer-events-none">
       {/* Left Workspace Panel (Desktop side panel / Mobile bottom sheet content) */}
-      <section className="pointer-events-auto w-full lg:w-[54vw] lg:max-w-[760px] h-full bg-surface-card lg:border-r border-ink-200/80 flex flex-col shrink-0 z-20">
+      <section className="pointer-events-auto w-full lg:w-[54vw] lg:max-w-[760px] h-full bg-surface-card lg:border-r-2 border-ink-200 flex flex-col shrink-0 z-20">
         <ItineraryBuilderTopBar
           title={itinerary.title}
           visibility={itinerary.visibility}
@@ -544,7 +544,7 @@ export function ItineraryPage() {
         />
 
         {/* Workspace Pill Tabs */}
-        <div className="px-3.5 sm:px-5 py-2.5 border-b border-ink-200/75 bg-surface-cream/80 shrink-0">
+        <div className="px-3.5 sm:px-5 py-2.5 border-b-2 border-ink-200 bg-surface-cream shrink-0">
           <Tabs
             variant="pill"
             ariaLabel="Bagian itinerary"
@@ -621,7 +621,7 @@ export function ItineraryPage() {
                     markDirty()
                   }}
                   placeholder="Tulis catatan logistik, barang bawaan, atau ringkasan perjalanan..."
-                  className="w-full rounded-2xl bg-surface-card border border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 disabled:bg-surface-subtle disabled:opacity-60 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
+                  className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 disabled:bg-surface-subtle disabled:opacity-60 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
                 />
               </div>
             </Card>

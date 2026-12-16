@@ -143,7 +143,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
         {formError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-2xl bg-pastel-blush border border-pastel-blush-border px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
+            className="flex items-start gap-2 rounded-2xl bg-pastel-blush px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
           >
             <AlertCircle size={15} strokeWidth={2} className="shrink-0 mt-0.5" />
             <span>{formError}</span>
@@ -209,7 +209,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
           />
         )}
 
-        <div className="rounded-2xl bg-surface-cream border border-ink-200/80 p-3.5 space-y-3">
+        <div className="rounded-2xl bg-surface-cream border-2 border-ink-200 p-3.5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <span className="text-xs font-ui-round font-semibold text-ink-800 block">
@@ -286,7 +286,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
               Unggah Foto
             </Button>
             {coverImageUrl && (
-              <div className="relative w-12 h-12 rounded-2xl overflow-hidden border border-ink-200 shadow-xs">
+              <div className="relative w-12 h-12 rounded-2xl overflow-hidden border-2 border-ink-200 shadow-xs">
                 <img src={coverImageUrl} alt="Pratinjau" className="w-full h-full object-cover" />
                 <button
                   type="button"
@@ -314,7 +314,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Daya tarik utama atau tips berkunjung..."
-            className="w-full rounded-2xl bg-surface-card border border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
+            className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
           />
         </div>
 

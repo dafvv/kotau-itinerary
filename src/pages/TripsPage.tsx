@@ -64,7 +64,7 @@ const VISIBILITY_OPTIONS: Array<{
     description: 'Siapa saja dengan tautan dapat melihat.',
     icon: Eye,
     activeClass:
-      'bg-pastel-sky/75 border-pastel-sky-border text-pastel-sky-ink ring-2 ring-primary-500/15',
+      'bg-pastel-sky border-primary-600 text-pastel-sky-ink ring-2 ring-primary-500/15',
   },
   {
     value: 'collaborative',
@@ -72,7 +72,7 @@ const VISIBILITY_OPTIONS: Array<{
     description: 'Teman seperjalanan bisa ikut mengedit rute.',
     icon: Users,
     activeClass:
-      'bg-pastel-sage/75 border-pastel-sage-border text-pastel-sage-ink ring-2 ring-success/15',
+      'bg-pastel-sage border-success text-pastel-sage-ink ring-2 ring-success/15',
   },
 ]
 
@@ -194,7 +194,7 @@ export function TripsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-ink-200/75">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-ink-200">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink-900">
             Rencana Perjalanan Saya
@@ -259,7 +259,7 @@ export function TripsPage() {
                 key={trip.id}
                 padding="none"
                 hoverable
-                className="rounded-3xl bg-surface-card border border-ink-200/80 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col justify-between"
+                className="rounded-3xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col justify-between"
               >
                 <Link to={`/itinerary/${trip.id}`} className="block group">
                   <div className="aspect-[16/10] w-full overflow-hidden bg-surface-subtle relative">
@@ -307,11 +307,11 @@ export function TripsPage() {
                   </div>
                 </Link>
 
-                <div className="px-5 py-3.5 border-t border-ink-200/75 bg-surface-cream flex items-center justify-between gap-2">
+                <div className="px-5 py-3.5 border-t-2 border-ink-200 bg-surface-cream flex items-center justify-between gap-2">
                   <Link
                     to={`/itinerary/${trip.id}`}
                     aria-label={`Buka itinerary ${trip.title}`}
-                    className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-pastel-sky hover:bg-primary-100 text-pastel-sky-ink border border-pastel-sky-border text-xs font-ui-round font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-pastel-sky hover:bg-primary-100 text-pastel-sky-ink text-xs font-ui-round font-semibold transition-colors"
                   >
                     <span>Buka</span>
                     <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
@@ -322,7 +322,7 @@ export function TripsPage() {
                       <button
                         type="button"
                         onClick={() => handleCopyShareLink(trip)}
-                        className="w-9 h-9 rounded-full border border-ink-200/80 bg-surface-card hover:bg-surface-subtle text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-9 h-9 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
                         title={`Bagikan tautan ${trip.title}`}
                         aria-label={`Bagikan tautan ${trip.title}`}
                       >
@@ -335,7 +335,7 @@ export function TripsPage() {
                         setTripToRename(trip)
                         setRenameTitle(trip.title)
                       }}
-                      className="w-9 h-9 rounded-full border border-ink-200/80 bg-surface-card hover:bg-surface-subtle text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
                       title={`Ubah judul ${trip.title}`}
                       aria-label={`Ubah judul ${trip.title}`}
                     >
@@ -344,7 +344,7 @@ export function TripsPage() {
                     <button
                       type="button"
                       onClick={() => setTripToDelete(trip)}
-                      className="w-9 h-9 rounded-full border border-ink-200/80 bg-surface-card hover:bg-pastel-blush hover:border-pastel-blush-border text-ink-500 hover:text-error flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 bg-surface-card hover:bg-pastel-blush hover:border-pastel-blush text-ink-500 hover:text-error flex items-center justify-center transition-colors cursor-pointer"
                       title={`Hapus ${trip.title}`}
                       aria-label={`Hapus ${trip.title}`}
                     >
@@ -426,10 +426,10 @@ export function TripsPage() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setVisibility(opt.value)}
-                    className={`rounded-2xl border p-3 text-left transition-all cursor-pointer ${
+                    className={`rounded-2xl border-2 p-3 text-left transition-all cursor-pointer ${
                       selected
                         ? opt.activeClass
-                        : 'bg-surface-card border-ink-200/80 text-ink-700 hover:bg-surface-subtle/60'
+                        : 'bg-surface-card border-ink-200 text-ink-700 hover:bg-surface-subtle hover:border-ink-300'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-xs font-ui-round font-semibold">
@@ -521,7 +521,7 @@ export function TripsPage() {
         description="Tindakan ini tidak dapat dibatalkan. Semua hari dan destinasi di dalam itinerary ini akan dihapus."
       >
         <div className="space-y-4">
-          <div className="p-3.5 rounded-2xl bg-pastel-blush/60 border border-pastel-blush-border">
+          <div className="p-3.5 rounded-2xl bg-pastel-blush">
             <p className="font-display text-sm font-semibold text-ink-900">
               {tripToDelete?.title}
             </p>

@@ -45,28 +45,28 @@ export function ItineraryBuilderTopBar({
   const statusMeta = isSaving
     ? {
         dotClass: 'bg-info animate-pulse',
-        textClass: 'text-pastel-sky-ink',
+        pillClass: 'bg-pastel-sky text-pastel-sky-ink',
         label: 'Menyimpan...',
       }
     : hasUnsavedChanges
       ? {
           dotClass: 'bg-warning',
-          textClass: 'text-pastel-butter-ink',
+          pillClass: 'bg-pastel-butter text-pastel-butter-ink',
           label: 'Belum disimpan',
         }
       : {
           dotClass: 'bg-success',
-          textClass: 'text-pastel-sage-ink',
+          pillClass: 'bg-pastel-sage text-pastel-sage-ink',
           label: 'Tersimpan',
         }
 
   return (
-    <header className="px-3 sm:px-5 py-3 bg-surface-card border-b border-ink-200/75 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+    <header className="px-3 sm:px-5 py-3 bg-surface-card border-b-2 border-ink-200 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
       {/* Left: Compact Back Pill + Editable Title + Status Dot */}
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
         <Link
           to="/trips"
-          className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3 rounded-full border border-ink-200/80 bg-surface-subtle/70 hover:bg-surface-hover text-ink-700 hover:text-ink-900 inline-flex items-center justify-center gap-1.5 text-xs font-ui-round font-semibold transition-colors shrink-0"
+          className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-ink-900 inline-flex items-center justify-center gap-1.5 text-xs font-ui-round font-semibold transition-colors shrink-0"
           title="Kembali ke Rencana Perjalanan"
           aria-label="Kembali ke Rencana Perjalanan"
         >
@@ -86,7 +86,7 @@ export function ItineraryBuilderTopBar({
               }}
               autoFocus
               aria-label="Ubah judul itinerary"
-              className="w-full max-w-sm h-9 rounded-2xl bg-surface-card border border-primary-500 ring-4 ring-primary-500/12 px-3 font-display text-sm font-semibold text-ink-900 outline-none"
+              className="w-full max-w-sm h-9 rounded-2xl bg-surface-card border-2 border-primary-600 ring-4 ring-primary-500/12 px-3 font-display text-sm font-semibold text-ink-900 outline-none"
             />
           ) : (
             <div className="flex items-center gap-1.5 min-w-0">
@@ -123,13 +123,15 @@ export function ItineraryBuilderTopBar({
             </div>
           )}
 
-          <p className={`text-[11px] font-medium mt-0.5 flex items-center gap-1.5 ${statusMeta.textClass}`}>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium mt-0.5 max-w-full ${statusMeta.pillClass}`}
+          >
             <span
               className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusMeta.dotClass}`}
               aria-hidden="true"
             />
             <span className="truncate">{statusMeta.label}</span>
-          </p>
+          </span>
         </div>
       </div>
 
@@ -139,7 +141,7 @@ export function ItineraryBuilderTopBar({
           <button
             type="button"
             onClick={onShare}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-ink-200/80 bg-surface-card hover:bg-surface-subtle text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
             title="Salin tautan berbagi"
             aria-label="Salin tautan berbagi"
           >
@@ -150,7 +152,7 @@ export function ItineraryBuilderTopBar({
         <button
           type="button"
           onClick={onOpenExport}
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-ink-200/80 bg-surface-card hover:bg-surface-subtle text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
           title="Ekspor PDF, gambar, atau Google Maps"
           aria-label="Ekspor itinerary"
         >
@@ -163,7 +165,7 @@ export function ItineraryBuilderTopBar({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-ink-200/80 bg-surface-card hover:bg-surface-subtle text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
                 title="Pengaturan itinerary"
                 aria-label="Pengaturan itinerary"
               >

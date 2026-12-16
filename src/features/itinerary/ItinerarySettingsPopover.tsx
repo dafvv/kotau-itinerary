@@ -51,7 +51,7 @@ export function ItinerarySettingsPopover({
             value={description}
             onChange={(e) => onChangeDescription(e.target.value)}
             placeholder="Catatan umum mengenai rute perjalanan..."
-            className="w-full rounded-2xl bg-surface-card border border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
+            className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
           />
         </div>
 

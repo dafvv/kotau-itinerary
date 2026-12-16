@@ -58,7 +58,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
       <div className="w-full space-y-4">
         <div
           role="status"
-          className="p-4 rounded-2xl bg-pastel-sky/75 border border-pastel-sky-border text-ink-800 space-y-2"
+          className="p-4 rounded-2xl bg-pastel-sky text-ink-800 space-y-2"
         >
           <div className="flex items-center gap-2 text-pastel-sky-ink font-semibold text-sm">
             <MailCheck size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -92,7 +92,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
       {error && (
         <div
           role="alert"
-          className="p-3.5 mb-4 rounded-2xl bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink text-xs font-medium"
+          className="p-3.5 mb-4 rounded-2xl bg-pastel-blush text-pastel-blush-ink text-xs font-medium"
         >
           {error}
         </div>

@@ -56,29 +56,29 @@ interface ItineraryDaysSubPanelProps {
 
 const DAY_PASTEL_THEMES = [
   {
-    header: 'bg-pastel-sky/75 border-pastel-sky-border',
-    badge: 'bg-surface-card/90 text-pastel-sky-ink border-pastel-sky-border',
-    count: 'text-pastel-sky-ink/80',
+    header: 'bg-pastel-sky',
+    badge: 'bg-surface-card text-pastel-sky-ink shadow-xs',
+    count: 'text-pastel-sky-ink',
   },
   {
-    header: 'bg-pastel-butter/75 border-pastel-butter-border',
-    badge: 'bg-surface-card/90 text-pastel-butter-ink border-pastel-butter-border',
-    count: 'text-pastel-butter-ink/80',
+    header: 'bg-pastel-butter',
+    badge: 'bg-surface-card text-pastel-butter-ink shadow-xs',
+    count: 'text-pastel-butter-ink',
   },
   {
-    header: 'bg-pastel-sage/75 border-pastel-sage-border',
-    badge: 'bg-surface-card/90 text-pastel-sage-ink border-pastel-sage-border',
-    count: 'text-pastel-sage-ink/80',
+    header: 'bg-pastel-sage',
+    badge: 'bg-surface-card text-pastel-sage-ink shadow-xs',
+    count: 'text-pastel-sage-ink',
   },
   {
-    header: 'bg-pastel-peach/75 border-pastel-peach-border',
-    badge: 'bg-surface-card/90 text-pastel-peach-ink border-pastel-peach-border',
-    count: 'text-pastel-peach-ink/80',
+    header: 'bg-pastel-peach',
+    badge: 'bg-surface-card text-pastel-peach-ink shadow-xs',
+    count: 'text-pastel-peach-ink',
   },
   {
-    header: 'bg-pastel-lavender/75 border-pastel-lavender-border',
-    badge: 'bg-surface-card/90 text-pastel-lavender-ink border-pastel-lavender-border',
-    count: 'text-pastel-lavender-ink/80',
+    header: 'bg-pastel-lavender',
+    badge: 'bg-surface-card text-pastel-lavender-ink shadow-xs',
+    count: 'text-pastel-lavender-ink',
   },
 ] as const
 
@@ -101,7 +101,7 @@ function DroppableDayContainer({
     <div
       ref={setNodeRef}
       className={`p-3.5 space-y-3 transition-colors rounded-b-3xl ${
-        isOver ? 'bg-pastel-sky/35 ring-2 ring-inset ring-primary-300' : ''
+        isOver ? 'bg-pastel-sky ring-2 ring-inset ring-primary-300' : ''
       }`}
     >
       {children}
@@ -235,13 +235,11 @@ export function ItineraryDaysSubPanel({
             return (
               <div
                 key={day.id}
-                className="bg-surface-card border border-ink-200/80 rounded-3xl shadow-xs overflow-hidden"
+                className="bg-surface-card border-2 border-ink-200 rounded-3xl shadow-xs overflow-hidden"
               >
                 {/* Day Header Strip */}
                 <div
-                  className={`px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 transition-colors ${
-                    theme.header
-                  } ${isExpanded ? 'border-b' : ''}`}
+                  className={`px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 transition-colors ${theme.header}`}
                 >
                   <button
                     type="button"
@@ -250,7 +248,7 @@ export function ItineraryDaysSubPanel({
                     className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 rounded-xl"
                   >
                     <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-ui-round font-semibold shrink-0 tabular-nums ${theme.badge}`}
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-ui-round font-semibold shrink-0 tabular-nums ${theme.badge}`}
                     >
                       Hari {day.day_number}
                     </span>
@@ -269,7 +267,7 @@ export function ItineraryDaysSubPanel({
                       <button
                         type="button"
                         onClick={() => onOpenAddPOIModal(day.id)}
-                        className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-surface-card/95 hover:bg-surface-card border border-ink-200/80 text-ink-900 text-xs font-ui-round font-semibold shadow-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-surface-card hover:bg-surface-cream text-ink-900 text-xs font-ui-round font-semibold shadow-xs transition-colors cursor-pointer"
                         aria-label={`Tambah tempat ke Hari ${day.day_number}`}
                       >
                         <Plus size={13} strokeWidth={2.2} aria-hidden="true" />
@@ -286,7 +284,7 @@ export function ItineraryDaysSubPanel({
                           ? `Lipat Hari ${day.day_number}`
                           : `Buka Hari ${day.day_number}`
                       }
-                      className="w-8 h-8 rounded-full bg-surface-card/70 hover:bg-surface-card text-ink-700 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-full bg-surface-card hover:bg-surface-cream text-ink-700 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                     >
                       {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </button>
@@ -296,7 +294,7 @@ export function ItineraryDaysSubPanel({
                 {isExpanded && (
                   <DroppableDayContainer dayId={day.id} disabled={isReadOnly}>
                     {day.items.length === 0 ? (
-                      <div className="p-6 text-center rounded-2xl border border-dashed border-ink-200 bg-surface-cream">
+                      <div className="p-6 text-center rounded-2xl border-2 border-dashed border-ink-200 bg-surface-cream">
                         <p className="text-xs text-ink-500 mb-3">
                           Belum ada destinasi di hari ini. Seret tempat ke sini atau tambahkan baru.
                         </p>
@@ -331,7 +329,7 @@ export function ItineraryDaysSubPanel({
                               {(listeners, attributes) => (
                                 <div className="relative">
                                   {/* Stop Card */}
-                                  <div className="bg-surface-card border border-ink-200/80 rounded-2xl p-3 flex gap-2.5 sm:gap-3 shadow-xs hover:border-primary-200 transition-colors">
+                                  <div className="bg-surface-card border-2 border-ink-200 rounded-2xl p-3 flex gap-2.5 sm:gap-3 shadow-xs hover:border-ink-300 transition-colors">
                                     {/* Drag handle & Move buttons */}
                                     {!isReadOnly && (
                                       <div className="flex flex-col items-center justify-between shrink-0 py-0.5 text-ink-400">
@@ -421,7 +419,7 @@ export function ItineraryDaysSubPanel({
                                       )}
 
                                       {isEditingItem && !isReadOnly && onUpdateItemDetails && (
-                                        <div className="mt-2 pt-2.5 border-t border-ink-200/75 grid grid-cols-2 gap-2.5">
+                                        <div className="mt-2 pt-2.5 border-t-2 border-ink-200 grid grid-cols-2 gap-2.5">
                                           <div>
                                             <label className="text-[11px] font-medium font-ui-round text-ink-600 block mb-1">
                                               Jam Mulai
@@ -434,7 +432,7 @@ export function ItineraryDaysSubPanel({
                                                   start_time: e.target.value,
                                                 })
                                               }
-                                              className="w-full h-9 rounded-xl bg-surface-subtle/70 border border-ink-200 px-2.5 text-xs text-ink-900 tabular-nums focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+                                              className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-2.5 text-xs text-ink-900 tabular-nums focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
                                             />
                                           </div>
                                           <div>
@@ -454,7 +452,7 @@ export function ItineraryDaysSubPanel({
                                                   ),
                                                 })
                                               }
-                                              className="w-full h-9 rounded-xl bg-surface-subtle/70 border border-ink-200 px-2.5 text-xs text-ink-900 tabular-nums focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+                                              className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-2.5 text-xs text-ink-900 tabular-nums focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
                                             />
                                           </div>
                                           <div className="col-span-2">
@@ -470,7 +468,7 @@ export function ItineraryDaysSubPanel({
                                                 })
                                               }
                                               placeholder="Catatan singkat kunjungan..."
-                                              className="w-full h-9 rounded-xl bg-surface-subtle/70 border border-ink-200 px-2.5 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+                                              className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-2.5 text-xs text-ink-900 placeholder:text-ink-400 focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
                                             />
                                           </div>
                                         </div>
@@ -479,7 +477,7 @@ export function ItineraryDaysSubPanel({
 
                                     {/* Thumbnail & Delete */}
                                     <div className="flex flex-col items-end justify-between shrink-0 gap-2">
-                                      <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-surface-subtle border border-ink-200/80 overflow-hidden">
+                                      <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-surface-subtle border-2 border-ink-200 overflow-hidden">
                                         {coverUrl ? (
                                           <img
                                             src={coverUrl}
@@ -552,7 +550,7 @@ export function ItineraryDaysSubPanel({
           <button
             type="button"
             onClick={onAddDay}
-            className="w-full rounded-3xl border-2 border-dashed border-ink-200 hover:border-primary-300 bg-surface-cream hover:bg-pastel-sky/40 text-ink-700 hover:text-primary-700 py-3.5 px-4 flex items-center justify-center gap-2 text-xs sm:text-sm font-ui-round font-semibold transition-colors cursor-pointer"
+            className="w-full rounded-3xl border-2 border-dashed border-ink-200 hover:border-primary-600 bg-surface-cream hover:bg-pastel-sky text-ink-700 hover:text-pastel-sky-ink py-3.5 px-4 flex items-center justify-center gap-2 text-xs sm:text-sm font-ui-round font-semibold transition-colors cursor-pointer"
           >
             <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
             <span>Tambah Hari</span>
@@ -561,7 +559,7 @@ export function ItineraryDaysSubPanel({
 
         <DragOverlay>
           {activeDragItem ? (
-            <div className="bg-surface-card border border-primary-300 rounded-2xl p-3 shadow-lg flex items-center gap-3 w-72 opacity-95">
+            <div className="bg-surface-card border-2 border-primary-600 rounded-2xl p-3 shadow-lg flex items-center gap-3 w-72 opacity-95">
               <GripVertical size={15} className="text-primary-600 shrink-0" />
               <div className="min-w-0">
                 <p className="font-display text-sm font-semibold text-ink-900 truncate">

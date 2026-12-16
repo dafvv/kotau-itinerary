@@ -258,7 +258,7 @@ export function POIDetailDrawer({
   return (
     <div className="flex flex-col h-full bg-surface-card">
       {/* Sticky Drawer Header */}
-      <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-ink-200/70 bg-surface-card/95 backdrop-blur-md shrink-0">
+      <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b-2 border-ink-200 bg-surface-card/95 backdrop-blur-md shrink-0">
         <button
           type="button"
           onClick={onClose}
@@ -272,7 +272,7 @@ export function POIDetailDrawer({
           <button
             type="button"
             onClick={handleShare}
-            className="w-9 h-9 rounded-full border border-ink-200/80 bg-surface-card hover:bg-surface-subtle text-ink-700 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle text-ink-700 flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Bagikan destinasi"
           >
             <Share2 size={15} strokeWidth={1.85} />
@@ -281,10 +281,10 @@ export function POIDetailDrawer({
             type="button"
             onClick={handleBookmarkClick}
             disabled={saveMutation.isPending}
-            className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
               isSaved
-                ? 'bg-pastel-butter border-pastel-butter-border text-pastel-butter-ink'
-                : 'border-ink-200/80 bg-surface-card hover:bg-surface-subtle text-ink-700'
+                ? 'bg-pastel-butter text-pastel-butter-ink'
+                : 'border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle text-ink-700'
             }`}
             aria-label={isSaved ? 'Hapus dari simpanan' : 'Simpan destinasi'}
           >
@@ -300,7 +300,7 @@ export function POIDetailDrawer({
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-4 pt-4">
-          <div className="aspect-[16/10] w-full rounded-3xl bg-surface-subtle overflow-hidden border border-ink-200/60 shadow-xs">
+          <div className="aspect-[16/10] w-full rounded-3xl bg-surface-subtle overflow-hidden border-2 border-ink-200 shadow-xs">
             <img
               src={poi.cover_image_url || DEFAULT_IMAGE_FALLBACK}
               alt={poi.name}
@@ -368,7 +368,7 @@ export function POIDetailDrawer({
 
           {/* Metadata Cards */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-surface-cream border border-ink-200/75 p-3">
+            <div className="rounded-2xl bg-surface-cream border-2 border-ink-200 p-3">
               <div className="flex items-center gap-1.5 text-xs text-ink-500 mb-1">
                 <Clock size={14} strokeWidth={1.85} className="text-primary-600" />
                 <span>Jam Kunjungan</span>
@@ -376,12 +376,12 @@ export function POIDetailDrawer({
               <p className="text-xs font-semibold text-ink-900">Sesuai jadwal lokasi</p>
             </div>
 
-            <div className="rounded-2xl bg-surface-cream border border-ink-200/75 p-3">
+            <div className="rounded-2xl bg-surface-cream border-2 border-ink-200 p-3">
               <div className="flex items-center gap-1.5 text-xs text-ink-500 mb-1">
                 <Ticket size={14} strokeWidth={1.85} className="text-accent-500" />
                 <span>Estimasi Tiket</span>
               </div>
-              <p className="inline-flex items-center rounded-full bg-pastel-sky/75 text-pastel-sky-ink border border-pastel-sky-border/70 px-2.5 py-0.5 text-xs font-semibold tabular-nums">
+              <p className="inline-flex items-center rounded-full bg-pastel-sky text-pastel-sky-ink px-2.5 py-0.5 text-xs font-semibold tabular-nums">
                 {poi.entrance_fee && poi.entrance_fee > 0
                   ? `Rp ${poi.entrance_fee.toLocaleString('id-ID')}`
                   : 'Gratis'}
@@ -390,7 +390,7 @@ export function POIDetailDrawer({
           </div>
 
           {/* Description */}
-          <div className="space-y-1.5 pt-3 border-t border-ink-200/70">
+          <div className="space-y-1.5 pt-3 border-t-2 border-ink-200">
             <h3 className="font-display text-sm font-bold text-ink-900">Tentang tempat ini</h3>
             <p className="text-sm text-ink-600 leading-relaxed">
               {poi.description ||
@@ -400,7 +400,7 @@ export function POIDetailDrawer({
 
           {/* Nearby Verified Local Community Listings */}
           {!photonCandidate && (
-            <div className="space-y-3 pt-3 border-t border-ink-200/70">
+            <div className="space-y-3 pt-3 border-t-2 border-ink-200">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-sm font-bold text-ink-900 flex items-center gap-1.5">
                   <Store size={15} strokeWidth={1.85} className="text-primary-600" />
@@ -414,7 +414,7 @@ export function POIDetailDrawer({
               {nearbyLoading ? (
                 <p className="text-xs text-ink-500">Memuat rekomendasi mitra sekitar...</p>
               ) : nearbyListings.length === 0 ? (
-                <p className="text-xs text-ink-500 bg-surface-cream rounded-2xl border border-ink-200/75 px-3.5 py-3">
+                <p className="text-xs text-ink-500 bg-surface-cream rounded-2xl border-2 border-ink-200 px-3.5 py-3">
                   Belum ada usaha mitra terverifikasi di sekitar lokasi ini.
                 </p>
               ) : (
@@ -425,7 +425,7 @@ export function POIDetailDrawer({
                     return (
                       <div
                         key={listing.id}
-                        className="rounded-2xl bg-surface-cream border border-ink-200/75 p-3 flex gap-3 items-start"
+                        className="rounded-2xl bg-surface-cream border-2 border-ink-200 p-3 flex gap-3 items-start"
                       >
                         <div className="w-14 h-14 rounded-xl bg-surface-subtle overflow-hidden shrink-0">
                           <img
@@ -465,7 +465,7 @@ export function POIDetailDrawer({
                                   href={`https://wa.me/${waDigits}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-pastel-sage/75 border border-pastel-sage-border hover:bg-pastel-sage text-[11px] font-ui-round font-semibold text-pastel-sage-ink transition-colors"
+                                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-pastel-sage hover:opacity-90 text-[11px] font-ui-round font-semibold text-pastel-sage-ink transition-opacity"
                                 >
                                   <MessageCircle size={11} />
                                   <span>WA</span>
@@ -482,10 +482,10 @@ export function POIDetailDrawer({
                                   toggleListingMutation.mutate(listing.id)
                                 }}
                                 disabled={toggleListingMutation.isPending}
-                                className={`w-7 h-7 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                                className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                                   isListingSaved
-                                    ? 'bg-pastel-butter border-pastel-butter-border text-pastel-butter-ink'
-                                    : 'bg-surface-card border-ink-200/80 text-ink-500 hover:bg-surface-subtle'
+                                    ? 'bg-pastel-butter text-pastel-butter-ink'
+                                    : 'bg-surface-card border-2 border-ink-200 hover:border-ink-300 text-ink-500 hover:bg-surface-subtle'
                                 }`}
                                 aria-label={`Simpan ${listing.name}`}
                               >

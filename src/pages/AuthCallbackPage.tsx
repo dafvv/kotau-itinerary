@@ -154,10 +154,10 @@ export function AuthCallbackPage() {
   if (status === 'recovery') {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-3xl bg-surface-card border border-ink-200/80 shadow-md p-6 sm:p-8 space-y-5">
+        <div className="w-full max-w-md rounded-3xl bg-surface-card border-2 border-ink-200 shadow-md p-6 sm:p-8 space-y-5">
           <div className="flex items-center justify-between">
             <BrandLogo size="sm" />
-            <span className="w-10 h-10 rounded-2xl bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink flex items-center justify-center">
+            <span className="w-10 h-10 rounded-2xl bg-pastel-sky text-pastel-sky-ink flex items-center justify-center">
               <KeyRound size={18} strokeWidth={1.8} aria-hidden="true" />
             </span>
           </div>
@@ -174,7 +174,7 @@ export function AuthCallbackPage() {
           {passwordError && (
             <div
               role="alert"
-              className="p-3.5 rounded-2xl bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink text-xs font-medium"
+              className="p-3.5 rounded-2xl bg-pastel-blush text-pastel-blush-ink text-xs font-medium"
             >
               {passwordError}
             </div>
@@ -244,8 +244,8 @@ export function AuthCallbackPage() {
   if (status === 'error') {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-3xl bg-surface-card border border-ink-200/80 shadow-md p-6 sm:p-8 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink flex items-center justify-center mx-auto">
+        <div className="w-full max-w-md rounded-3xl bg-surface-card border-2 border-ink-200 shadow-md p-6 sm:p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-pastel-blush text-pastel-blush-ink flex items-center justify-center mx-auto">
             <AlertCircle size={22} strokeWidth={1.75} aria-hidden="true" />
           </div>
           <h1 className="font-display text-xl font-bold text-ink-900">
@@ -267,8 +267,8 @@ export function AuthCallbackPage() {
 
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-3xl bg-surface-card border border-ink-200/80 shadow-md p-8 flex flex-col items-center gap-4 text-center">
-        <span className="w-12 h-12 rounded-2xl bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink flex items-center justify-center">
+      <div className="w-full max-w-sm rounded-3xl bg-surface-card border-2 border-ink-200 shadow-md p-8 flex flex-col items-center gap-4 text-center">
+        <span className="w-12 h-12 rounded-2xl bg-pastel-sky text-pastel-sky-ink flex items-center justify-center">
           <Loader2
             className="h-6 w-6 animate-spin"
             role="status"
