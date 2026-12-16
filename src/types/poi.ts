@@ -90,6 +90,8 @@ export interface POIMarker {
   city?: string
   address?: string | null
   entrance_fee?: number | null
+  is_verified?: boolean
+  created_by?: string | null
 }
 
 export type CreatePOIPayload = Omit<

@@ -1009,7 +1009,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      review_role_request: {
+        Args: {
+          p_decision: string
+          p_note?: string | null
+          p_request_id: string
+        }
+        Returns: Database['public']['Tables']['role_requests']['Row']
+      }
     }
     Enums: {
       [_ in never]: never

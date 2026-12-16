@@ -93,6 +93,14 @@ export interface TransportRoute {
   updated_at: string
 }
 
+export const TRANSPORT_TYPE_LABELS: Record<TransportRoute['transport_type'], string> = {
+  bus: 'Bus / BRT',
+  angkot: 'Angkot',
+  train: 'Kereta',
+  ferry: 'Feri',
+  other: 'Lainnya',
+}
+
 export interface TransportStop {
   name: string
   location: PostGISPoint
@@ -111,5 +119,25 @@ export interface SavedListing {
 
 export type CreateListingPayload = Omit<
   Listing,
-  'id' | 'poi_id' | 'save_count' | 'is_verified' | 'created_at' | 'updated_at'
->
+  'id' | 'owner_id' | 'poi_id' | 'save_count' | 'is_verified' | 'created_at' | 'updated_at'
+> & {
+  owner_id?: string
+  poi_id?: string | null
+}
+
+export type UpdateListingPayload = Partial<Omit<CreateListingPayload, 'owner_id'>>
+
+export interface UpdateTransportRoutePayload {
+  route_name?: string
+  transport_type?: TransportRoute['transport_type']
+  city?: string
+  description?: string | null
+  route_line?: PostGISLineString | null
+  stops?: TransportStop[]
+  fare_from?: number | null
+  fare_to?: number | null
+  operating_hours?: OperatingHours | null
+  frequency_minutes?: number | null
+  is_active?: boolean
+  is_verified?: boolean
+}

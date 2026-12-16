@@ -73,3 +73,12 @@ export interface RoleRequest {
   created_at: string
   updated_at: string
 }
+
+export interface RoleRequestWithApplicant extends RoleRequest {
+  applicant?: {
+    username: string
+    full_name: string | null
+    avatar_url: string | null
+    location: string | null
+  } | null
+}
