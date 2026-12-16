@@ -1,0 +1,273 @@
+import { useEffect } from 'react'
+import L, { divIcon } from 'leaflet'
+import { MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { ArrowDown, ArrowUp, MapPin, RotateCcw, Trash2 } from 'lucide-react'
+import { parsePostGISPoint, toPostGISPoint, type LatLng } from '@/types/geo'
+import type { TransportStop } from '@/types/listing'
+import { Button } from '@/components/ui'
+
+L.Icon.Default.imagePath = '/assets/leaflet/images/'
+
+interface RoutePolylineEditorMapProps {
+  stops: TransportStop[]
+  onChange: (stops: TransportStop[]) => void
+  initialCenter?: LatLng
+  height?: string
+}
+
+const DEFAULT_CENTER: LatLng = { lat: -7.7956, lng: 110.3695 }
+
+function createStopIcon(sequence: number) {
+  const svg = `
+    <svg width="28" height="28" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 5px rgba(28, 27, 24, 0.25));">
+      <circle cx="14" cy="14" r="12" fill="#0F6B5B" stroke="#FFFFFF" stroke-width="2.5"/>
+      <text x="14" y="18" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">${sequence}</text>
+    </svg>
+  `
+  return divIcon({
+    html: svg,
+    className: 'kotau-route-stop-pin',
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  })
+}
+
+function normalizeSequence(items: TransportStop[]): TransportStop[] {
+  return items.map((stop, idx) => ({
+    ...stop,
+    sequence: idx + 1,
+  }))
+}
+
+function MapResizeObserver() {
+  const map = useMap()
+
+  useEffect(() => {
+    const container = map.getContainer()
+    const timer = window.setTimeout(() => {
+      map.invalidateSize()
+    }, 150)
+
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize()
+    })
+    observer.observe(container)
+
+    return () => {
+      window.clearTimeout(timer)
+      observer.disconnect()
+    }
+  }, [map])
+
+  return null
+}
+
+function MapClickAddStop({ onAdd }: { onAdd: (latLng: LatLng) => void }) {
+  useMapEvents({
+    click(e) {
+      onAdd({
+        lat: Number(e.latlng.lat.toFixed(6)),
+        lng: Number(e.latlng.lng.toFixed(6)),
+      })
+    },
+  })
+  return null
+}
+
+export function RoutePolylineEditorMap({
+  stops,
+  onChange,
+  initialCenter,
+  height = '300px',
+}: RoutePolylineEditorMapProps) {
+  const firstStopCoord = stops.length > 0 ? parsePostGISPoint(stops[0].location) : null
+  const center =
+    firstStopCoord ??
+    (initialCenter && Number.isFinite(initialCenter.lat) && Number.isFinite(initialCenter.lng)
+      ? initialCenter
+      : DEFAULT_CENTER)
+
+  const polylinePositions: [number, number][] = stops.map((stop) => {
+    const pt = parsePostGISPoint(stop.location)
+    return [pt.lat, pt.lng]
+  })
+
+  const handleAddStop = (latLng: LatLng) => {
+    const nextIdx = stops.length + 1
+    const nextStop: TransportStop = {
+      name: `Halte ${nextIdx}`,
+      location: toPostGISPoint(latLng),
+      sequence: nextIdx,
+    }
+    onChange(normalizeSequence([...stops, nextStop]))
+  }
+
+  const handleMoveStopCoord = (index: number, latLng: LatLng) => {
+    const next = stops.map((stop, idx) =>
+      idx === index ? { ...stop, location: toPostGISPoint(latLng) } : stop
+    )
+    onChange(normalizeSequence(next))
+  }
+
+  const handleRenameStop = (index: number, name: string) => {
+    const next = stops.map((stop, idx) => (idx === index ? { ...stop, name } : stop))
+    onChange(next)
+  }
+
+  const handleReorder = (index: number, direction: 'up' | 'down') => {
+    const target = direction === 'up' ? index - 1 : index + 1
+    if (target < 0 || target >= stops.length) return
+    const next = [...stops]
+    const [moved] = next.splice(index, 1)
+    next.splice(target, 0, moved)
+    onChange(normalizeSequence(next))
+  }
+
+  const handleRemove = (index: number) => {
+    const next = stops.filter((_, idx) => idx !== index)
+    onChange(normalizeSequence(next))
+  }
+
+  return (
+    <div className="space-y-3">
+      <div
+        className="relative w-full rounded-xl overflow-hidden border border-stone-300 bg-stone-100"
+        style={{ height }}
+      >
+        <MapContainer
+          center={[center.lat, center.lng]}
+          zoom={13}
+          style={{ height: '100%', width: '100%' }}
+        >
+          <MapResizeObserver />
+          <MapClickAddStop onAdd={handleAddStop} />
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            subdomains="abc"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a>'
+            maxZoom={19}
+          />
+
+          {polylinePositions.length >= 2 && (
+            <Polyline
+              positions={polylinePositions}
+              pathOptions={{
+                color: '#0F6B5B',
+                weight: 4,
+                opacity: 0.85,
+                lineJoin: 'round',
+                lineCap: 'round',
+              }}
+            />
+          )}
+
+          {stops.map((stop, idx) => {
+            const pt = parsePostGISPoint(stop.location)
+            return (
+              <Marker
+                key={`${idx}-${stop.sequence}`}
+                position={[pt.lat, pt.lng]}
+                icon={createStopIcon(idx + 1)}
+                draggable
+                eventHandlers={{
+                  dragend(e) {
+                    const latlng = (e.target as L.Marker).getLatLng()
+                    handleMoveStopCoord(idx, {
+                      lat: Number(latlng.lat.toFixed(6)),
+                      lng: Number(latlng.lng.toFixed(6)),
+                    })
+                  },
+                }}
+              />
+            )
+          })}
+        </MapContainer>
+
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[400] px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border border-stone-200 shadow-xs text-[11px] font-medium text-stone-700">
+          Klik peta untuk menambah halte • Geser pin untuk ubah posisi
+        </div>
+      </div>
+
+      {/* Stops list */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-stone-700">
+            Daftar Halte ({stops.length} titik)
+          </span>
+          {stops.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              leftIcon={<RotateCcw size={13} strokeWidth={1.75} />}
+              onClick={() => onChange([])}
+            >
+              Reset Titik
+            </Button>
+          )}
+        </div>
+
+        {stops.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-stone-300 bg-surface-subtle p-4 text-center text-xs text-stone-500 flex items-center justify-center gap-2">
+            <MapPin size={14} strokeWidth={1.75} className="text-primary-600 shrink-0" />
+            <span>Belum ada halte. Klik peta di atas minimal 2 titik untuk membentuk jalur.</span>
+          </div>
+        ) : (
+          <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+            {stops.map((stop, idx) => {
+              const pt = parsePostGISPoint(stop.location)
+              return (
+                <div
+                  key={`${idx}-${stop.sequence}`}
+                  className="flex items-center gap-2 p-2 rounded-xl bg-surface-subtle border border-stone-200"
+                >
+                  <span className="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                    {idx + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value={stop.name}
+                    onChange={(e) => handleRenameStop(idx, e.target.value)}
+                    placeholder={`Nama Halte ${idx + 1}`}
+                    className="flex-1 h-8 rounded-lg bg-white border border-stone-300 px-2.5 text-xs text-stone-900 focus:outline-none focus:border-primary-600"
+                  />
+                  <span className="hidden sm:inline text-[11px] font-mono text-stone-500 shrink-0">
+                    {pt.lat.toFixed(4)}, {pt.lng.toFixed(4)}
+                  </span>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => handleReorder(idx, 'up')}
+                      className="p-1 text-stone-500 hover:text-stone-900 disabled:opacity-30 cursor-pointer"
+                      aria-label="Geser ke atas"
+                    >
+                      <ArrowUp size={13} strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === stops.length - 1}
+                      onClick={() => handleReorder(idx, 'down')}
+                      className="p-1 text-stone-500 hover:text-stone-900 disabled:opacity-30 cursor-pointer"
+                      aria-label="Geser ke bawah"
+                    >
+                      <ArrowDown size={13} strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(idx)}
+                      className="p-1 text-stone-400 hover:text-error cursor-pointer"
+                      aria-label="Hapus halte"
+                    >
+                      <Trash2 size={13} strokeWidth={1.75} />
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
