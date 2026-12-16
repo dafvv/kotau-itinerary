@@ -16,16 +16,16 @@ interface CoordinatePickerMapProps {
 
 function createPinIcon(color: string) {
   const svg = `
-    <svg width="30" height="38" viewBox="0 0 30 38" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 6px rgba(28, 27, 24, 0.25)); overflow: visible;">
-      <path d="M15 1.5C7.544 1.5 1.5 7.544 1.5 15c0 9.6 13.5 21 13.5 21s13.5-11.4 13.5-21C28.5 7.544 22.456 1.5 15 1.5z" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>
-      <circle cx="15" cy="14.5" r="5" fill="#FFFFFF" opacity="0.95"/>
+    <svg width="32" height="40" viewBox="0 0 32 40" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 4px 10px rgba(23, 34, 56, 0.24)); overflow: visible;">
+      <path d="M16 2C8.544 2 2.5 8.044 2.5 15.5c0 9.8 13.5 22 13.5 22s13.5-12.2 13.5-22C29.5 8.044 23.456 2 16 2z" fill="${color}" stroke="#FFFFFF" stroke-width="2.4"/>
+      <circle cx="16" cy="15.5" r="5.2" fill="#FFFFFF" opacity="0.96"/>
     </svg>
   `
   return divIcon({
     html: svg,
     className: 'kotau-coordinate-pin',
-    iconSize: [30, 38],
-    iconAnchor: [15, 36],
+    iconSize: [32, 40],
+    iconAnchor: [16, 38],
   })
 }
 
@@ -87,7 +87,7 @@ export function CoordinatePickerMap({
   onChange,
   height = '240px',
   zoom = 13,
-  markerColor = '#0F6B5B',
+  markerColor = '#2B6CC4',
   helperText = 'Klik peta atau geser pin untuk menentukan lokasi',
 }: CoordinatePickerMapProps) {
   const safeCenter: LatLng =
@@ -100,7 +100,7 @@ export function CoordinatePickerMap({
   return (
     <div className="space-y-1.5">
       <div
-        className="relative w-full rounded-xl overflow-hidden border border-stone-300 bg-stone-100"
+        className="relative w-full rounded-2xl overflow-hidden border border-ink-200/80 bg-surface-subtle shadow-xs"
         style={{ height }}
       >
         <MapContainer
@@ -133,11 +133,11 @@ export function CoordinatePickerMap({
           />
         </MapContainer>
 
-        <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[400] px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border border-stone-200 shadow-xs text-[11px] font-mono text-stone-700">
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[400] px-3 py-1 rounded-full bg-surface-card/95 backdrop-blur-md border border-ink-200/80 shadow-xs text-[11px] font-mono tabular-nums text-ink-700">
           {safeCenter.lat.toFixed(5)}, {safeCenter.lng.toFixed(5)}
         </div>
       </div>
-      <p className="text-[11px] text-stone-500">{helperText}</p>
+      <p className="text-[11px] text-ink-500">{helperText}</p>
     </div>
   )
 }

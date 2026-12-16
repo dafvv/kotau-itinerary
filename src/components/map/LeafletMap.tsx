@@ -73,10 +73,10 @@ export function LeafletMap({
         <button
           type="button"
           onClick={() => setBasemap((prev) => (prev === 'osm' ? 'topo' : 'osm'))}
-          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/95 backdrop-blur-sm border border-stone-200 shadow-sm text-xs font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-full bg-surface-card/95 backdrop-blur-md border border-ink-200/80 shadow-sm text-xs font-ui-round font-semibold text-ink-800 hover:bg-surface-subtle transition-colors cursor-pointer"
           title="Ganti gaya peta"
         >
-          <Layers size={14} strokeWidth={1.75} className="text-primary-600" />
+          <Layers size={14} strokeWidth={1.9} className="text-primary-600" />
           <span>{TILE_CONFIG[basemap].label}</span>
         </button>
       </div>
@@ -96,9 +96,10 @@ export function LeafletMap({
           <Polyline
             positions={routePoints.map((p) => [p.lat, p.lng])}
             pathOptions={{
-              color: '#0F6B5B',
+              color: '#2B6CC4',
               weight: 3.5,
               opacity: 0.85,
+              dashArray: '8 6',
               lineJoin: 'round',
               lineCap: 'round',
             }}
@@ -114,7 +115,7 @@ export function LeafletMap({
 
         {pois.map((poi, idx) => {
           const latLng = parsePostGISPoint(poi.location)
-          const color = POI_CATEGORY_COLORS[poi.category]
+          const color = POI_CATEGORY_COLORS[poi.category] ?? '#2B6CC4'
           const isSelected = selectedPOI?.id === poi.id
           const icon = createPOIIcon(
             color,
@@ -132,7 +133,7 @@ export function LeafletMap({
                 click: () => onPOIClick?.(poi),
               }}
             >
-              <Popup closeButton={false} className="kotau-popup" maxWidth={260}>
+              <Popup closeButton={false} className="kotau-popup" maxWidth={264}>
                 <POIPopup poi={poi} onSelectDetail={onPOIClick} />
               </Popup>
             </Marker>
@@ -145,21 +146,26 @@ export function LeafletMap({
 
 function createPOIIcon(color: string, isSelected: boolean, stopNumber?: number) {
   const scale = isSelected ? 1.18 : 1
-  const width = Math.round(30 * scale)
-  const height = Math.round(38 * scale)
+  const width = Math.round(32 * scale)
+  const height = Math.round(40 * scale)
 
   const innerContent =
     stopNumber !== undefined
-      ? `<text x="15" y="18.5" text-anchor="middle" fill="white" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">${stopNumber}</text>`
-      : `<circle cx="15" cy="14.5" r="5" fill="white" opacity="0.95"/>`
+      ? `<text x="16" y="19.5" text-anchor="middle" fill="#FFFFFF" font-family="Allo, system-ui, sans-serif" font-size="11.5" font-weight="700">${stopNumber}</text>`
+      : `<circle cx="16" cy="15.5" r="5.2" fill="#FFFFFF" opacity="0.96"/>`
+
+  const selectionHalo = isSelected
+    ? `<circle cx="16" cy="15.5" r="14.5" fill="${color}" opacity="0.18"/>`
+    : ''
 
   const svg = `
-    <svg width="${width}" height="${height}" viewBox="0 0 30 38" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 6px rgba(28, 27, 24, 0.22)); overflow: visible;">
+    <svg width="${width}" height="${height}" viewBox="0 0 32 40" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 4px 10px rgba(23, 34, 56, 0.24)); overflow: visible;">
+      ${selectionHalo}
       <path
-        d="M15 1.5C7.544 1.5 1.5 7.544 1.5 15c0 9.6 13.5 21 13.5 21s13.5-11.4 13.5-21C28.5 7.544 22.456 1.5 15 1.5z"
+        d="M16 2C8.544 2 2.5 8.044 2.5 15.5c0 9.8 13.5 22 13.5 22s13.5-12.2 13.5-22C29.5 8.044 23.456 2 16 2z"
         fill="${color}"
         stroke="#FFFFFF"
-        stroke-width="2"
+        stroke-width="2.4"
       />
       ${innerContent}
     </svg>
@@ -169,8 +175,8 @@ function createPOIIcon(color: string, isSelected: boolean, stopNumber?: number) 
     html: svg,
     className: '',
     iconSize: [width, height],
-    iconAnchor: [Math.round(width / 2), height],
-    popupAnchor: [0, -height + 4],
+    iconAnchor: [Math.round(width / 2), height - 2],
+    popupAnchor: [0, -height + 6],
   })
 }
 
