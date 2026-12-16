@@ -1,16 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import {
-  Bike,
-  Bus,
-  Car,
   ChevronDown,
   ChevronUp,
   Clock,
-  Footprints,
   GripVertical,
   Landmark,
   Plus,
-  Train,
   Trash2,
 } from 'lucide-react'
 import {
@@ -30,13 +25,16 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import type { Itinerary, ItineraryDay, ItineraryItem, MobilityMode } from '@/types/itinerary'
+import type { Itinerary, ItineraryDay, ItineraryItem } from '@/types/itinerary'
+import type { TransportRoute } from '@/types/listing'
 import { handleImageError } from '@/lib/imageFallback'
 import { Button } from '@/components/ui'
 import { SortableItem } from './SortableItem'
+import { TransitLegSelector } from './TransitLegSelector'
 
 interface ItineraryDaysSubPanelProps {
   itinerary: Itinerary
+  transportRoutes?: TransportRoute[]
   isReadOnly?: boolean
   onAddDay: () => void
   onOpenAddPOIModal: (dayId: string) => void
@@ -49,7 +47,11 @@ interface ItineraryDaysSubPanelProps {
     targetIndex: number
   ) => void
   onUpdateItemDetails?: (dayId: string, itemId: string, updates: Partial<ItineraryItem>) => void
-  onCycleTransitMode: (dayId: string, itemId: string) => void
+  onUpdateTransit?: (
+    dayId: string,
+    itemId: string,
+    transit: NonNullable<ItineraryItem['transit_to_next']>
+  ) => void
 }
 
 function DroppableDayContainer({
@@ -79,22 +81,9 @@ function DroppableDayContainer({
   )
 }
 
-const TRANSIT_META: Record<MobilityMode, { label: string; icon: typeof Car }> = {
-  car: { label: 'Mobil', icon: Car },
-  rental: { label: 'Rental', icon: Car },
-  motorcycle: { label: 'Motor', icon: Bike },
-  bicycle: { label: 'Sepeda', icon: Bike },
-  ojek: { label: 'Ojek', icon: Bike },
-  taxi: { label: 'Taksi', icon: Car },
-  walking: { label: 'Jalan kaki', icon: Footprints },
-  angkot: { label: 'Angkot', icon: Bus },
-  bus: { label: 'Bus', icon: Bus },
-  train: { label: 'Kereta', icon: Train },
-  ferry: { label: 'Feri', icon: Bus },
-}
-
 export function ItineraryDaysSubPanel({
   itinerary,
+  transportRoutes = [],
   isReadOnly = false,
   onAddDay,
   onOpenAddPOIModal,
@@ -102,7 +91,7 @@ export function ItineraryDaysSubPanel({
   onMoveItem,
   onDragMoveItem,
   onUpdateItemDetails,
-  onCycleTransitMode,
+  onUpdateTransit,
 }: ItineraryDaysSubPanelProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -263,10 +252,6 @@ export function ItineraryDaysSubPanel({
                       >
                         {day.items.map((item: ItineraryItem, itemIdx: number) => {
                           const coverUrl = item.poi_snapshot?.cover_image_url || null
-                          const transitMode: MobilityMode =
-                            item.transit_to_next?.mode ?? 'car'
-                          const transitMeta = TRANSIT_META[transitMode] ?? TRANSIT_META.car
-                          const CurrentTransitIcon = transitMeta.icon
                           const isEditingItem = editingItemId === item.id
 
                           return (
@@ -457,27 +442,16 @@ export function ItineraryDaysSubPanel({
                                     </div>
                                   </div>
 
-                                  {/* Transit Connector Pill */}
+                                  {/* Transit Connector Selector */}
                                   {itemIdx < day.items.length - 1 && (
-                                    <div className="flex items-center gap-2 my-2 pl-6">
-                                      <div className="h-4 w-px bg-stone-300 ml-2.5" />
-                                      <button
-                                        type="button"
-                                        disabled={isReadOnly}
-                                        onClick={() => onCycleTransitMode(day.id, item.id)}
-                                        className="h-7 px-3 rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-xs font-medium text-stone-600 inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-default"
-                                        title={
-                                          isReadOnly
-                                            ? transitMeta.label
-                                            : 'Klik untuk ubah moda transportasi'
-                                        }
-                                      >
-                                        <CurrentTransitIcon size={13} strokeWidth={1.75} className="text-primary-600" />
-                                        <span>{transitMeta.label}</span>
-                                        <span className="text-stone-400">•</span>
-                                        <span>{item.transit_to_next?.duration_minutes ?? 15} mnt</span>
-                                      </button>
-                                    </div>
+                                    <TransitLegSelector
+                                      transit={item.transit_to_next}
+                                      transportRoutes={transportRoutes}
+                                      isReadOnly={isReadOnly}
+                                      onChange={(nextTransit) => {
+                                        onUpdateTransit?.(day.id, item.id, nextTransit)
+                                      }}
+                                    />
                                   )}
                                 </div>
                               )}

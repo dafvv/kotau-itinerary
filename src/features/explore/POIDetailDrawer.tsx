@@ -5,17 +5,27 @@ import {
   ArrowLeft,
   Bookmark,
   Check,
+  CheckCircle2,
   Clock,
   Compass,
   MapPin,
+  MessageCircle,
   Plus,
   Share2,
   Star,
+  Store,
   Ticket,
 } from 'lucide-react'
 import type { POIMarker } from '@/types/poi'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
-import { checkIsPOISaved, toggleSavePOI } from '@/lib/api/saved'
+import { LISTING_TYPE_LABELS } from '@/types/listing'
+import {
+  checkIsPOISaved,
+  fetchSavedListings,
+  toggleSaveListing,
+  toggleSavePOI,
+} from '@/lib/api/saved'
+import { fetchVerifiedListingsNearPOI } from '@/lib/api/listings'
 import { cachePhotonPOI, type PhotonPOICandidate } from '@/lib/api/geo'
 import { createItinerary, fetchUserItineraries, getMidpointPosition, saveItinerary } from '@/lib/api/itinerary'
 import { useAuth } from '@/features/auth/useAuth'
@@ -50,6 +60,36 @@ export function POIDetailDrawer({
     queryKey: ['saved-poi', poi.id],
     queryFn: () => checkIsPOISaved(poi.id),
     enabled: isAuthenticated && !!poi.id && !photonCandidate,
+  })
+
+  const { data: nearbyListings = [], isLoading: nearbyLoading } = useQuery({
+    queryKey: ['nearby-listings', poi.id, poi.city],
+    queryFn: () => fetchVerifiedListingsNearPOI(poi, { limit: 5, radiusKm: 15 }),
+    enabled: Boolean(poi.id) && !photonCandidate,
+  })
+
+  const { data: savedListings = [] } = useQuery({
+    queryKey: ['saved-listings'],
+    queryFn: fetchSavedListings,
+    enabled: isAuthenticated,
+  })
+
+  const savedListingIds = new Set(savedListings.map((s) => s.listing_id))
+
+  const toggleListingMutation = useMutation({
+    mutationFn: (listingId: string) => toggleSaveListing(listingId),
+    onSuccess: (nowSaved) => {
+      queryClient.invalidateQueries({ queryKey: ['saved-listings'] })
+      queryClient.invalidateQueries({ queryKey: ['nearby-listings'] })
+      toast.success(
+        nowSaved
+          ? 'Usaha mitra disimpan ke daftar simpanan.'
+          : 'Usaha mitra dihapus dari daftar simpanan.'
+      )
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui simpanan usaha.')
+    },
   })
 
   const ensurePersistedPoi = async (): Promise<POIMarker> => {
@@ -264,6 +304,12 @@ export function POIDetailDrawer({
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <Badge variant="primary">{POI_CATEGORY_LABELS[poi.category]}</Badge>
+                {poi.is_verified && (
+                  <Badge variant="success">
+                    <CheckCircle2 size={11} />
+                    <span>Terverifikasi</span>
+                  </Badge>
+                )}
                 {photonCandidate && <Badge variant="default">Sumber: OpenStreetMap</Badge>}
               </div>
               {poi.rating !== null && (
@@ -335,6 +381,111 @@ export function POIDetailDrawer({
                 'Destinasi pilihan lokal yang layak masuk dalam daftar rute perjalananmu di KotaU.'}
             </p>
           </div>
+
+          {/* Nearby Verified Local Community Listings */}
+          {!photonCandidate && (
+            <div className="space-y-3 pt-3 border-t border-stone-200">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-stone-900 flex items-center gap-1.5">
+                  <Store size={15} strokeWidth={1.75} className="text-primary-600" />
+                  <span>Rekomendasi Mitra Terdekat</span>
+                </h3>
+                <span className="text-[11px] text-stone-500">Terverifikasi</span>
+              </div>
+
+              {nearbyLoading ? (
+                <p className="text-xs text-stone-500">Memuat rekomendasi mitra sekitar...</p>
+              ) : nearbyListings.length === 0 ? (
+                <p className="text-xs text-stone-500 bg-surface-subtle rounded-xl border border-stone-200 px-3 py-2.5">
+                  Belum ada usaha mitra terverifikasi di sekitar lokasi ini.
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {nearbyListings.map((listing) => {
+                    const isListingSaved = savedListingIds.has(listing.id)
+                    const waDigits = listing.contact_whatsapp?.replace(/\D/g, '') || ''
+                    return (
+                      <div
+                        key={listing.id}
+                        className="rounded-xl border border-stone-200 bg-surface-subtle p-2.5 flex gap-3 items-start"
+                      >
+                        <div className="w-14 h-14 rounded-lg bg-stone-100 overflow-hidden shrink-0">
+                          <img
+                            src={listing.cover_image_url || DEFAULT_IMAGE_FALLBACK}
+                            alt={listing.name}
+                            referrerPolicy="no-referrer"
+                            onError={handleImageError}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <Badge variant="default" className="text-[10px]">
+                              {LISTING_TYPE_LABELS[listing.type]}
+                            </Badge>
+                            <CheckCircle2 size={12} className="text-success shrink-0" />
+                            <span className="text-[11px] text-stone-500 ml-auto shrink-0">
+                              {listing.distanceKm.toFixed(1)} km
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-stone-900 truncate">
+                            {listing.name}
+                          </p>
+                          <div className="flex items-center justify-between gap-2 pt-0.5">
+                            <span className="text-[11px] font-semibold text-primary-700">
+                              {listing.price_from !== null
+                                ? `Rp ${listing.price_from.toLocaleString('id-ID')}${
+                                    listing.price_unit ? `/${listing.price_unit}` : ''
+                                  }`
+                                : 'Menyesuaikan'}
+                            </span>
+
+                            <div className="flex items-center gap-1.5">
+                              {waDigits && (
+                                <a
+                                  href={`https://wa.me/${waDigits}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 h-7 px-2 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 text-[11px] font-medium text-stone-700"
+                                >
+                                  <MessageCircle size={11} />
+                                  <span>WA</span>
+                                </a>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!isAuthenticated) {
+                                    toast.info('Masuk terlebih dahulu untuk menyimpan usaha.')
+                                    navigate(`/auth?redirect=${encodeURIComponent(`/explore?poi=${poi.id}`)}`)
+                                    return
+                                  }
+                                  toggleListingMutation.mutate(listing.id)
+                                }}
+                                disabled={toggleListingMutation.isPending}
+                                className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+                                  isListingSaved
+                                    ? 'bg-primary-50 border-primary-200 text-primary-700'
+                                    : 'bg-white border-stone-200 text-stone-500 hover:bg-stone-100'
+                                }`}
+                                aria-label={`Simpan ${listing.name}`}
+                              >
+                                <Bookmark
+                                  size={12}
+                                  className={isListingSaved ? 'fill-primary-600 text-primary-600' : ''}
+                                />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

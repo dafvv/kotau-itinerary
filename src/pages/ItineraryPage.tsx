@@ -15,6 +15,7 @@ import {
   saveItinerary,
 } from '@/lib/api/itinerary'
 import { cacheDayRouteLine, fetchOSRMRoute } from '@/lib/api/geo'
+import { fetchTransportRoutes } from '@/lib/api/listings'
 import { useRealtimeChannel } from '@/hooks/useRealtimeChannel'
 import { useItinerary } from '@/features/itinerary/useItinerary'
 import { parsePostGISLineString, parsePostGISPoint, type LatLng } from '@/types/geo'
@@ -94,8 +95,22 @@ export function ItineraryPage() {
     removeItemFromDay,
     moveItemToDay,
     updateItemDetails,
-    cycleTransitMode,
   } = useItinerary(null)
+
+  const { data: allTransportRoutes = [] } = useQuery({
+    queryKey: ['transport-routes'],
+    queryFn: fetchTransportRoutes,
+  })
+
+  const sortedTransportRoutes = useMemo(() => {
+    const tripCity = itinerary?.city?.trim().toLowerCase() ?? ''
+    if (!tripCity) return allTransportRoutes
+    return [...allTransportRoutes].sort((a, b) => {
+      const aMatch = a.city.trim().toLowerCase() === tripCity ? 0 : 1
+      const bMatch = b.city.trim().toLowerCase() === tripCity ? 0 : 1
+      return aMatch - bMatch
+    })
+  }, [allTransportRoutes, itinerary?.city])
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('days')
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
@@ -553,6 +568,7 @@ export function ItineraryPage() {
         {activeTab === 'days' && (
           <ItineraryDaysSubPanel
             itinerary={itinerary}
+            transportRoutes={sortedTransportRoutes}
             isReadOnly={isReadOnly}
             onAddDay={() => {
               addDay()
@@ -571,8 +587,8 @@ export function ItineraryPage() {
               updateItemDetails(dayId, itemId, updates)
               markDirty()
             }}
-            onCycleTransitMode={(dayId, itemId) => {
-              cycleTransitMode(dayId, itemId)
+            onUpdateTransit={(dayId, itemId, transit) => {
+              updateItemDetails(dayId, itemId, { transit_to_next: transit })
               markDirty()
             }}
           />
