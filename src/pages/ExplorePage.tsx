@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Compass, List, Map as MapIcon, MapPin, Search, Star, X } from 'lucide-react'
-import { fetchPOIs } from '@/lib/api/poi'
+import { Compass, Globe, List, Map as MapIcon, MapPin, Plus, Search, Star, X } from 'lucide-react'
+import { fetchPOIById, fetchPOIs } from '@/lib/api/poi'
+import { searchPhotonPOIs, type PhotonPOICandidate } from '@/lib/api/geo'
+import { isValidUuid } from '@/lib/api/itinerary'
 import type { POICategory, POIMarker } from '@/types/poi'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
 import { parsePostGISPoint } from '@/types/geo'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useMapContext } from '@/contexts/useMapContext'
+import { useAuth } from '@/features/auth/useAuth'
 import { handleImageError, DEFAULT_IMAGE_FALLBACK } from '@/lib/imageFallback'
-import { Badge, CardSkeleton, EmptyState, ErrorState } from '@/components/ui'
+import { Badge, Button, CardSkeleton, EmptyState, ErrorState, useToast } from '@/components/ui'
 import { POIDetailDrawer } from '@/features/explore/POIDetailDrawer'
+import { AddCustomPOIModal } from '@/features/explore/AddCustomPOIModal'
 
 const EMPTY_POIS: POIMarker[] = []
 
@@ -26,6 +30,10 @@ const CATEGORIES: POICategory[] = [
 
 export function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
+  const { toast } = useToast()
+
   const initialQuery = searchParams.get('q') ?? ''
   const initialCity = searchParams.get('city') ?? 'all'
   const poiParam = searchParams.get('poi')
@@ -33,10 +41,14 @@ export function ExplorePage() {
   const [search, setSearch] = useState(initialQuery)
   const [selectedCategory, setSelectedCategory] = useState<POICategory | null>(null)
   const [selectedCity, setSelectedCity] = useState<string>(initialCity)
+  const [selectedPhotonCandidate, setSelectedPhotonCandidate] =
+    useState<PhotonPOICandidate | null>(null)
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
 
   const debouncedSearch = useDebounce(search, 300)
 
   const {
+    center,
     setPois,
     setCenter,
     setZoom,
@@ -57,6 +69,27 @@ export function ExplorePage() {
   } = useQuery({
     queryKey: ['explore-pois', debouncedSearch, selectedCategory],
     queryFn: () => fetchPOIs(debouncedSearch, selectedCategory),
+  })
+
+  const { data: photonCandidates = [], isFetching: isPhotonSearching } = useQuery({
+    queryKey: ['explore-photon', debouncedSearch],
+    queryFn: ({ signal }) =>
+      searchPhotonPOIs(debouncedSearch, {
+        limit: 6,
+        lat: center.lat,
+        lon: center.lng,
+        signal,
+      }),
+    enabled: debouncedSearch.trim().length >= 2,
+    staleTime: 1000 * 60 * 5,
+    retry: false,
+  })
+
+  const hasLocalPoiParam = Boolean(poiParam && pois.some((p) => p.id === poiParam))
+  const { data: directPoi } = useQuery({
+    queryKey: ['explore-poi-direct', poiParam],
+    queryFn: () => fetchPOIById(poiParam!),
+    enabled: Boolean(poiParam && isValidUuid(poiParam) && !hasLocalPoiParam),
   })
 
   const prevPoiKeyRef = useRef<string | null>(null)
@@ -84,6 +117,15 @@ export function ExplorePage() {
     return pois.filter((p) => (p.city ?? '').toLowerCase() === selectedCity.toLowerCase())
   }, [pois, selectedCity])
 
+  const dedupedPhoton = useMemo(() => {
+    const existingKeys = new Set(
+      filteredPois.map((p) => `${p.name.toLowerCase()}::${(p.city ?? '').toLowerCase()}`)
+    )
+    return photonCandidates.filter(
+      (c) => !existingKeys.has(`${c.name.toLowerCase()}::${c.city.toLowerCase()}`)
+    )
+  }, [filteredPois, photonCandidates])
+
   // Sync filtered POIs to Leaflet map only when POI IDs change
   useEffect(() => {
     const nextKey = filteredPois.map((p) => p.id).join(',')
@@ -100,16 +142,21 @@ export function ExplorePage() {
 
   // Open POI drawer when ?poi=<id> is in URL
   useEffect(() => {
-    if (!poiParam || pois.length === 0) return
-    const match = pois.find((p) => p.id === poiParam)
+    if (!poiParam) return
+    const match = pois.find((p) => p.id === poiParam) ?? directPoi ?? null
     if (match) {
       setSelectedPOI(match)
       setCenter(parsePostGISPoint(match.location))
       setZoom(15)
     }
-  }, [poiParam, pois, setSelectedPOI, setCenter, setZoom])
+  }, [poiParam, pois, directPoi, setSelectedPOI, setCenter, setZoom])
+
+  const activePhotonCandidate = selectedPOI?.id.startsWith('photon:')
+    ? selectedPhotonCandidate
+    : null
 
   const handleSelectPoi = (poi: POIMarker) => {
+    setSelectedPhotonCandidate(null)
     setSelectedPOI(poi)
     setCenter(parsePostGISPoint(poi.location))
     setZoom(15)
@@ -118,11 +165,40 @@ export function ExplorePage() {
     setSearchParams(next, { replace: true })
   }
 
+  const handleSelectPhotonCandidate = (candidate: PhotonPOICandidate) => {
+    const previewPoi: POIMarker = {
+      id: `photon:${candidate.osm_id}`,
+      name: candidate.name,
+      category: candidate.category,
+      location: candidate.location,
+      rating: null,
+      cover_image_url: null,
+      description: null,
+      address: candidate.address,
+      city: candidate.city,
+      entrance_fee: null,
+    }
+    setSelectedPhotonCandidate(candidate)
+    setSelectedPOI(previewPoi)
+    setCenter(candidate.latLng)
+    setZoom(15)
+  }
+
   const handleCloseDrawer = () => {
     setSelectedPOI(null)
+    setSelectedPhotonCandidate(null)
     const next = new URLSearchParams(searchParams)
     next.delete('poi')
     setSearchParams(next, { replace: true })
+  }
+
+  const handleOpenAddCustomPoi = () => {
+    if (!isAuthenticated) {
+      toast.info('Masuk terlebih dahulu untuk menambahkan tempat baru.')
+      navigate('/auth?redirect=/explore')
+      return
+    }
+    setIsAddModalOpen(true)
   }
 
   return (
@@ -134,18 +210,35 @@ export function ExplorePage() {
         }`}
       >
         {selectedPOI ? (
-          <POIDetailDrawer poi={selectedPOI} onClose={handleCloseDrawer} />
+          <POIDetailDrawer
+            poi={selectedPOI}
+            photonCandidate={activePhotonCandidate}
+            onPoiCached={(cached) => handleSelectPoi(cached)}
+            onClose={handleCloseDrawer}
+          />
         ) : (
           <>
             {/* Search & Filters Header */}
             <div className="p-4 border-b border-stone-200 space-y-3 shrink-0 bg-surface-card">
-              <div>
-                <h1 className="text-lg font-bold text-stone-900 tracking-tight">
-                  Eksplorasi Destinasi
-                </h1>
-                <p className="text-xs text-stone-500 mt-0.5">
-                  Temukan tempat menarik untuk disusun ke dalam itinerary.
-                </p>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h1 className="text-lg font-bold text-stone-900 tracking-tight">
+                    Eksplorasi Destinasi
+                  </h1>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    Temukan tempat menarik untuk disusun ke dalam itinerary.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<Plus size={14} strokeWidth={2} />}
+                  onClick={handleOpenAddCustomPoi}
+                  className="shrink-0"
+                >
+                  Tambah
+                </Button>
               </div>
 
               {/* Search Input */}
@@ -242,70 +335,125 @@ export function ExplorePage() {
                   message="Tidak dapat terhubung ke katalog tempat. Coba muat ulang."
                   onRetry={() => refetch()}
                 />
-              ) : filteredPois.length === 0 ? (
+              ) : filteredPois.length === 0 && dedupedPhoton.length === 0 && !isPhotonSearching ? (
                 <EmptyState
                   icon={<Compass size={22} strokeWidth={1.75} />}
                   title="Destinasi tidak ditemukan"
-                  description="Coba ubah kata kunci pencarian atau pilih kategori lain."
+                  description="Coba ubah kata kunci pencarian, kategori lain, atau tambahkan tempat baru."
+                  action={
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      leftIcon={<Plus size={14} strokeWidth={2} />}
+                      onClick={handleOpenAddCustomPoi}
+                    >
+                      Tambah Tempat Baru
+                    </Button>
+                  }
                 />
               ) : (
-                filteredPois.map((poi) => (
-                  <button
-                    key={poi.id}
-                    type="button"
-                    onClick={() => handleSelectPoi(poi)}
-                    className="w-full text-left bg-surface-card border border-stone-200 hover:border-stone-300 hover:shadow-md rounded-2xl p-3 shadow-xs transition-all duration-200 flex gap-3.5 cursor-pointer group"
-                  >
-                    <div className="w-24 h-24 rounded-xl bg-stone-100 overflow-hidden shrink-0">
-                      <img
-                        src={poi.cover_image_url || DEFAULT_IMAGE_FALLBACK}
-                        alt={poi.name}
-                        referrerPolicy="no-referrer"
-                        onError={handleImageError}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </div>
+                <>
+                  {filteredPois.map((poi) => (
+                    <button
+                      key={poi.id}
+                      type="button"
+                      onClick={() => handleSelectPoi(poi)}
+                      className="w-full text-left bg-surface-card border border-stone-200 hover:border-stone-300 hover:shadow-md rounded-2xl p-3 shadow-xs transition-all duration-200 flex gap-3.5 cursor-pointer group"
+                    >
+                      <div className="w-24 h-24 rounded-xl bg-stone-100 overflow-hidden shrink-0">
+                        <img
+                          src={poi.cover_image_url || DEFAULT_IMAGE_FALLBACK}
+                          alt={poi.name}
+                          referrerPolicy="no-referrer"
+                          onError={handleImageError}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                          loading="lazy"
+                        />
+                      </div>
 
-                    <div className="min-w-0 flex-1 flex flex-col justify-between py-0.5">
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <Badge variant="primary" className="text-[11px]">
-                            {POI_CATEGORY_LABELS[poi.category]}
-                          </Badge>
-                          {poi.rating !== null && (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-stone-700">
-                              <Star size={12} className="text-accent-500 fill-accent-500" />
-                              {poi.rating.toFixed(1)}
+                      <div className="min-w-0 flex-1 flex flex-col justify-between py-0.5">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <Badge variant="primary" className="text-[11px]">
+                              {POI_CATEGORY_LABELS[poi.category]}
+                            </Badge>
+                            {poi.rating !== null && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-stone-700">
+                                <Star size={12} className="text-accent-500 fill-accent-500" />
+                                {poi.rating.toFixed(1)}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="text-sm font-semibold text-stone-900 line-clamp-1 group-hover:text-primary-700 transition-colors">
+                            {poi.name}
+                          </h3>
+                          {poi.description && (
+                            <p className="text-xs text-stone-500 line-clamp-2 mt-0.5">
+                              {poi.description}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 text-xs text-stone-500 pt-1">
+                          <span className="inline-flex items-center gap-1 truncate">
+                            <MapPin size={12} strokeWidth={1.75} className="shrink-0" />
+                            <span className="truncate">{poi.city || 'Indonesia'}</span>
+                          </span>
+                          {poi.category === 'destination' && (
+                            <span className="font-medium text-primary-700 shrink-0">
+                              {poi.entrance_fee && poi.entrance_fee > 0
+                                ? `Rp ${poi.entrance_fee.toLocaleString('id-ID')}`
+                                : 'Gratis'}
                             </span>
                           )}
                         </div>
-                        <h3 className="text-sm font-semibold text-stone-900 line-clamp-1 group-hover:text-primary-700 transition-colors">
-                          {poi.name}
-                        </h3>
-                        {poi.description && (
-                          <p className="text-xs text-stone-500 line-clamp-2 mt-0.5">
-                            {poi.description}
-                          </p>
-                        )}
                       </div>
+                    </button>
+                  ))}
 
-                      <div className="flex items-center justify-between gap-2 text-xs text-stone-500 pt-1">
-                        <span className="inline-flex items-center gap-1 truncate">
-                          <MapPin size={12} strokeWidth={1.75} className="shrink-0" />
-                          <span className="truncate">{poi.city || 'Indonesia'}</span>
+                  {/* Photon Global Geocoding Fallback */}
+                  {(dedupedPhoton.length > 0 || isPhotonSearching) && (
+                    <div className="pt-3 border-t border-stone-200 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs font-semibold text-stone-600">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Globe size={13} strokeWidth={1.75} className="text-primary-600" />
+                          <span>Hasil Peta Global (OpenStreetMap)</span>
                         </span>
-                        {poi.category === 'destination' && (
-                          <span className="font-medium text-primary-700 shrink-0">
-                            {poi.entrance_fee && poi.entrance_fee > 0
-                              ? `Rp ${poi.entrance_fee.toLocaleString('id-ID')}`
-                              : 'Gratis'}
+                        {isPhotonSearching && (
+                          <span className="text-[11px] font-normal text-stone-400">
+                            Mencari...
                           </span>
                         )}
                       </div>
+
+                      {dedupedPhoton.map((candidate) => (
+                        <button
+                          key={candidate.osm_id}
+                          type="button"
+                          onClick={() => handleSelectPhotonCandidate(candidate)}
+                          className="w-full text-left bg-surface-card border border-stone-200 hover:border-primary-300 rounded-xl p-3 transition-colors flex items-start justify-between gap-3 cursor-pointer"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-1.5">
+                              <Badge variant="default" className="text-[11px]">
+                                {POI_CATEGORY_LABELS[candidate.category]}
+                              </Badge>
+                              <span className="text-[11px] text-stone-400">OSM</span>
+                            </div>
+                            <h4 className="text-sm font-semibold text-stone-900 truncate">
+                              {candidate.name}
+                            </h4>
+                            <p className="text-xs text-stone-500 truncate">
+                              {candidate.address || candidate.city}
+                            </p>
+                          </div>
+                          <MapPin size={15} strokeWidth={1.75} className="text-primary-600 shrink-0 mt-1" />
+                        </button>
+                      ))}
                     </div>
-                  </button>
-                ))
+                  )}
+                </>
               )}
             </div>
           </>
@@ -341,6 +489,12 @@ export function ExplorePage() {
           </button>
         </div>
       </div>
+
+      <AddCustomPOIModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onCreated={(created) => handleSelectPoi(created)}
+      />
     </div>
   )
 }

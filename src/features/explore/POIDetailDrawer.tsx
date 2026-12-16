@@ -16,6 +16,7 @@ import {
 import type { POIMarker } from '@/types/poi'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
 import { checkIsPOISaved, toggleSavePOI } from '@/lib/api/saved'
+import { cachePhotonPOI, type PhotonPOICandidate } from '@/lib/api/geo'
 import { createItinerary, fetchUserItineraries, getMidpointPosition, saveItinerary } from '@/lib/api/itinerary'
 import { useAuth } from '@/features/auth/useAuth'
 import { handleImageError, DEFAULT_IMAGE_FALLBACK } from '@/lib/imageFallback'
@@ -23,10 +24,17 @@ import { Badge, Button, Modal, useToast } from '@/components/ui'
 
 interface POIDetailDrawerProps {
   poi: POIMarker
+  photonCandidate?: PhotonPOICandidate | null
+  onPoiCached?: (cached: POIMarker) => void
   onClose: () => void
 }
 
-export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
+export function POIDetailDrawer({
+  poi,
+  photonCandidate,
+  onPoiCached,
+  onClose,
+}: POIDetailDrawerProps) {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -41,8 +49,17 @@ export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
   const { data: isSaved = false } = useQuery({
     queryKey: ['saved-poi', poi.id],
     queryFn: () => checkIsPOISaved(poi.id),
-    enabled: isAuthenticated && !!poi.id,
+    enabled: isAuthenticated && !!poi.id && !photonCandidate,
   })
+
+  const ensurePersistedPoi = async (): Promise<POIMarker> => {
+    if (!photonCandidate) return poi
+    const cached = await cachePhotonPOI(photonCandidate)
+    queryClient.invalidateQueries({ queryKey: ['explore-pois'] })
+    queryClient.invalidateQueries({ queryKey: ['pois'] })
+    onPoiCached?.(cached)
+    return cached
+  }
 
   const { data: userItineraries = [], isLoading: tripsLoading } = useQuery({
     queryKey: ['itineraries'],
@@ -51,9 +68,13 @@ export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
   })
 
   const saveMutation = useMutation({
-    mutationFn: () => toggleSavePOI(poi.id),
-    onSuccess: (nextSaved) => {
-      queryClient.invalidateQueries({ queryKey: ['saved-poi', poi.id] })
+    mutationFn: async () => {
+      const persisted = await ensurePersistedPoi()
+      const nextSaved = await toggleSavePOI(persisted.id)
+      return { nextSaved, persistedId: persisted.id }
+    },
+    onSuccess: ({ nextSaved, persistedId }) => {
+      queryClient.invalidateQueries({ queryKey: ['saved-poi', persistedId] })
       queryClient.invalidateQueries({ queryKey: ['saved-pois'] })
       toast.success(
         nextSaved
@@ -88,7 +109,9 @@ export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
   }
 
   const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/explore?poi=${poi.id}`
+    const shareUrl = photonCandidate
+      ? `${window.location.origin}/explore?q=${encodeURIComponent(poi.name)}`
+      : `${window.location.origin}/explore?poi=${poi.id}`
     try {
       await navigator.clipboard.writeText(shareUrl)
       toast.success('Tautan destinasi disalin.')
@@ -114,15 +137,16 @@ export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
   const handleConfirmAddToTrip = async () => {
     setIsAddingToTrip(true)
     try {
+      const persistedPoi = await ensurePersistedPoi()
       let targetTrip = activeTrip
       if (!targetTrip) {
-        const title = newTripTitle.trim() || `Perjalanan ke ${poi.city || 'Kota Pilihan'}`
+        const title = newTripTitle.trim() || `Perjalanan ke ${persistedPoi.city || 'Kota Pilihan'}`
         targetTrip = await createItinerary({
           title,
           description: null,
-          city: poi.city || 'Yogyakarta',
-          cities: [poi.city || 'Yogyakarta'],
-          cover_image_url: poi.cover_image_url,
+          city: persistedPoi.city || 'Yogyakarta',
+          cities: [persistedPoi.city || 'Yogyakarta'],
+          cover_image_url: persistedPoi.cover_image_url,
           visibility: 'private',
           tags: [],
         })
@@ -150,11 +174,11 @@ export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
                     id: `new-item-${Date.now()}`,
                     day_id: day.id,
                     position: nextPos,
-                    poi_id: poi.id,
-                    poi_snapshot: poi,
-                    title: poi.name,
-                    category: poi.category,
-                    description: poi.description ?? null,
+                    poi_id: persistedPoi.id,
+                    poi_snapshot: persistedPoi,
+                    title: persistedPoi.name,
+                    category: persistedPoi.category,
+                    description: persistedPoi.description ?? null,
                     duration_minutes: 60,
                     start_time: '09:00',
                     transit_to_next: null,
@@ -170,7 +194,7 @@ export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
       const saved = await saveItinerary(updatedTrip)
       await queryClient.invalidateQueries({ queryKey: ['itineraries'] })
       setShowAddModal(false)
-      toast.success(`"${poi.name}" ditambahkan ke ${saved.title}.`)
+      toast.success(`"${persistedPoi.name}" ditambahkan ke ${saved.title}.`)
       navigate(`/itinerary/${saved.id}`)
     } catch (err: unknown) {
       const msg =
@@ -238,7 +262,10 @@ export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
         <div className="p-5 space-y-5">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
-              <Badge variant="primary">{POI_CATEGORY_LABELS[poi.category]}</Badge>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <Badge variant="primary">{POI_CATEGORY_LABELS[poi.category]}</Badge>
+                {photonCandidate && <Badge variant="default">Sumber: OpenStreetMap</Badge>}
+              </div>
               {poi.rating !== null && (
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-stone-700">
                   <Star size={14} className="text-accent-500 fill-accent-500" />
@@ -284,7 +311,7 @@ export function POIDetailDrawer({ poi, onClose }: POIDetailDrawerProps) {
                 <Clock size={14} strokeWidth={1.75} className="text-primary-600" />
                 <span>Jam Kunjungan</span>
               </div>
-              <p className="text-xs font-semibold text-stone-900">08:00 – 17:00 WIB</p>
+              <p className="text-xs font-semibold text-stone-900">Sesuai jadwal lokasi</p>
             </div>
 
             <div className="rounded-xl bg-surface-subtle border border-stone-200 p-3">
