@@ -35,7 +35,6 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'vendor-map', test: /node_modules[\\/](leaflet|react-leaflet)/ },
-            { name: 'vendor-pdf', test: /node_modules[\\/](html2canvas|jspdf)/ },
             { name: 'vendor-supabase', test: /node_modules[\\/]@supabase/ },
             { name: 'vendor-query', test: /node_modules[\\/](@tanstack|zustand)/ },
             { name: 'vendor-motion', test: /node_modules[\\/]framer-motion/ },

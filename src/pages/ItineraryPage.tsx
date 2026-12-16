@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { List, Map as MapIcon, Route } from 'lucide-react'
@@ -14,8 +14,11 @@ import {
   reorderItineraryItem,
   saveItinerary,
 } from '@/lib/api/itinerary'
+import { cacheDayRouteLine, fetchOSRMRoute } from '@/lib/api/geo'
+import { useRealtimeChannel } from '@/hooks/useRealtimeChannel'
 import { useItinerary } from '@/features/itinerary/useItinerary'
-import { parsePostGISPoint } from '@/types/geo'
+import { parsePostGISLineString, parsePostGISPoint, type LatLng } from '@/types/geo'
+import type { Itinerary, ItineraryDay } from '@/types/itinerary'
 import type { POIMarker } from '@/types/poi'
 import { ItineraryBuilderTopBar } from '@/features/itinerary/ItineraryBuilderTopBar'
 import { ItineraryDaysSubPanel } from '@/features/itinerary/ItineraryDaysSubPanel'
@@ -26,6 +29,33 @@ import { ExportModal } from '@/features/itinerary/ExportModal'
 import { Card, EmptyState, ErrorState, PageLoading, useToast } from '@/components/ui'
 
 type WorkspaceTab = 'days' | 'budget' | 'info'
+
+function getMaxUpdatedAt(it: Itinerary): number {
+  let max = Date.parse(it.updated_at || it.created_at || '') || 0
+  for (const day of it.days) {
+    const dayTs = Date.parse(day.updated_at || day.created_at || '') || 0
+    if (dayTs > max) max = dayTs
+    for (const item of day.items) {
+      const itemTs = Date.parse(item.updated_at || item.created_at || '') || 0
+      if (itemTs > max) max = itemTs
+    }
+  }
+  return max
+}
+
+function isNearCoord(a: LatLng, b: LatLng, tolerance = 0.003): boolean {
+  return Math.abs(a.lat - b.lat) <= tolerance && Math.abs(a.lng - b.lng) <= tolerance
+}
+
+function isCachedRouteValid(day: ItineraryDay, waypoints: LatLng[]): boolean {
+  if (!day.route_line || waypoints.length < 2) return false
+  const coords = parsePostGISLineString(day.route_line)
+  if (coords.length < 2) return false
+  return (
+    isNearCoord(coords[0], waypoints[0]) &&
+    isNearCoord(coords[coords.length - 1], waypoints[waypoints.length - 1])
+  )
+}
 
 export function ItineraryPage() {
   const { id } = useParams<{ id: string }>()
@@ -74,6 +104,32 @@ export function ItineraryPage() {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
   const initializedIdRef = useRef<string | null>(null)
+  const itineraryRef = useRef<Itinerary | null>(null)
+  const hasUnsavedChangesRef = useRef(false)
+  const lastLocalWriteAtRef = useRef(0)
+  const dayIdsRef = useRef<Set<string>>(new Set())
+  const itemIdsRef = useRef<Set<string>>(new Set())
+  const syncTimerRef = useRef<number | null>(null)
+  const isMountedRef = useRef(true)
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    itineraryRef.current = itinerary
+    hasUnsavedChangesRef.current = hasUnsavedChanges
+    dayIdsRef.current = new Set(itinerary?.days.map((d) => d.id) ?? [])
+    itemIdsRef.current = new Set(
+      itinerary?.days.flatMap((d) => d.items.map((item) => item.id)) ?? []
+    )
+  }, [itinerary, hasUnsavedChanges])
 
   useEffect(() => {
     setLayoutMode('sidebar')
@@ -95,12 +151,16 @@ export function ItineraryPage() {
   }, [fetchedItinerary, setItinerary])
 
   const saveMutation = useMutation({
-    mutationFn: saveItinerary,
+    mutationFn: (payload: Itinerary) => {
+      lastLocalWriteAtRef.current = Date.now()
+      return saveItinerary(payload)
+    },
     onSuccess: (saved) => {
+      lastLocalWriteAtRef.current = Date.now()
       setItinerary(saved)
       initializedIdRef.current = saved.id
       setHasUnsavedChanges(false)
-      queryClient.invalidateQueries({ queryKey: ['itinerary', saved.id] })
+      queryClient.setQueryData(['itinerary', saved.id], saved)
       queryClient.invalidateQueries({ queryKey: ['itineraries'] })
       toast.success('Itinerary berhasil disimpan.')
     },
@@ -110,7 +170,97 @@ export function ItineraryPage() {
     },
   })
 
-  // Sync markers and route polyline to MapContext
+  // Collaborative Realtime LWW sync
+  const scheduleRemoteSync = useCallback(() => {
+    if (!id || !isValidUuid(id)) return
+    if (syncTimerRef.current !== null) {
+      window.clearTimeout(syncTimerRef.current)
+    }
+
+    syncTimerRef.current = window.setTimeout(async () => {
+      try {
+        const remote = await fetchItineraryById(id)
+        if (!remote || !isMountedRef.current) return
+
+        const local = itineraryRef.current
+        if (!local) {
+          setItinerary(remote)
+          queryClient.setQueryData(['itinerary', id], remote)
+          return
+        }
+
+        const remoteMax = getMaxUpdatedAt(remote)
+        const localMax = getMaxUpdatedAt(local)
+        const localCount = local.days.reduce((sum, d) => sum + d.items.length, 0)
+        const remoteCount = remote.days.reduce((sum, d) => sum + d.items.length, 0)
+
+        if (
+          !hasUnsavedChangesRef.current ||
+          remoteMax > localMax ||
+          remoteCount !== localCount
+        ) {
+          setItinerary(remote)
+          setHasUnsavedChanges(false)
+          queryClient.setQueryData(['itinerary', id], remote)
+          if (Date.now() - lastLocalWriteAtRef.current > 2500) {
+            toast.info('Perubahan kolaborator disinkronkan.')
+          }
+        }
+      } catch {
+        // Ignore transient background sync errors
+      }
+    }, 300)
+  }, [id, queryClient, setItinerary, toast])
+
+  const realtimeSubscriptions = useMemo(() => {
+    if (!id || !isValidUuid(id)) return []
+    return [
+      {
+        table: 'itinerary_days' as const,
+        event: '*' as const,
+        filter: `itinerary_id=eq.${id}`,
+        callback: () => scheduleRemoteSync(),
+      },
+      {
+        table: 'itinerary_items' as const,
+        event: '*' as const,
+        callback: (payload: { new?: Record<string, unknown>; old?: Record<string, unknown> }) => {
+          const dayId = (payload.new?.day_id ?? payload.old?.day_id) as string | undefined
+          const itemId = (payload.new?.id ?? payload.old?.id) as string | undefined
+          if (
+            (dayId && dayIdsRef.current.has(dayId)) ||
+            (itemId && itemIdsRef.current.has(itemId))
+          ) {
+            scheduleRemoteSync()
+          }
+        },
+      },
+    ]
+  }, [id, scheduleRemoteSync])
+
+  useRealtimeChannel({
+    channelName: id ? `itinerary-${id}` : '',
+    enabled: Boolean(id && itinerary && isValidUuid(itinerary.id)),
+    subscriptions: realtimeSubscriptions,
+  })
+
+  // Sync markers and fallback polyline to MapContext
+  const routeSignature = useMemo(() => {
+    if (!itinerary) return ''
+    return itinerary.days
+      .map((day) => {
+        const pts = day.items
+          .filter((item) => item.poi_snapshot)
+          .map((item) => {
+            const p = parsePostGISPoint(item.poi_snapshot!.location)
+            return `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`
+          })
+          .join(';')
+        return `${day.id}:${pts}`
+      })
+      .join('|')
+  }, [itinerary])
+
   useEffect(() => {
     if (!itinerary) {
       setPois([])
@@ -136,12 +286,85 @@ export function ItineraryPage() {
 
     setPois(markers)
     const pts = markers.map((poi) => parsePostGISPoint(poi.location))
-    setRoutePoints(pts)
+    const cachedPolyline = itinerary.days.flatMap((day) =>
+      day.route_line ? parsePostGISLineString(day.route_line) : []
+    )
+    setRoutePoints(cachedPolyline.length >= 2 ? cachedPolyline : pts)
     if (pts.length > 0) {
       setCenter(pts[0])
       setZoom(13)
     }
-  }, [itinerary, setPois, setRoutePoints, setCenter, setZoom])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeSignature, setPois, setRoutePoints, setCenter, setZoom])
+
+  // Fetch & cache OSRM route geometry per day when waypoints change
+  useEffect(() => {
+    const current = itineraryRef.current
+    if (!current || !routeSignature) return
+
+    const controller = new AbortController()
+    const canPersistRoute =
+      isAuthenticated &&
+      Boolean((user?.id ?? profile?.id) === current.creator_id || current.visibility === 'collaborative')
+
+    const timer = window.setTimeout(async () => {
+      const allRouteCoords: LatLng[] = []
+      const updatedLines = new Map<string, ItineraryDay['route_line']>()
+
+      for (const day of current.days) {
+        const waypoints = day.items
+          .filter((item) => item.poi_snapshot)
+          .map((item) => parsePostGISPoint(item.poi_snapshot!.location))
+
+        if (waypoints.length < 2) continue
+
+        if (isCachedRouteValid(day, waypoints)) {
+          allRouteCoords.push(...parsePostGISLineString(day.route_line))
+          continue
+        }
+
+        try {
+          const result =
+            canPersistRoute && isValidUuid(day.id)
+              ? await cacheDayRouteLine(day.id, waypoints, { signal: controller.signal })
+              : await fetchOSRMRoute(waypoints, { signal: controller.signal })
+
+          if (result && result.coordinates.length >= 2) {
+            allRouteCoords.push(...result.coordinates)
+            updatedLines.set(day.id, result.lineString)
+          } else {
+            allRouteCoords.push(...waypoints)
+          }
+        } catch {
+          if (controller.signal.aborted) return
+          allRouteCoords.push(...waypoints)
+        }
+      }
+
+      if (controller.signal.aborted || !isMountedRef.current) return
+
+      if (allRouteCoords.length >= 2) {
+        setRoutePoints(allRouteCoords)
+      }
+
+      if (updatedLines.size > 0) {
+        setItinerary((prev) => {
+          if (!prev) return prev
+          return {
+            ...prev,
+            days: prev.days.map((d) =>
+              updatedLines.has(d.id) ? { ...d, route_line: updatedLines.get(d.id)! } : d
+            ),
+          }
+        })
+      }
+    }, 600)
+
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
+  }, [routeSignature, isAuthenticated, user?.id, profile?.id, setRoutePoints, setItinerary])
 
   if (isLoading) {
     return (
@@ -240,6 +463,7 @@ export function ItineraryPage() {
 
     if (isValidUuid(itemId) && isValidUuid(toDayId)) {
       try {
+        lastLocalWriteAtRef.current = Date.now()
         if (requiresRebalance) {
           const rebalanced = rebalancePositions(simulatedTarget)
           await rebalanceDayItems(
@@ -249,6 +473,7 @@ export function ItineraryPage() {
         } else {
           await reorderItineraryItem(itemId, toDayId, newPosition)
         }
+        lastLocalWriteAtRef.current = Date.now()
         queryClient.invalidateQueries({ queryKey: ['itineraries'] })
       } catch (err: unknown) {
         setItinerary(previousSnapshot)

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Download, Map } from 'lucide-react'
+import { Check, Download, Image as ImageIcon, Map } from 'lucide-react'
 import type { Itinerary } from '@/types/itinerary'
 import { parsePostGISPoint } from '@/types/geo'
 import { Modal, useToast } from '@/components/ui'
@@ -18,6 +18,7 @@ export function ExportModal({
   itinerary,
 }: ExportModalProps) {
   const [isExporting, setIsExporting] = useState(false)
+  const [isExportingImage, setIsExportingImage] = useState(false)
   const [exportSuccess, setExportSuccess] = useState(false)
   const { toast } = useToast()
 
@@ -127,6 +128,113 @@ export function ExportModal({
     }
   }
 
+  const handleExportImage = async () => {
+    setIsExportingImage(true)
+    const container = document.createElement('div')
+    container.style.position = 'fixed'
+    container.style.left = '-99999px'
+    container.style.top = '0'
+    container.style.width = '720px'
+    container.style.backgroundColor = '#FAF9F6'
+    container.style.color = '#1C1B18'
+    container.style.fontFamily = 'Plus Jakarta Sans, system-ui, sans-serif'
+    container.style.padding = '0'
+
+    const header = document.createElement('div')
+    header.style.backgroundColor = '#0F6B5B'
+    header.style.color = '#FFFFFF'
+    header.style.padding = '16px 28px'
+    header.style.fontSize = '12px'
+    header.style.fontWeight = '700'
+    header.style.letterSpacing = '0.06em'
+    header.textContent = 'KOTAU ITINERARY'
+    container.appendChild(header)
+
+    const body = document.createElement('div')
+    body.style.padding = '28px'
+
+    const h1 = document.createElement('h1')
+    h1.style.margin = '0 0 6px 0'
+    h1.style.fontSize = '24px'
+    h1.style.fontWeight = '700'
+    h1.style.color = '#1C1B18'
+    h1.textContent = itineraryTitle || 'Itinerary Perjalanan'
+    body.appendChild(h1)
+
+    const sub = document.createElement('p')
+    sub.style.margin = '0 0 22px 0'
+    sub.style.fontSize = '13px'
+    sub.style.color = '#57534B'
+    const duration = itinerary?.duration_days || itinerary?.days?.length || 1
+    const city = itinerary?.city || 'Indonesia'
+    sub.textContent = `${duration} Hari Perjalanan • ${city}`
+    body.appendChild(sub)
+
+    for (const day of itinerary?.days ?? []) {
+      const dayCard = document.createElement('div')
+      dayCard.style.backgroundColor = '#FFFFFF'
+      dayCard.style.border = '1px solid #E7E4DC'
+      dayCard.style.borderRadius = '12px'
+      dayCard.style.padding = '14px 16px'
+      dayCard.style.marginBottom = '12px'
+
+      const dayTitle = document.createElement('div')
+      dayTitle.style.fontSize = '14px'
+      dayTitle.style.fontWeight = '700'
+      dayTitle.style.color = '#0F6B5B'
+      dayTitle.style.marginBottom = '8px'
+      dayTitle.textContent = `Hari ${day.day_number}: ${day.title || `Hari ${day.day_number}`}`
+      dayCard.appendChild(dayTitle)
+
+      if (!day.items || day.items.length === 0) {
+        const empty = document.createElement('p')
+        empty.style.margin = '0'
+        empty.style.fontSize = '12px'
+        empty.style.color = '#787268'
+        empty.textContent = 'Belum ada destinasi pada hari ini.'
+        dayCard.appendChild(empty)
+      } else {
+        day.items.forEach((item, idx) => {
+          const row = document.createElement('div')
+          row.style.fontSize = '13px'
+          row.style.color = '#1C1B18'
+          row.style.padding = '4px 0'
+          const timeStr = item.start_time ? `${item.start_time.slice(0, 5)} WIB` : ''
+          const durStr = item.duration_minutes ? `${item.duration_minutes} mnt` : ''
+          const meta = [timeStr, durStr].filter(Boolean).join(' • ')
+          row.textContent = `${idx + 1}. ${item.title || item.poi_snapshot?.name || 'Destinasi'}${meta ? ` (${meta})` : ''}`
+          dayCard.appendChild(row)
+        })
+      }
+      body.appendChild(dayCard)
+    }
+
+    container.appendChild(body)
+    document.body.appendChild(container)
+
+    try {
+      const { default: html2canvas } = await import('html2canvas')
+      const canvas = await html2canvas(container, {
+        backgroundColor: '#FAF9F6',
+        scale: 2,
+      })
+      const dataUrl = canvas.toDataURL('image/png')
+      const link = document.createElement('a')
+      const slug = (itineraryTitle || 'itinerary')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+      link.download = `${slug}-kotau.png`
+      link.href = dataUrl
+      link.click()
+      toast.success('Gambar ringkasan itinerary berhasil diunduh.')
+    } catch {
+      toast.error('Gagal mengekspor itinerary ke gambar PNG.')
+    } finally {
+      document.body.removeChild(container)
+      setIsExportingImage(false)
+    }
+  }
+
   const handleExportMaps = () => {
     const allItems =
       itinerary?.days?.flatMap((d) => d.items).filter((i) => i.poi_snapshot) ?? []
@@ -173,6 +281,25 @@ export function ExportModal({
             </h3>
             <p className="text-xs text-stone-500 mt-0.5">
               Navigasi langsung antar titik perjalanan secara berurutan.
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleExportImage}
+          disabled={isExportingImage}
+          className="w-full p-4 rounded-xl border border-stone-200 bg-surface hover:bg-stone-100 transition-colors flex items-center gap-3.5 text-left cursor-pointer disabled:opacity-60"
+        >
+          <div className="w-10 h-10 rounded-xl bg-primary-50 border border-primary-200 text-primary-700 flex items-center justify-center shrink-0">
+            <ImageIcon size={18} strokeWidth={1.75} />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-stone-900">
+              {isExportingImage ? 'Membuat gambar PNG...' : 'Unduh sebagai Gambar (PNG)'}
+            </h3>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Ringkasan rute harian siap dibagikan ke media sosial.
             </p>
           </div>
         </button>
