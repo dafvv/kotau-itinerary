@@ -1,7 +1,7 @@
 import { AlertCircle, RefreshCw } from 'lucide-react'
 import { Button } from './Button'
 
-interface ErrorStateProps {
+export interface ErrorStateProps {
   title?: string
   message?: string
   onRetry?: () => void
@@ -17,17 +17,21 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={`bg-error-bg border border-error/20 rounded-2xl p-5 flex flex-col items-center text-center ${className}`}
+      className={`bg-pastel-blush/80 border border-pastel-blush-border rounded-3xl p-6 flex flex-col items-center text-center ${className}`}
     >
-      <div className="w-10 h-10 rounded-full bg-white/80 text-error flex items-center justify-center mb-3">
-        <AlertCircle size={20} strokeWidth={1.75} />
+      <div
+        className="w-11 h-11 rounded-2xl bg-white/90 text-error border border-pastel-blush-border shadow-xs flex items-center justify-center mb-3"
+        aria-hidden="true"
+      >
+        <AlertCircle size={20} strokeWidth={1.9} />
       </div>
-      <h3 className="text-sm font-semibold text-stone-900">{title}</h3>
-      <p className="text-xs text-stone-600 mt-1 max-w-sm">{message}</p>
+      <h3 className="font-display text-sm font-semibold text-ink-900">{title}</h3>
+      <p className="text-xs text-ink-600 mt-1 max-w-sm">{message}</p>
       {onRetry && (
         <Button
           variant="outline"
           size="sm"
+          pill
           onClick={onRetry}
           leftIcon={<RefreshCw size={14} strokeWidth={1.75} />}
           className="mt-4"

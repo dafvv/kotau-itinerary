@@ -1,8 +1,27 @@
-import { useEffect, useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
-interface ModalProps {
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'textarea:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ')
+
+function getFocusableElements(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => {
+      if (el.getAttribute('aria-hidden') === 'true') return false
+      const style = window.getComputedStyle(el)
+      return style.display !== 'none' && style.visibility !== 'hidden'
+    }
+  )
+}
+
+export interface ModalProps {
   isOpen: boolean
   onClose: () => void
   title?: string
@@ -20,48 +39,118 @@ export function Modal({
   children,
 }: ModalProps) {
   const titleId = useId()
+  const descriptionId = useId()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!isOpen) return
+
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const frameId = requestAnimationFrame(() => {
+      const panel = panelRef.current
+      if (!panel) return
+      if (panel.contains(document.activeElement)) return
+      const focusable = getFocusableElements(panel)
+      if (focusable.length > 0) {
+        focusable[0].focus()
+      } else {
+        panel.focus()
+      }
+    })
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose()
+        e.stopPropagation()
+        onCloseRef.current()
+        return
+      }
+
+      if (e.key !== 'Tab') return
+      const panel = panelRef.current
+      if (!panel) return
+
+      const focusable = getFocusableElements(panel)
+      if (focusable.length === 0) {
+        e.preventDefault()
+        panel.focus()
+        return
+      }
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+
+      if (e.shiftKey) {
+        if (active === first || !panel.contains(active)) {
+          e.preventDefault()
+          last.focus()
+        }
+      } else if (active === last || !panel.contains(active)) {
+        e.preventDefault()
+        first.focus()
       }
     }
+
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+    return () => {
+      cancelAnimationFrame(frameId)
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      if (previousFocus && previousFocus.isConnected) {
+        previousFocus.focus()
+      }
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1000] pointer-events-auto flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-[1000] pointer-events-auto flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink-950/35 backdrop-blur-[3px] animate-fade-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
+      aria-describedby={description ? descriptionId : undefined}
     >
       <div
-        className={`relative w-full ${maxWidthClass} bg-white rounded-2xl border border-stone-200 shadow-lg p-6 max-h-[90dvh] overflow-y-auto`}
+        ref={panelRef}
+        tabIndex={-1}
+        className={`relative w-full ${maxWidthClass} bg-surface-card rounded-t-[28px] sm:rounded-3xl border border-ink-200/80 shadow-lg p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
+        <div
+          className="sm:hidden w-10 h-1 rounded-full bg-ink-200 mx-auto mb-3"
+          aria-hidden="true"
+        />
+
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 pb-4 mb-4 border-b border-stone-200">
+          <div className="flex items-start justify-between gap-4 pb-4 mb-4 border-b border-ink-200/70">
             <div>
               {title && (
-                <h2 id={titleId} className="text-lg font-semibold text-stone-900">
+                <h2 id={titleId} className="font-display text-lg font-semibold text-ink-900">
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="text-xs text-stone-500 mt-1">{description}</p>
+                <p id={descriptionId} className="text-xs text-ink-500 mt-1">
+                  {description}
+                </p>
               )}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-surface-subtle transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20"
               aria-label="Tutup"
             >
               <X size={18} strokeWidth={1.75} />
@@ -73,7 +162,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer"
+            className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-surface-subtle transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20"
             aria-label="Tutup"
           >
             <X size={18} strokeWidth={1.75} />
