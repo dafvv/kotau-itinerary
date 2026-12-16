@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Image, MapPin, Route, Send, X } from 'lucide-react'
 import { createPost } from '@/lib/api/feed'
@@ -24,6 +24,7 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
   const [selectedPoiId, setSelectedPoiId] = useState<string>('')
   const [showItinPicker, setShowItinPicker] = useState(false)
   const [showPoiPicker, setShowPoiPicker] = useState(false)
+  const [poiSearch, setPoiSearch] = useState('')
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -88,6 +89,16 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
 
   const selectedItinerary = userItineraries.find((it) => it.id === selectedItineraryId)
   const selectedPoi = pois.find((p) => p.id === selectedPoiId)
+  const filteredPois = useMemo(() => {
+    const q = poiSearch.trim().toLowerCase()
+    if (!q) return pois.slice(0, 15)
+    return pois
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) || (p.city ?? '').toLowerCase().includes(q)
+      )
+      .slice(0, 20)
+  }, [pois, poiSearch])
 
   return (
     <Card padding="md">
@@ -202,23 +213,36 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
         )}
 
         {showPoiPicker && (
-          <div className="ml-13 p-3 rounded-xl bg-surface-subtle border border-stone-200 space-y-1.5">
-            <p className="text-xs font-medium text-stone-600">Tandai Lokasi:</p>
+          <div className="ml-13 p-3 rounded-xl bg-surface-subtle border border-stone-200 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-stone-600">Tandai Lokasi:</p>
+              <input
+                type="search"
+                value={poiSearch}
+                onChange={(e) => setPoiSearch(e.target.value)}
+                placeholder="Cari tempat..."
+                className="h-7 w-40 rounded-lg bg-white border border-stone-200 px-2.5 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-primary-600"
+              />
+            </div>
             <div className="max-h-36 overflow-y-auto space-y-1">
-              {pois.slice(0, 15).map((poi) => (
-                <button
-                  key={poi.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedPoiId(poi.id)
-                    if (!city && poi.city) setCity(poi.city)
-                    setShowPoiPicker(false)
-                  }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-stone-800 hover:bg-white transition-colors cursor-pointer"
-                >
-                  {poi.name} {poi.city ? `• ${poi.city}` : ''}
-                </button>
-              ))}
+              {filteredPois.length === 0 ? (
+                <p className="text-xs text-stone-500 py-1">Lokasi tidak ditemukan.</p>
+              ) : (
+                filteredPois.map((poi) => (
+                  <button
+                    key={poi.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedPoiId(poi.id)
+                      if (!city && poi.city) setCity(poi.city)
+                      setShowPoiPicker(false)
+                    }}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-stone-800 hover:bg-white transition-colors cursor-pointer"
+                  >
+                    {poi.name} {poi.city ? `• ${poi.city}` : ''}
+                  </button>
+                ))
+              )}
             </div>
           </div>
         )}

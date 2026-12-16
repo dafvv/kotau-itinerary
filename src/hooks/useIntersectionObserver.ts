@@ -1,25 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 interface UseIntersectionObserverOptions extends IntersectionObserverInit {
-  /**
-   * If true, disconnect the observer after the element is first intersected.
-   * Useful for one-shot scroll-entry animations.
-   */
   triggerOnce?: boolean
 }
 
 /**
- * Observes an element's visibility in the viewport.
- * Used for:
- *  - Scroll-entry animations (High-End Visual Design skill directive)
- *  - Lazy-loading images/content
- *
- * Uses IntersectionObserver — never window.addEventListener('scroll')
- * (which causes continuous reflows — react-best-practices skill).
- *
- * @example
- * const { ref, isIntersecting } = useIntersectionObserver({ triggerOnce: true })
- * <div ref={ref} className={isIntersecting ? 'in-view' : ''}>...</div>
+ * Observes an element's visibility in the viewport using a callback ref so
+ * conditionally rendered sentinels attach reliably on mount.
  */
 export function useIntersectionObserver(
   options: UseIntersectionObserverOptions = {}
@@ -31,13 +18,12 @@ export function useIntersectionObserver(
     triggerOnce = false,
   } = options
 
-  const ref = useRef<HTMLElement | null>(null)
+  const [node, setNode] = useState<HTMLElement | null>(null)
   const [isIntersecting, setIsIntersecting] = useState(false)
   const [hasTriggered, setHasTriggered] = useState(false)
 
   useEffect(() => {
-    const element = ref.current
-    if (!element) return
+    if (!node) return
     if (triggerOnce && hasTriggered) return
 
     const observer = new IntersectionObserver(
@@ -55,9 +41,9 @@ export function useIntersectionObserver(
       { threshold, root, rootMargin }
     )
 
-    observer.observe(element)
+    observer.observe(node)
     return () => observer.disconnect()
-  }, [threshold, root, rootMargin, triggerOnce, hasTriggered])
+  }, [node, threshold, root, rootMargin, triggerOnce, hasTriggered])
 
-  return { ref, isIntersecting }
+  return { ref: setNode, isIntersecting }
 }

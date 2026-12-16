@@ -1,18 +1,15 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Compass, Users } from 'lucide-react'
-import { deletePost, fetchFeedPage } from '@/lib/api/feed'
-import { toggleLike } from '@/lib/api/social'
-import type { FeedCursor } from '@/types/feed'
+import { useWindowVirtualizer } from '@tanstack/react-virtual'
+import { BookOpen, Compass, Loader2, Users } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver'
+import { useFeed } from '@/features/feed/useFeed'
 import {
-  Button,
   Card,
   CardSkeleton,
   EmptyState,
   ErrorState,
-  useToast,
 } from '@/components/ui'
 import { FeedComposer } from '@/features/feed/FeedComposer'
 import { FeedPostCard } from '@/features/feed/FeedPostCard'
@@ -23,53 +20,46 @@ const FEATURED_CITIES = ['Yogyakarta', 'Magelang', 'Bandung', 'Solo', 'Bali']
 
 export function FeedPage() {
   const { isAuthenticated } = useAuth()
-  const queryClient = useQueryClient()
-  const { toast } = useToast()
 
   const [mode, setMode] = useState<FeedMode>('latest')
   const [cityFilter, setCityFilter] = useState('')
 
   const {
-    data,
+    posts,
     isLoading,
     isError,
     refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteQuery({
-    queryKey: ['feed', mode, cityFilter],
-    queryFn: ({ pageParam }) =>
-      fetchFeedPage(pageParam as FeedCursor | undefined, {
-        followingOnly: mode === 'following',
-        city: cityFilter || undefined,
-      }),
-    initialPageParam: undefined as FeedCursor | undefined,
-    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    toggleLike,
+    deletePost,
+  } = useFeed({
+    followingOnly: mode === 'following',
+    city: cityFilter || undefined,
   })
 
-  const likeMutation = useMutation({
-    mutationFn: (postId: string) => toggleLike(postId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['feed'] })
-    },
-    onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui suka.')
-    },
+  const [scrollMargin, setScrollMargin] = useState(0)
+  const listRef = useCallback((el: HTMLDivElement | null) => {
+    if (el) setScrollMargin(el.offsetTop)
+  }, [])
+  const { ref: sentinelRef, isIntersecting } = useIntersectionObserver({
+    rootMargin: '240px 0px',
+    threshold: 0,
   })
 
-  const deleteMutation = useMutation({
-    mutationFn: (postId: string) => deletePost(postId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['feed'] })
-      toast.success('Postingan dihapus.')
-    },
-    onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menghapus postingan.')
-    },
-  })
+  useEffect(() => {
+    if (isIntersecting && hasNextPage && !isFetchingNextPage) {
+      void fetchNextPage()
+    }
+  }, [isIntersecting, hasNextPage, isFetchingNextPage, fetchNextPage])
 
-  const posts = data?.pages.flatMap((page) => page.items) ?? []
+  const virtualizer = useWindowVirtualizer({
+    count: posts.length,
+    estimateSize: () => 340,
+    overscan: 5,
+    scrollMargin,
+  })
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
@@ -88,7 +78,10 @@ export function FeedPage() {
           {isAuthenticated ? (
             <FeedComposer />
           ) : (
-            <Card padding="md" className="bg-primary-50/60 border-primary-200 flex items-center justify-between gap-4">
+            <Card
+              padding="md"
+              className="bg-primary-50/60 border-primary-200 flex items-center justify-between gap-4"
+            >
               <div>
                 <p className="text-sm font-semibold text-stone-900">
                   Bagikan cerita perjalananmu
@@ -150,7 +143,7 @@ export function FeedPage() {
             </select>
           </div>
 
-          {/* Stream */}
+          {/* Virtualized Infinite Stream */}
           {isLoading ? (
             <div className="space-y-4">
               <CardSkeleton />
@@ -173,25 +166,48 @@ export function FeedPage() {
               }
             />
           ) : (
-            <div className="space-y-4">
-              {posts.map((post) => (
-                <FeedPostCard
-                  key={post.id}
-                  post={post}
-                  onToggleLike={(id) => likeMutation.mutate(id)}
-                  onDeletePost={(id) => deleteMutation.mutate(id)}
-                />
-              ))}
+            <div>
+              <div
+                ref={listRef}
+                style={{
+                  height: `${virtualizer.getTotalSize()}px`,
+                  width: '100%',
+                  position: 'relative',
+                }}
+              >
+                {virtualizer.getVirtualItems().map((virtualRow) => {
+                  const post = posts[virtualRow.index]
+                  if (!post) return null
+                  return (
+                    <div
+                      key={post.id}
+                      data-index={virtualRow.index}
+                      ref={virtualizer.measureElement}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        transform: `translateY(${virtualRow.start - virtualizer.options.scrollMargin}px)`,
+                        paddingBottom: '16px',
+                      }}
+                    >
+                      <FeedPostCard
+                        post={post}
+                        onToggleLike={toggleLike}
+                        onDeletePost={deletePost}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
 
-              {hasNextPage && (
-                <div className="pt-2 flex justify-center">
-                  <Button
-                    variant="outline"
-                    isLoading={isFetchingNextPage}
-                    onClick={() => fetchNextPage()}
-                  >
-                    Muat Lebih Banyak
-                  </Button>
+              <div ref={sentinelRef} className="h-4" />
+
+              {isFetchingNextPage && (
+                <div className="py-4 flex items-center justify-center gap-2 text-xs text-stone-500">
+                  <Loader2 size={16} className="animate-spin text-primary-600" />
+                  <span>Memuat cerita lainnya...</span>
                 </div>
               )}
             </div>

@@ -1,7 +1,6 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   CheckCircle2,
-  Heart,
   MapPin,
   MessageCircle,
   Route,
@@ -12,6 +11,8 @@ import type { FeedPost } from '@/lib/api/feed'
 import { useAuth } from '@/features/auth/useAuth'
 import { handleImageError } from '@/lib/imageFallback'
 import { Badge, Card, useToast } from '@/components/ui'
+import { LikeButton } from './LikeButton'
+import { FollowButton } from './FollowButton'
 
 interface FeedPostCardProps {
   post: FeedPost
@@ -40,8 +41,7 @@ export function FeedPostCard({
   onToggleLike,
   onDeletePost,
 }: FeedPostCardProps) {
-  const { isAuthenticated, user } = useAuth()
-  const navigate = useNavigate()
+  const { user } = useAuth()
   const { toast } = useToast()
 
   const authorUsername = post.author?.username || 'traveler'
@@ -56,15 +56,6 @@ export function FeedPostCard({
     } catch {
       toast.info('Salin tautan dari bilah alamat.')
     }
-  }
-
-  const handleLike = () => {
-    if (!isAuthenticated) {
-      toast.info('Masuk terlebih dahulu untuk menyukai postingan.')
-      navigate(`/auth?redirect=${encodeURIComponent('/feed')}`)
-      return
-    }
-    onToggleLike(post.id)
   }
 
   return (
@@ -100,7 +91,7 @@ export function FeedPostCard({
           </div>
         </Link>
 
-        {isOwner && onDeletePost && (
+        {isOwner && onDeletePost ? (
           <button
             type="button"
             onClick={() => onDeletePost(post.id)}
@@ -109,7 +100,13 @@ export function FeedPostCard({
           >
             <Trash2 size={15} strokeWidth={1.75} />
           </button>
-        )}
+        ) : post.author?.id ? (
+          <FollowButton
+            targetUserId={post.author.id}
+            targetUsername={authorUsername}
+            size="sm"
+          />
+        ) : null}
       </div>
 
       {/* Caption */}
@@ -180,20 +177,11 @@ export function FeedPostCard({
 
       {/* Actions Bar */}
       <div className="pt-2.5 border-t border-stone-200 flex items-center gap-4 text-xs font-medium text-stone-600">
-        <button
-          type="button"
-          onClick={handleLike}
-          className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-            post.is_liked ? 'text-accent-600 font-semibold' : 'hover:text-accent-600'
-          }`}
-        >
-          <Heart
-            size={16}
-            strokeWidth={1.75}
-            className={post.is_liked ? 'fill-accent-500 text-accent-500' : ''}
-          />
-          <span>{post.like_count} Suka</span>
-        </button>
+        <LikeButton
+          liked={post.is_liked}
+          count={post.like_count}
+          onToggle={() => onToggleLike(post.id)}
+        />
 
         <Link
           to={`/feed/${post.id}`}
