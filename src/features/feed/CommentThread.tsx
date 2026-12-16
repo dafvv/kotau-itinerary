@@ -87,10 +87,10 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
   })
 
   return (
-    <Card padding="md" className="space-y-5">
-      <h2 className="text-base font-semibold text-stone-900 flex items-center gap-2">
-        <MessageCircle size={17} strokeWidth={1.75} className="text-primary-600" />
-        <span>Diskusi ({commentCount})</span>
+    <Card padding="md" className="space-y-5 shadow-xs">
+      <h2 className="font-display text-base font-semibold text-ink-900 flex items-center gap-2">
+        <MessageCircle size={17} strokeWidth={1.85} className="text-primary-600" />
+        <span className="tabular-nums">Diskusi ({commentCount})</span>
       </h2>
 
       {isAuthenticated ? (
@@ -107,46 +107,50 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
             value={commentBody}
             onChange={(e) => setCommentBody(e.target.value)}
             placeholder="Tulis komentar..."
-            className="flex-1 h-10 rounded-xl bg-surface-subtle border border-stone-200 px-3.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-primary-600"
+            aria-label="Tulis komentar"
+            className="flex-1 h-10 rounded-full bg-surface-subtle/70 border border-ink-200 px-4 text-sm text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-surface-card focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
           />
           <Button
             type="submit"
+            pill
             variant="primary"
             isLoading={commentMutation.isPending}
             disabled={!commentBody.trim()}
-            leftIcon={<Send size={14} strokeWidth={1.75} />}
+            leftIcon={<Send size={14} strokeWidth={1.85} />}
           >
             Kirim
           </Button>
         </form>
       ) : (
-        <p className="text-xs text-stone-500">
+        <div className="p-3.5 rounded-2xl bg-pastel-sky/50 border border-pastel-sky-border flex items-center justify-between gap-3">
+          <p className="text-xs text-ink-700">
+            Masuk untuk ikut berkomentar di diskusi ini.
+          </p>
           <Link
             to={`/auth?redirect=${encodeURIComponent(`/feed/${postId}`)}`}
-            className="font-semibold text-primary-600 hover:underline"
+            className="h-8 px-3.5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold font-ui-round inline-flex items-center shrink-0 transition-colors"
           >
             Masuk
-          </Link>{' '}
-          untuk ikut berkomentar.
-        </p>
+          </Link>
+        </div>
       )}
 
       <div className="space-y-4">
         {comments.length === 0 ? (
-          <p className="text-sm text-stone-500">Belum ada komentar.</p>
+          <p className="text-sm text-ink-500">Belum ada komentar.</p>
         ) : (
           comments.map((comment) => {
             const authorName =
               comment.author?.full_name || `@${comment.author?.username || 'traveler'}`
             return (
               <div key={comment.id} className="space-y-2.5">
-                <div className="p-3.5 rounded-xl bg-surface border border-stone-200 space-y-1.5">
+                <div className="p-4 rounded-2xl bg-surface-cream border border-ink-200/80 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-stone-900">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-xs font-semibold text-ink-900 truncate">
                         {authorName}
                       </span>
-                      <span className="text-xs text-stone-400">
+                      <span className="text-xs text-ink-400 shrink-0">
                         {new Date(comment.created_at).toLocaleDateString('id-ID', {
                           day: 'numeric',
                           month: 'short',
@@ -154,16 +158,17 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {isAuthenticated && (
                         <button
                           type="button"
                           onClick={() =>
                             setReplyToId(replyToId === comment.id ? null : comment.id)
                           }
-                          className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-primary-700 cursor-pointer"
+                          aria-expanded={replyToId === comment.id}
+                          className="h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-xs font-medium font-ui-round text-ink-600 hover:text-pastel-sky-ink hover:bg-pastel-sky/60 transition-colors cursor-pointer"
                         >
-                          <Reply size={13} strokeWidth={1.75} />
+                          <Reply size={13} strokeWidth={1.85} />
                           <span>Balas</span>
                         </button>
                       )}
@@ -171,44 +176,44 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
                         <button
                           type="button"
                           onClick={() => deleteCommentMutation.mutate(comment.id)}
-                          className="text-stone-400 hover:text-error cursor-pointer"
+                          className="p-1.5 rounded-full text-ink-400 hover:text-error hover:bg-pastel-blush transition-colors cursor-pointer"
                           aria-label="Hapus komentar"
                         >
-                          <Trash2 size={13} strokeWidth={1.75} />
+                          <Trash2 size={13} strokeWidth={1.85} />
                         </button>
                       )}
                     </div>
                   </div>
-                  <p className="text-sm text-stone-700">{comment.body}</p>
+                  <p className="text-sm text-ink-700 leading-relaxed">{comment.body}</p>
                 </div>
 
                 {/* 1-level Replies */}
                 {comment.replies.length > 0 && (
-                  <div className="pl-6 space-y-2 border-l-2 border-stone-200 ml-3">
+                  <div className="pl-5 space-y-2 border-l-2 border-pastel-sky-border ml-3">
                     {comment.replies.map((reply) => {
                       const replyAuthor =
                         reply.author?.full_name || `@${reply.author?.username || 'traveler'}`
                       return (
                         <div
                           key={reply.id}
-                          className="p-3 rounded-xl bg-surface-subtle border border-stone-200 space-y-1"
+                          className="p-3.5 rounded-2xl bg-surface-subtle/60 border border-ink-200/75 space-y-1"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-stone-900">
+                            <span className="text-xs font-semibold text-ink-900">
                               {replyAuthor}
                             </span>
                             {user?.id === reply.author_id && (
                               <button
                                 type="button"
                                 onClick={() => deleteCommentMutation.mutate(reply.id)}
-                                className="text-stone-400 hover:text-error cursor-pointer"
+                                className="p-1 rounded-full text-ink-400 hover:text-error hover:bg-pastel-blush transition-colors cursor-pointer"
                                 aria-label="Hapus balasan"
                               >
-                                <Trash2 size={12} strokeWidth={1.75} />
+                                <Trash2 size={12} strokeWidth={1.85} />
                               </button>
                             )}
                           </div>
-                          <p className="text-xs text-stone-700">{reply.body}</p>
+                          <p className="text-xs text-ink-700 leading-relaxed">{reply.body}</p>
                         </div>
                       )
                     })}
@@ -223,18 +228,20 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
                       if (!replyBody.trim()) return
                       commentMutation.mutate({ body: replyBody, parentId: comment.id })
                     }}
-                    className="pl-6 flex gap-2"
+                    className="pl-5 flex gap-2"
                   >
                     <input
                       type="text"
                       value={replyBody}
                       onChange={(e) => setReplyBody(e.target.value)}
                       placeholder={`Balas ${authorName}...`}
-                      className="flex-1 h-9 rounded-xl bg-white border border-stone-300 px-3 text-xs text-stone-900 focus:outline-none focus:border-primary-600"
+                      aria-label={`Balas ${authorName}`}
+                      className="flex-1 h-9 rounded-full bg-surface-card border border-ink-200 px-3.5 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
                       autoFocus
                     />
                     <Button
                       type="submit"
+                      pill
                       size="sm"
                       variant="primary"
                       isLoading={commentMutation.isPending}
