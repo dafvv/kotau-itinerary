@@ -37,7 +37,7 @@ export function BrandLogo({
   return (
     <span className={`inline-flex items-center ${styles.gap} ${className}`.trim()}>
       <span
-        className={`${styles.box} bg-pastel-sky bg-gradient-to-br from-pastel-sky to-primary-100/70 border border-pastel-sky-border text-primary-600 shadow-xs flex items-center justify-center shrink-0`}
+        className={`${styles.box} bg-pastel-sky text-primary-600 shadow-xs flex items-center justify-center shrink-0`}
       >
         <Compass
           size={styles.icon}

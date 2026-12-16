@@ -53,11 +53,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div
           className={`
-            flex items-center h-11 rounded-2xl bg-surface-card border transition-all duration-150
+            flex items-center h-11 rounded-2xl bg-surface-card border-2 transition-all duration-150
             ${
               error
                 ? 'border-error focus-within:border-error focus-within:ring-4 focus-within:ring-error/15'
-                : 'border-ink-200 hover:border-ink-300 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/12'
+                : 'border-ink-200 hover:border-ink-300 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12'
             }
           `}
         >

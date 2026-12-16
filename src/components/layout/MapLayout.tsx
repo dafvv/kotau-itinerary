@@ -61,14 +61,14 @@ function MapLayoutShell() {
       <div className="relative flex-1 min-h-0 flex flex-row overflow-hidden">
         {/* Desktop Left Panel / Mobile & Tablet Bottom Sheet */}
         <div
-          className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 lg:static lg:inset-auto lg:w-auto lg:h-full z-20 flex flex-col ${SNAP_HEIGHT_CLASS[sheetSnap]} bg-surface-card rounded-t-[28px] border-t border-x border-ink-200/80 shadow-lg overflow-hidden transition-[height] duration-300 ease-[var(--ease-soft)] lg:rounded-none lg:border-0 lg:shadow-none lg:bg-transparent lg:overflow-visible`}
+          className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 lg:static lg:inset-auto lg:w-auto lg:h-full z-20 flex flex-col ${SNAP_HEIGHT_CLASS[sheetSnap]} bg-surface-card rounded-t-[28px] border-t-2 border-x-2 border-ink-200 shadow-lg overflow-hidden transition-[height] duration-300 ease-[var(--ease-soft)] lg:rounded-none lg:border-0 lg:shadow-none lg:bg-transparent lg:overflow-visible`}
         >
           {/* Mobile & Tablet Sheet Handle Bar */}
           <div
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
-            className="lg:hidden shrink-0 px-4 pt-2.5 pb-2 border-b border-ink-200/60 bg-surface-card touch-none select-none"
+            className="lg:hidden shrink-0 px-4 pt-2.5 pb-2 border-b-2 border-ink-200 bg-surface-card touch-none select-none"
           >
             <div className="flex justify-center mb-1.5">
               <span
@@ -87,7 +87,7 @@ function MapLayoutShell() {
                     type="button"
                     onClick={() => setSheetSnap('half')}
                     aria-label="Buka panel daftar dan rute"
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pastel-sky text-pastel-sky-ink border border-pastel-sky-border text-xs font-ui-round font-semibold cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pastel-sky text-pastel-sky-ink text-xs font-ui-round font-semibold cursor-pointer shrink-0"
                   >
                     <ChevronUp size={14} strokeWidth={2} aria-hidden="true" />
                     <span>Buka</span>
@@ -103,7 +103,7 @@ function MapLayoutShell() {
                       type="button"
                       onClick={() => setSheetSnap('peek')}
                       aria-label="Tampilkan peta penuh"
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 text-xs font-ui-round font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-800 text-xs font-ui-round font-semibold transition-colors cursor-pointer"
                     >
                       <MapIcon size={13} strokeWidth={2} aria-hidden="true" />
                       <span>Peta</span>
@@ -118,7 +118,7 @@ function MapLayoutShell() {
                           ? 'Perkecil panel ke setengah layar'
                           : 'Perluas panel penuh'
                       }
-                      className="w-7 h-7 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-800 flex items-center justify-center transition-colors cursor-pointer"
                     >
                       {sheetSnap === 'full' ? (
                         <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />
@@ -142,7 +142,7 @@ function MapLayoutShell() {
           >
             <Suspense
               fallback={
-                <div className="w-full lg:w-[430px] h-full bg-surface-card border-r border-ink-200/80 flex items-center justify-center">
+                <div className="w-full lg:w-[430px] h-full bg-surface-card border-r-2 border-ink-200 flex items-center justify-center">
                   <PageLoading />
                 </div>
               }

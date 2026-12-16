@@ -125,7 +125,7 @@ export function Modal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`relative w-full ${maxWidthClass} bg-surface-card rounded-t-[28px] sm:rounded-3xl border border-ink-200/80 shadow-lg p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto outline-none`}
+        className={`relative w-full ${maxWidthClass} bg-surface-card rounded-t-[28px] sm:rounded-3xl border-2 border-ink-200 shadow-lg p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -134,7 +134,7 @@ export function Modal({
         />
 
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 pb-4 mb-4 border-b border-ink-200/70">
+          <div className="flex items-start justify-between gap-4 pb-4 mb-4 border-b-2 border-ink-200">
             <div>
               {title && (
                 <h2 id={titleId} className="font-display text-lg font-semibold text-ink-900">

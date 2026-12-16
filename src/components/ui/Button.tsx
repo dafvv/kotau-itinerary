@@ -53,11 +53,11 @@ export function Button({
 
   const variants: Record<ButtonVariant, string> = {
     primary: 'bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white shadow-sm',
-    secondary: 'bg-pastel-sky hover:bg-primary-100 text-pastel-sky-ink border border-pastel-sky-border',
+    secondary: 'bg-pastel-sky hover:bg-primary-200 text-pastel-sky-ink',
     accent: 'bg-accent-500 hover:bg-accent-600 active:bg-accent-700 text-white shadow-sm',
     ink: 'bg-ink-900 hover:bg-ink-800 text-white shadow-sm',
-    pastel: 'bg-surface-subtle hover:bg-surface-hover text-ink-900 border border-ink-200/80',
-    outline: 'bg-surface-card hover:bg-surface-subtle text-ink-900 border border-ink-200 shadow-xs',
+    pastel: 'bg-surface-subtle hover:bg-surface-hover text-ink-900',
+    outline: 'bg-surface-card hover:bg-surface-subtle text-ink-900 border-2 border-ink-200 hover:border-ink-300 shadow-xs',
     ghost: 'bg-transparent hover:bg-surface-subtle text-ink-700 hover:text-ink-900',
     destructive: 'bg-error hover:opacity-92 text-white shadow-sm',
   }

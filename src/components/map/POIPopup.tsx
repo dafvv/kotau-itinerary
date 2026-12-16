@@ -63,7 +63,7 @@ export function POIPopup({ poi, onSelectDetail }: POIPopupProps) {
         </div>
 
         {poi.category === 'destination' && (
-          <p className="text-xs text-ink-500 pt-2 border-t border-ink-200/70 flex items-center justify-between">
+          <p className="text-xs text-ink-500 pt-2 border-t-2 border-ink-200 flex items-center justify-between">
             <span>Tiket masuk</span>
             <span className="font-semibold tabular-nums text-primary-700">
               {poi.entrance_fee && poi.entrance_fee > 0
@@ -77,7 +77,7 @@ export function POIPopup({ poi, onSelectDetail }: POIPopupProps) {
           <button
             type="button"
             onClick={() => onSelectDetail(poi)}
-            className="w-full h-8.5 rounded-full bg-pastel-sky hover:bg-primary-100 text-pastel-sky-ink border border-pastel-sky-border text-xs font-ui-round font-semibold transition-colors cursor-pointer"
+            className="w-full h-8.5 rounded-full bg-pastel-sky hover:bg-primary-200 text-pastel-sky-ink text-xs font-ui-round font-semibold transition-colors cursor-pointer"
           >
             Lihat Detail
           </button>

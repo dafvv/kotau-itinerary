@@ -100,7 +100,7 @@ export function CoordinatePickerMap({
   return (
     <div className="space-y-1.5">
       <div
-        className="relative w-full rounded-2xl overflow-hidden border border-ink-200/80 bg-surface-subtle shadow-xs"
+        className="relative w-full rounded-2xl overflow-hidden border-2 border-ink-200 bg-surface-subtle shadow-xs"
         style={{ height }}
       >
         <MapContainer
@@ -133,7 +133,7 @@ export function CoordinatePickerMap({
           />
         </MapContainer>
 
-        <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[400] px-3 py-1 rounded-full bg-surface-card/95 backdrop-blur-md border border-ink-200/80 shadow-xs text-[11px] font-mono tabular-nums text-ink-700">
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[400] px-3 py-1 rounded-full bg-surface-card border-2 border-ink-200 shadow-xs text-[11px] font-mono tabular-nums text-ink-700">
           {safeCenter.lat.toFixed(5)}, {safeCenter.lng.toFixed(5)}
         </div>
       </div>

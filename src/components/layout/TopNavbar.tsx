@@ -60,7 +60,7 @@ export function TopNavbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 h-16 bg-surface/85 backdrop-blur-md border-b border-ink-200/70 shrink-0">
+    <header className="sticky top-0 z-40 h-16 bg-surface border-b-2 border-ink-200 shrink-0">
       <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-4">
         {/* Left: Brand Emblem */}
         <Link to="/" className="group inline-flex items-center shrink-0">
@@ -69,7 +69,7 @@ export function TopNavbar() {
 
         {/* Center: 4 Primary Tabs (Desktop) */}
         <nav
-          className="hidden md:flex items-center bg-surface-subtle/90 border border-ink-200/75 rounded-full p-1 gap-0.5"
+          className="hidden md:flex items-center bg-surface-subtle rounded-full p-1 gap-0.5"
           aria-label="Navigasi Utama"
         >
           {NAV_TABS.map((tab) => (
@@ -80,7 +80,7 @@ export function TopNavbar() {
                 `font-ui-round rounded-full px-4 py-1.5 text-sm transition-all ${
                   isActive
                     ? 'bg-surface-card text-ink-900 shadow-xs font-semibold'
-                    : 'text-ink-600 hover:text-ink-900 hover:bg-surface-card/60 font-medium'
+                    : 'text-ink-600 hover:text-ink-900 hover:bg-surface-card font-medium'
                 }`
               }
             >
@@ -105,7 +105,7 @@ export function TopNavbar() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full ring-2 ring-surface-card border border-ink-200 hover:border-primary-300 bg-pastel-sky text-pastel-sky-ink flex items-center justify-center text-sm font-semibold overflow-hidden transition-colors cursor-pointer"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-pastel-sky text-pastel-sky-ink flex items-center justify-center text-sm font-semibold overflow-hidden transition-colors cursor-pointer"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label="Menu akun"
@@ -125,9 +125,9 @@ export function TopNavbar() {
                 <div
                   role="menu"
                   aria-label="Menu akun pengguna"
-                  className="absolute right-0 mt-2.5 w-64 rounded-3xl bg-surface-card border border-ink-200/90 shadow-float overflow-hidden z-50 animate-fade-in"
+                  className="absolute right-0 mt-2.5 w-64 rounded-3xl bg-surface-card border-2 border-ink-200 shadow-float overflow-hidden z-50 animate-fade-in"
                 >
-                  <div className="px-4 py-3.5 bg-pastel-sky/45 border-b border-ink-200/60">
+                  <div className="px-4 py-3.5 bg-pastel-sky border-b-2 border-ink-200">
                     <p className="text-sm font-semibold text-ink-900 truncate">
                       {displayName}
                     </p>
@@ -164,7 +164,7 @@ export function TopNavbar() {
                         to="/dashboard-lc"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-pastel-sage/75 hover:bg-pastel-sage border border-pastel-sage-border/70 text-pastel-sage-ink transition-colors font-medium"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-pastel-sage hover:bg-pastel-sage-border text-pastel-sage-ink transition-colors font-medium"
                       >
                         <Store size={16} strokeWidth={1.75} aria-hidden="true" />
                         <span>Dashboard Mitra</span>
@@ -176,14 +176,14 @@ export function TopNavbar() {
                         to="/dashboard-lg"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-pastel-lavender/75 hover:bg-pastel-lavender border border-pastel-lavender-border/70 text-pastel-lavender-ink transition-colors font-medium"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-pastel-lavender hover:bg-pastel-lavender-border text-pastel-lavender-ink transition-colors font-medium"
                       >
                         <Building2 size={16} strokeWidth={1.75} aria-hidden="true" />
                         <span>Dashboard Pemda</span>
                       </Link>
                     )}
 
-                    <div className="my-1 border-t border-ink-200/70" role="separator" />
+                    <div className="my-1 border-t-2 border-ink-200" role="separator" />
 
                     <button
                       type="button"
@@ -201,7 +201,7 @@ export function TopNavbar() {
           ) : (
             <Link
               to="/auth"
-              className="inline-flex items-center justify-center h-9 sm:h-10 px-4 rounded-full bg-surface-card hover:bg-surface-subtle text-ink-900 border border-ink-200 text-xs sm:text-sm font-semibold font-ui-round shadow-xs transition-colors"
+              className="inline-flex items-center justify-center h-9 sm:h-10 px-4 rounded-full bg-surface-card hover:bg-surface-subtle text-ink-900 border-2 border-ink-200 hover:border-ink-300 text-xs sm:text-sm font-semibold font-ui-round shadow-xs transition-colors"
             >
               Masuk
             </Link>

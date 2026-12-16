@@ -5,10 +5,10 @@ import { ToastContext, type ToastApi, type ToastItem, type ToastVariant } from '
 const TOAST_DURATION_MS = 4000
 
 const VARIANT_STYLES: Record<ToastVariant, string> = {
-  success: 'bg-pastel-sage text-pastel-sage-ink border-pastel-sage-border',
-  error: 'bg-pastel-blush text-pastel-blush-ink border-pastel-blush-border',
-  warning: 'bg-pastel-butter text-pastel-butter-ink border-pastel-butter-border',
-  info: 'bg-pastel-sky text-pastel-sky-ink border-pastel-sky-border',
+  success: 'bg-pastel-sage text-pastel-sage-ink',
+  error: 'bg-pastel-blush text-pastel-blush-ink',
+  warning: 'bg-pastel-butter text-pastel-butter-ink',
+  info: 'bg-pastel-sky text-pastel-sky-ink',
 }
 
 const VARIANT_ICONS: Record<ToastVariant, typeof Info> = {
@@ -77,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium font-ui-round shadow-float animate-fade-in ${VARIANT_STYLES[item.variant]}`}
+              className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border-0 px-4 py-3 text-sm font-medium font-ui-round shadow-float animate-fade-in ${VARIANT_STYLES[item.variant]}`}
             >
               <Icon size={18} strokeWidth={1.9} className="shrink-0 mt-0.5" aria-hidden="true" />
               <p className="flex-1 leading-snug">{item.message}</p>

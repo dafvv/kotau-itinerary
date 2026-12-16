@@ -56,13 +56,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-describedby={ariaDescribedBy}
             aria-invalid={error ? 'true' : consumerInvalid}
             className={`
-              w-full h-11 appearance-none rounded-2xl bg-surface-card border pl-3.5 pr-10
+              w-full h-11 appearance-none rounded-2xl bg-surface-card border-2 pl-3.5 pr-10
               text-sm text-ink-900 transition-all duration-150 outline-none cursor-pointer
               disabled:cursor-not-allowed disabled:opacity-50
               ${
                 error
                   ? 'border-error focus:border-error focus:ring-4 focus:ring-error/15'
-                  : 'border-ink-200 hover:border-ink-300 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12'
+                  : 'border-ink-200 hover:border-ink-300 focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12'
               }
               ${className}
             `}

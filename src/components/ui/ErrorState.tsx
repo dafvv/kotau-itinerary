@@ -17,10 +17,10 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={`bg-pastel-blush/80 border border-pastel-blush-border rounded-3xl p-6 flex flex-col items-center text-center ${className}`}
+      className={`bg-pastel-blush border-0 rounded-3xl p-6 flex flex-col items-center text-center ${className}`}
     >
       <div
-        className="w-11 h-11 rounded-2xl bg-white/90 text-error border border-pastel-blush-border shadow-xs flex items-center justify-center mb-3"
+        className="w-11 h-11 rounded-2xl bg-surface-card text-error shadow-xs flex items-center justify-center mb-3"
         aria-hidden="true"
       >
         <AlertCircle size={20} strokeWidth={1.9} />

@@ -17,10 +17,10 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`bg-surface-cream border border-ink-200/80 rounded-3xl p-8 text-center flex flex-col items-center justify-center ${className}`}
+      className={`bg-surface-cream border-2 border-ink-200 rounded-3xl p-8 text-center flex flex-col items-center justify-center ${className}`}
     >
       <div
-        className="w-13 h-13 rounded-2xl bg-pastel-sky text-pastel-sky-ink border border-pastel-sky-border flex items-center justify-center mb-4"
+        className="w-13 h-13 rounded-2xl bg-pastel-sky text-pastel-sky-ink flex items-center justify-center mb-4"
         aria-hidden="true"
       >
         {icon}

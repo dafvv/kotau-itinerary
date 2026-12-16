@@ -94,7 +94,7 @@ function LegacyDashboardRedirect() {
 function NotFoundPage() {
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
-      <div className="w-16 h-16 rounded-3xl bg-pastel-sky border border-pastel-sky-border text-primary-600 flex items-center justify-center mb-5 shadow-xs">
+      <div className="w-16 h-16 rounded-3xl bg-pastel-sky text-primary-600 flex items-center justify-center mb-5 shadow-xs">
         <Compass size={28} strokeWidth={1.75} aria-hidden="true" />
       </div>
       <h1 className="font-display text-3xl font-bold text-ink-900 tracking-tight">
@@ -116,8 +116,8 @@ function NotFoundPage() {
 function RootErrorBoundary() {
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 bg-surface">
-      <div className="max-w-md w-full p-7 bg-surface-card border border-ink-200/80 rounded-3xl shadow-sm space-y-4">
-        <div className="w-14 h-14 rounded-3xl bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink flex items-center justify-center mx-auto">
+      <div className="max-w-md w-full p-7 bg-surface-card border-2 border-ink-200 rounded-3xl shadow-sm space-y-4">
+        <div className="w-14 h-14 rounded-3xl bg-pastel-blush text-pastel-blush-ink flex items-center justify-center mx-auto">
           <AlertTriangle size={24} strokeWidth={1.75} aria-hidden="true" />
         </div>
         <h1 className="font-display text-xl font-bold text-ink-900">

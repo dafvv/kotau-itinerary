@@ -71,8 +71,8 @@ export function Tabs<T extends string = string>({
 
   const listClasses: Record<TabsVariant, string> = {
     pill: 'inline-flex flex-wrap items-center gap-1.5',
-    segmented: 'inline-flex items-center gap-1 p-1 rounded-2xl bg-surface-subtle border border-ink-200/80',
-    underline: 'flex items-center gap-5 border-b border-ink-200/80',
+    segmented: 'inline-flex items-center gap-1 p-1 rounded-2xl bg-surface-subtle',
+    underline: 'flex items-center gap-5 border-b-2 border-ink-200',
   }
 
   const getTabClasses = (isSelected: boolean, isDisabled?: boolean) => {
@@ -95,7 +95,7 @@ export function Tabs<T extends string = string>({
     if (variant === 'underline') {
       return (
         common +
-        'px-1 pb-2.5 -mb-px border-b-2 rounded-t-lg ' +
+        'px-1 pb-2.5 -mb-0.5 border-b-2 rounded-t-lg ' +
         (isSelected
           ? 'text-primary-700 border-primary-600 font-semibold'
           : 'text-ink-500 border-transparent hover:text-ink-900 hover:border-ink-300')
@@ -104,10 +104,10 @@ export function Tabs<T extends string = string>({
 
     return (
       common +
-      'px-3.5 py-2 rounded-full border ' +
+      'px-3.5 py-2 rounded-full border-2 ' +
       (isSelected
         ? 'bg-ink-900 border-ink-900 text-white shadow-xs'
-        : 'bg-surface-card border-ink-200/80 text-ink-700 hover:bg-surface-subtle hover:text-ink-900')
+        : 'bg-surface-card border-ink-200 text-ink-700 hover:bg-surface-subtle hover:border-ink-300 hover:text-ink-900')
     )
   }
 
