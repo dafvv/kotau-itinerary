@@ -1,5 +1,5 @@
 import type { ItineraryVisibility } from '@/types/itinerary'
-import { Button, Input, Modal } from '@/components/ui'
+import { Button, Input, Modal, Select } from '@/components/ui'
 
 interface ItinerarySettingsPopoverProps {
   isOpen: boolean
@@ -41,7 +41,7 @@ export function ItinerarySettingsPopover({
         <div>
           <label
             htmlFor="settings-desc"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
+            className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
           >
             Deskripsi singkat
           </label>
@@ -51,31 +51,23 @@ export function ItinerarySettingsPopover({
             value={description}
             onChange={(e) => onChangeDescription(e.target.value)}
             placeholder="Catatan umum mengenai rute perjalanan..."
-            className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
+            className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="settings-visibility"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
-          >
-            Visibilitas Itinerary
-          </label>
-          <select
-            id="settings-visibility"
-            value={visibility}
-            onChange={(e) => onChangeVisibility(e.target.value as ItineraryVisibility)}
-            className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 cursor-pointer"
-          >
-            <option value="private">Privat (hanya saya)</option>
-            <option value="view_only">Publik (dapat dilihat semua orang)</option>
-            <option value="collaborative">Kolaboratif (dapat diedit bersama)</option>
-          </select>
-        </div>
+        <Select
+          id="settings-visibility"
+          label="Visibilitas Itinerary"
+          value={visibility}
+          onChange={(e) => onChangeVisibility(e.target.value as ItineraryVisibility)}
+        >
+          <option value="private">Privat (hanya saya)</option>
+          <option value="view_only">Publik (dapat dilihat semua orang)</option>
+          <option value="collaborative">Kolaboratif (dapat diedit bersama)</option>
+        </Select>
 
         <div className="pt-2 flex justify-end">
-          <Button variant="primary" onClick={onClose} className="w-full sm:w-auto">
+          <Button variant="primary" pill onClick={onClose} className="w-full sm:w-auto">
             Selesai
           </Button>
         </div>

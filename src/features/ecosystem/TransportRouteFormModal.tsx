@@ -8,7 +8,7 @@ import {
   type TransportStop,
 } from '@/types/listing'
 import { RoutePolylineEditorMap } from '@/components/map/RoutePolylineEditorMap'
-import { Button, Input, Modal, useToast } from '@/components/ui'
+import { Button, Input, Modal, Select, useToast } from '@/components/ui'
 
 interface TransportRouteFormModalProps {
   isOpen: boolean
@@ -165,42 +165,32 @@ function TransportRouteFormInner({
       }}
       className="space-y-4"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="sm:col-span-2">
-          <Input
-            id="route-name"
-            label="Nama jalur / koridor"
-            required
-            value={routeName}
-            onChange={(e) => setRouteName(e.target.value)}
-            placeholder="cth: Trans Jogja Jalur 1A"
-          />
-        </div>
-        <div>
-          <label
-            htmlFor="route-type"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
-          >
-            Moda transportasi
-          </label>
-          <select
-            id="route-type"
-            value={transportType}
-            onChange={(e) =>
-              setTransportType(e.target.value as TransportRoute['transport_type'])
-            }
-            className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 cursor-pointer"
-          >
-            {Object.entries(TRANSPORT_TYPE_LABELS).map(([k, label]) => (
-              <option key={k} value={k}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <Input
+          id="route-name"
+          label="Nama jalur / koridor"
+          required
+          value={routeName}
+          onChange={(e) => setRouteName(e.target.value)}
+          placeholder="cth: Trans Jogja Jalur 1A"
+        />
+        <Select
+          id="route-type"
+          label="Moda transportasi"
+          value={transportType}
+          onChange={(e) =>
+            setTransportType(e.target.value as TransportRoute['transport_type'])
+          }
+        >
+          {Object.entries(TRANSPORT_TYPE_LABELS).map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+        </Select>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <Input
           id="route-city"
           label="Kota"
@@ -208,6 +198,15 @@ function TransportRouteFormInner({
           value={city}
           onChange={(e) => setCity(e.target.value)}
           placeholder="cth: Yogyakarta"
+        />
+        <Input
+          id="route-frequency"
+          label="Interval (menit)"
+          type="number"
+          min={1}
+          value={frequencyMinutes}
+          onChange={(e) => setFrequencyMinutes(e.target.value)}
+          placeholder="15"
         />
         <Input
           id="route-fare-from"
@@ -227,21 +226,12 @@ function TransportRouteFormInner({
           onChange={(e) => setFareTo(e.target.value)}
           placeholder="cth: 3600"
         />
-        <Input
-          id="route-frequency"
-          label="Interval (menit)"
-          type="number"
-          min={1}
-          value={frequencyMinutes}
-          onChange={(e) => setFrequencyMinutes(e.target.value)}
-          placeholder="15"
-        />
       </div>
 
       <div>
         <label
           htmlFor="route-desc"
-          className="text-xs font-medium text-stone-700 mb-1.5 block"
+          className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
         >
           Keterangan rute (opsional)
         </label>
@@ -251,21 +241,29 @@ function TransportRouteFormInner({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Koridor utama, jam layanan, atau catatan integrasi stasiun..."
-          className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 resize-none"
+          className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
         />
       </div>
 
       <RoutePolylineEditorMap stops={stops} onChange={setStops} />
 
-      {fieldError && <p className="text-xs text-error font-medium">{fieldError}</p>}
+      {fieldError && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-pastel-blush px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
+        >
+          {fieldError}
+        </div>
+      )}
 
-      <div className="flex gap-2.5 pt-3 border-t border-stone-200">
-        <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+      <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t-2 border-ink-200">
+        <Button type="button" variant="outline" pill className="flex-1" onClick={onClose}>
           Batal
         </Button>
         <Button
           type="submit"
           variant="primary"
+          pill
           className="flex-1"
           isLoading={mutation.isPending}
         >

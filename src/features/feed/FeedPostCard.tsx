@@ -59,11 +59,11 @@ export function FeedPostCard({
   }
 
   return (
-    <Card padding="md" className="space-y-3.5">
+    <Card padding="md" className="space-y-4 shadow-xs">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <Link to={`/profile/${authorUsername}`} className="flex items-center gap-3 min-w-0 group">
-          <div className="w-10 h-10 rounded-full bg-primary-50 border border-primary-200 text-primary-700 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-full bg-pastel-sky text-pastel-sky-ink font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
             {post.author?.avatar_url ? (
               <img
                 src={post.author.avatar_url}
@@ -77,52 +77,61 @@ export function FeedPostCard({
 
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-semibold text-stone-900 truncate group-hover:text-primary-700 transition-colors">
+              <span className="text-sm font-semibold text-ink-900 truncate group-hover:text-primary-700 transition-colors">
                 {authorName}
               </span>
               {post.author?.is_verified && (
                 <CheckCircle2 size={14} className="text-primary-600 shrink-0" />
               )}
             </div>
-            <p className="text-xs text-stone-500 truncate">
+            <p className="text-xs text-ink-500 truncate">
               @{authorUsername} • {formatRelativeTime(post.created_at)}
-              {post.city ? ` • ${post.city}` : ''}
             </p>
           </div>
         </Link>
 
-        {isOwner && onDeletePost ? (
-          <button
-            type="button"
-            onClick={() => onDeletePost(post.id)}
-            className="text-stone-400 hover:text-error p-1.5 rounded-lg hover:bg-error-bg transition-colors cursor-pointer shrink-0"
-            aria-label="Hapus postingan"
-          >
-            <Trash2 size={15} strokeWidth={1.75} />
-          </button>
-        ) : post.author?.id ? (
-          <FollowButton
-            targetUserId={post.author.id}
-            targetUsername={authorUsername}
-            size="sm"
-          />
-        ) : null}
+        <div className="flex items-center gap-2 shrink-0">
+          {isOwner && onDeletePost ? (
+            <button
+              type="button"
+              onClick={() => onDeletePost(post.id)}
+              className="text-ink-400 hover:text-error p-2 rounded-full hover:bg-pastel-blush transition-colors cursor-pointer shrink-0"
+              aria-label="Hapus postingan"
+            >
+              <Trash2 size={15} strokeWidth={1.85} />
+            </button>
+          ) : post.author?.id ? (
+            <FollowButton
+              targetUserId={post.author.id}
+              targetUsername={authorUsername}
+              size="sm"
+            />
+          ) : null}
+        </div>
       </div>
 
       {/* Caption */}
-      <p className="text-sm text-stone-800 leading-relaxed whitespace-pre-line">
+      <p className="text-[15px] text-ink-800 leading-relaxed whitespace-pre-line">
         {post.content}
       </p>
 
-      {/* Optional POI / City chips */}
-      {post.poi && (
-        <div className="flex flex-wrap gap-2">
-          <Link to={`/explore?poi=${post.poi.id}`}>
-            <Badge variant="accent" className="hover:opacity-90 transition-opacity">
-              <MapPin size={12} strokeWidth={1.75} />
-              <span>{post.poi.name}</span>
+      {/* Optional City / POI chips */}
+      {(post.city || post.poi) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {post.city && (
+            <Badge variant="sky">
+              <MapPin size={11} strokeWidth={1.9} />
+              <span>{post.city}</span>
             </Badge>
-          </Link>
+          )}
+          {post.poi && (
+            <Link to={`/explore?poi=${post.poi.id}`}>
+              <Badge variant="peach" className="hover:opacity-90 transition-opacity">
+                <MapPin size={11} strokeWidth={1.9} />
+                <span>{post.poi.name}</span>
+              </Badge>
+            </Link>
+          )}
         </div>
       )}
 
@@ -130,14 +139,14 @@ export function FeedPostCard({
       {post.image_urls.length > 0 && (
         <Link
           to={`/feed/${post.id}`}
-          className={`grid gap-2 overflow-hidden rounded-xl ${
+          className={`grid gap-2.5 overflow-hidden rounded-2xl ${
             post.image_urls.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
           }`}
         >
           {post.image_urls.slice(0, 4).map((url, idx) => (
             <div
               key={`${post.id}-img-${idx}`}
-              className="aspect-[16/10] bg-stone-100 overflow-hidden rounded-xl border border-stone-200"
+              className="aspect-[16/10] bg-surface-subtle overflow-hidden rounded-2xl border-2 border-ink-200"
             >
               <img
                 src={url}
@@ -156,27 +165,29 @@ export function FeedPostCard({
       {post.itinerary && (
         <Link
           to={`/itinerary/${post.itinerary.id}`}
-          className="flex items-center justify-between gap-3 p-3 rounded-xl bg-primary-50/70 border border-primary-200 hover:bg-primary-50 transition-colors"
+          className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-pastel-sky hover:bg-primary-200 transition-colors group"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-white text-primary-700 border border-primary-200 flex items-center justify-center shrink-0">
-              <Route size={16} strokeWidth={1.75} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-surface-card text-pastel-sky-ink flex items-center justify-center shrink-0">
+              <Route size={16} strokeWidth={1.85} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-primary-800">Rute Perjalanan</p>
-              <p className="text-sm font-semibold text-stone-900 truncate">
+              <p className="text-[11px] font-semibold font-ui-round text-pastel-sky-ink">
+                Rute Perjalanan
+              </p>
+              <p className="text-sm font-semibold text-ink-900 truncate group-hover:text-primary-700 transition-colors">
                 {post.itinerary.title}
               </p>
             </div>
           </div>
-          <span className="text-xs font-semibold text-primary-700 shrink-0">
+          <span className="h-8 px-3 rounded-full bg-surface-card inline-flex items-center text-xs font-semibold font-ui-round text-pastel-sky-ink shrink-0">
             Lihat Rute →
           </span>
         </Link>
       )}
 
       {/* Actions Bar */}
-      <div className="pt-2.5 border-t border-stone-200 flex items-center gap-4 text-xs font-medium text-stone-600">
+      <div className="pt-3 border-t-2 border-ink-200 flex items-center gap-2 text-xs font-medium text-ink-600">
         <LikeButton
           liked={post.is_liked}
           count={post.like_count}
@@ -185,18 +196,18 @@ export function FeedPostCard({
 
         <Link
           to={`/feed/${post.id}`}
-          className="inline-flex items-center gap-1.5 hover:text-primary-700 transition-colors"
+          className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-surface-hover inline-flex items-center gap-1.5 text-xs font-semibold font-ui-round text-ink-700 hover:text-ink-900 transition-colors tabular-nums"
         >
-          <MessageCircle size={16} strokeWidth={1.75} />
+          <MessageCircle size={14} strokeWidth={1.85} />
           <span>{post.comment_count} Komentar</span>
         </Link>
 
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-1.5 hover:text-primary-700 transition-colors cursor-pointer ml-auto"
+          className="h-8 px-3 rounded-full hover:bg-surface-subtle inline-flex items-center gap-1.5 text-xs font-semibold font-ui-round text-ink-500 hover:text-ink-900 transition-colors cursor-pointer ml-auto"
         >
-          <Share2 size={15} strokeWidth={1.75} />
+          <Share2 size={14} strokeWidth={1.85} />
           <span>Bagikan</span>
         </button>
       </div>

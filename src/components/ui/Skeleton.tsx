@@ -1,13 +1,13 @@
 import { Loader2 } from 'lucide-react'
 
-interface SkeletonProps {
+export interface SkeletonProps {
   className?: string
 }
 
 export function Skeleton({ className = '' }: SkeletonProps) {
   return (
     <div
-      className={`bg-stone-200/70 animate-pulse rounded-xl ${className}`}
+      className={`animate-shimmer rounded-2xl ${className}`}
       aria-hidden="true"
     />
   )
@@ -15,8 +15,8 @@ export function Skeleton({ className = '' }: SkeletonProps) {
 
 export function CardSkeleton() {
   return (
-    <div className="bg-surface-card border border-stone-200 rounded-2xl overflow-hidden shadow-xs">
-      <div className="h-40 w-full bg-stone-200/70 animate-pulse" aria-hidden="true" />
+    <div className="bg-surface-card border-2 border-ink-200 rounded-3xl overflow-hidden shadow-xs">
+      <div className="h-40 w-full animate-shimmer" aria-hidden="true" />
       <div className="p-4 space-y-3">
         <Skeleton className="h-5 w-3/4" />
         <Skeleton className="h-4 w-1/2" />
@@ -33,9 +33,9 @@ export function CardSkeleton() {
 export function MapSkeleton() {
   return (
     <div className="w-full h-full min-h-[400px] bg-surface-subtle flex items-center justify-center">
-      <div className="flex flex-col items-center gap-3 text-stone-500">
-        <Loader2 className="h-7 w-7 animate-spin text-primary-600" strokeWidth={2} />
-        <span className="text-sm font-medium">Memuat peta...</span>
+      <div className="bg-surface-card border-2 border-ink-200 shadow-sm rounded-full px-5 py-2.5 flex items-center gap-2.5 text-ink-600">
+        <Loader2 className="h-5 w-5 animate-spin text-primary-600" strokeWidth={2} aria-hidden="true" />
+        <span className="text-sm font-medium font-ui-round">Memuat peta...</span>
       </div>
     </div>
   )

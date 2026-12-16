@@ -13,7 +13,7 @@ import {
   type PriceRange,
 } from '@/types/listing'
 import { CoordinatePickerMap } from '@/components/map/CoordinatePickerMap'
-import { Button, Input, Modal, useToast } from '@/components/ui'
+import { Button, Input, Modal, Select, useToast } from '@/components/ui'
 
 interface ListingFormModalProps {
   isOpen: boolean
@@ -231,26 +231,18 @@ function ListingFormInner({
           placeholder="cth: Homestay Taman Sari"
         />
 
-        <div>
-          <label
-            htmlFor="listing-type"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
-          >
-            Kategori usaha
-          </label>
-          <select
-            id="listing-type"
-            value={type}
-            onChange={(e) => setType(e.target.value as ListingType)}
-            className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 cursor-pointer"
-          >
-            {Object.entries(LISTING_TYPE_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="listing-type"
+          label="Kategori usaha"
+          value={type}
+          onChange={(e) => setType(e.target.value as ListingType)}
+        >
+          {Object.entries(LISTING_TYPE_LABELS).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </Select>
 
         <Input
           id="listing-city"
@@ -261,27 +253,19 @@ function ListingFormInner({
           placeholder="cth: Yogyakarta"
         />
 
-        <div>
-          <label
-            htmlFor="listing-poi-link"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
-          >
-            Tautkan ke Destinasi Terdekat (opsional)
-          </label>
-          <select
-            id="listing-poi-link"
-            value={poiId}
-            onChange={(e) => setPoiId(e.target.value)}
-            className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 cursor-pointer"
-          >
-            <option value="">Tidak ditautkan (gunakan jarak peta)</option>
-            {pois.map((poi) => (
-              <option key={poi.id} value={poi.id}>
-                {poi.name} ({poi.city})
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="listing-poi-link"
+          label="Tautkan ke Destinasi Terdekat (opsional)"
+          value={poiId}
+          onChange={(e) => setPoiId(e.target.value)}
+        >
+          <option value="">Tidak ditautkan (gunakan jarak peta)</option>
+          {pois.map((poi) => (
+            <option key={poi.id} value={poi.id}>
+              {poi.name} ({poi.city})
+            </option>
+          ))}
+        </Select>
       </div>
 
       <Input
@@ -296,7 +280,7 @@ function ListingFormInner({
       <div>
         <label
           htmlFor="listing-desc"
-          className="text-xs font-medium text-stone-700 mb-1.5 block"
+          className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
         >
           Deskripsi layanan
         </label>
@@ -306,31 +290,25 @@ function ListingFormInner({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Jelaskan keunggulan layanan, jam operasional, atau paket yang tersedia..."
-          className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
+          className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
         />
       </div>
 
       {/* Pricing */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div>
-          <label
-            htmlFor="listing-price-range"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
-          >
-            Rentang harga
-          </label>
-          <select
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="sm:col-span-2">
+          <Select
             id="listing-price-range"
+            label="Rentang harga"
             value={priceRange}
             onChange={(e) => setPriceRange(e.target.value as PriceRange)}
-            className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 cursor-pointer"
           >
             {PRICE_RANGE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <Input
@@ -343,26 +321,18 @@ function ListingFormInner({
           placeholder="cth: 150000"
         />
 
-        <div>
-          <label
-            htmlFor="listing-price-unit"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
-          >
-            Satuan harga
-          </label>
-          <select
-            id="listing-price-unit"
-            value={priceUnit}
-            onChange={(e) => setPriceUnit(e.target.value)}
-            className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 cursor-pointer"
-          >
-            {PRICE_UNIT_OPTIONS.map((unit) => (
-              <option key={unit} value={unit}>
-                per {unit}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="listing-price-unit"
+          label="Satuan harga"
+          value={priceUnit}
+          onChange={(e) => setPriceUnit(e.target.value)}
+        >
+          {PRICE_UNIT_OPTIONS.map((unit) => (
+            <option key={unit} value={unit}>
+              per {unit}
+            </option>
+          ))}
+        </Select>
       </div>
 
       {/* Contacts */}
@@ -408,8 +378,10 @@ function ListingFormInner({
 
       {/* Cover Photo */}
       <div className="space-y-2">
-        <span className="text-xs font-medium text-stone-700 block">Foto sampul usaha</span>
-        <div className="flex items-center gap-3">
+        <span className="text-xs font-medium font-ui-round text-ink-700 block">
+          Foto sampul usaha
+        </span>
+        <div className="flex items-center gap-3 flex-wrap">
           <input
             ref={fileInputRef}
             type="file"
@@ -419,8 +391,9 @@ function ListingFormInner({
           />
           <Button
             type="button"
-            variant="outline"
+            variant="pastel"
             size="sm"
+            pill
             isLoading={isUploading}
             leftIcon={<Upload size={14} strokeWidth={1.75} />}
             onClick={() => fileInputRef.current?.click()}
@@ -428,7 +401,7 @@ function ListingFormInner({
             Unggah Foto Usaha
           </Button>
           {coverImageUrl && (
-            <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-stone-200">
+            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-ink-200 shadow-xs">
               <img
                 src={coverImageUrl}
                 alt="Pratinjau usaha"
@@ -437,7 +410,7 @@ function ListingFormInner({
               <button
                 type="button"
                 onClick={() => setCoverImageUrl('')}
-                className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-stone-900/75 text-white flex items-center justify-center cursor-pointer"
+                className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-ink-900/75 text-white flex items-center justify-center cursor-pointer hover:bg-ink-900 transition-colors"
                 aria-label="Hapus foto"
               >
                 <X size={10} />
@@ -449,7 +422,7 @@ function ListingFormInner({
 
       {/* Location Picker */}
       <div className="space-y-2.5 pt-1">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <Input
             id="listing-lat"
             label="Latitude"
@@ -478,15 +451,23 @@ function ListingFormInner({
         />
       </div>
 
-      {fieldError && <p className="text-xs text-error font-medium">{fieldError}</p>}
+      {fieldError && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-pastel-blush px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
+        >
+          {fieldError}
+        </div>
+      )}
 
-      <div className="flex gap-2.5 pt-3 border-t border-stone-200">
-        <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+      <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t-2 border-ink-200">
+        <Button type="button" variant="outline" pill className="flex-1" onClick={onClose}>
           Batal
         </Button>
         <Button
           type="submit"
           variant="primary"
+          pill
           className="flex-1"
           isLoading={mutation.isPending}
         >

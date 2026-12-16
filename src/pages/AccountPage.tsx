@@ -38,10 +38,19 @@ import {
   EmptyState,
   ErrorState,
   Input,
+  Select,
+  Tabs,
+  type TabOption,
   useToast,
 } from '@/components/ui'
 
 type AccountTab = 'profile' | 'saved' | 'role'
+
+const ACCOUNT_TABS: readonly TabOption<AccountTab>[] = [
+  { id: 'profile', label: 'Profil', icon: <User size={15} strokeWidth={1.75} /> },
+  { id: 'saved', label: 'Tersimpan', icon: <Bookmark size={15} strokeWidth={1.75} /> },
+  { id: 'role', label: 'Peran & Ekosistem', icon: <ShieldCheck size={15} strokeWidth={1.75} /> },
+]
 
 export function AccountPage() {
   const { profile, user, refreshProfile } = useAuth()
@@ -202,62 +211,45 @@ export function AccountPage() {
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Pengguna'
   const username = profile?.username || 'pengguna'
 
+  const roleBadgeVariant =
+    profile?.category === 'lc' ? 'sage' : profile?.category === 'lg' ? 'lavender' : 'sky'
+
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-ink-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight">
             Pengaturan Akun
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="text-sm text-ink-500 mt-1">
             Kelola informasi profil, destinasi tersimpan, dan verifikasi peran ekosistem.
           </p>
         </div>
 
         <Link
           to={`/profile/${username}`}
-          className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-semibold text-stone-800 transition-colors self-start sm:self-auto"
+          className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-surface-card hover:bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 text-xs font-semibold font-ui-round text-ink-800 shadow-xs transition-colors self-start sm:self-auto"
         >
           Lihat Profil Publik
         </Link>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {(
-          [
-            { id: 'profile', label: 'Profil & Bio', icon: User },
-            { id: 'saved', label: 'Simpanan Saya', icon: Bookmark },
-            { id: 'role', label: 'Status Peran', icon: ShieldCheck },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon
-          const active = activeTab === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
-                active
-                  ? 'bg-primary-600 text-white border-primary-600'
-                  : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
-              }`}
-            >
-              <Icon size={15} strokeWidth={1.75} />
-              <span>{tab.label}</span>
-            </button>
-          )
-        })}
-      </div>
+      <Tabs
+        tabs={ACCOUNT_TABS}
+        value={activeTab}
+        onChange={setActiveTab}
+        variant="pill"
+        ariaLabel="Menu pengaturan akun"
+      />
 
-      {/* Tab 1: Profil & Bio */}
+      {/* Tab 1: Profil */}
       {activeTab === 'profile' && (
         <Card padding="lg" className="space-y-6">
           {/* Avatar Section */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-stone-200">
-            <div className="w-20 h-20 rounded-full bg-primary-50 border border-primary-200 flex items-center justify-center text-primary-700 text-2xl font-semibold overflow-hidden shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b-2 border-ink-200">
+            <div className="w-20 h-20 rounded-full bg-pastel-sky ring-4 ring-surface-cream flex items-center justify-center text-pastel-sky-ink font-display text-2xl font-bold overflow-hidden shrink-0 shadow-xs">
               {profile?.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -269,10 +261,12 @@ export function AccountPage() {
               )}
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5 min-w-0">
               <div>
-                <h2 className="text-base font-semibold text-stone-900">{displayName}</h2>
-                <p className="text-xs text-stone-500">
+                <h2 className="font-display text-base font-semibold text-ink-900 truncate">
+                  {displayName}
+                </h2>
+                <p className="text-xs text-ink-500 truncate">
                   @{username} • {user?.email}
                 </p>
               </div>
@@ -285,8 +279,9 @@ export function AccountPage() {
               />
               <Button
                 type="button"
-                variant="outline"
+                variant="pastel"
                 size="sm"
+                pill
                 isLoading={isUploadingAvatar}
                 leftIcon={<Camera size={14} strokeWidth={1.75} />}
                 onClick={() => avatarInputRef.current?.click()}
@@ -309,7 +304,7 @@ export function AccountPage() {
         </Card>
       )}
 
-      {/* Tab 2: Simpanan Saya */}
+      {/* Tab 2: Tersimpan */}
       {activeTab === 'saved' && (
         <div className="space-y-6">
           {savedLoading || savedListingsLoading ? (
@@ -334,7 +329,7 @@ export function AccountPage() {
               action={
                 <Link
                   to="/explore"
-                  className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-sm transition-colors"
                 >
                   Eksplorasi Destinasi
                 </Link>
@@ -344,14 +339,23 @@ export function AccountPage() {
             <>
               {savedPOIs.length > 0 && (
                 <section className="space-y-3">
-                  <h2 className="text-sm font-semibold text-stone-800">
-                    Destinasi Tersimpan ({savedPOIs.length})
-                  </h2>
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-display text-base font-semibold text-ink-900">
+                      Destinasi Tersimpan
+                    </h2>
+                    <Badge variant="sky" className="tabular-nums">
+                      {savedPOIs.length}
+                    </Badge>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {savedPOIs.map((poi) => (
-                      <Card key={poi.id} padding="none" className="overflow-hidden flex flex-col">
+                      <Card
+                        key={poi.id}
+                        padding="none"
+                        className="overflow-hidden flex flex-col rounded-3xl"
+                      >
                         <Link to={`/explore?poi=${poi.id}`} className="block group">
-                          <div className="aspect-[16/10] w-full bg-stone-100 overflow-hidden">
+                          <div className="aspect-[16/10] w-full bg-surface-subtle overflow-hidden">
                             <img
                               src={poi.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                               alt={poi.name}
@@ -361,33 +365,37 @@ export function AccountPage() {
                             />
                           </div>
                         </Link>
-                        <div className="p-4 flex items-start justify-between gap-3">
+                        <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <Badge variant="primary" className="mb-1.5">
+                            <Badge variant="sky" className="mb-1.5">
                               {POI_CATEGORY_LABELS[poi.category]}
                             </Badge>
                             <Link
                               to={`/explore?poi=${poi.id}`}
-                              className="block text-sm font-semibold text-stone-900 hover:text-primary-700 truncate"
+                              className="block text-sm font-semibold text-ink-900 hover:text-primary-700 truncate"
                             >
                               {poi.name}
                             </Link>
                             {poi.city && (
-                              <p className="inline-flex items-center gap-1 text-xs text-stone-500 mt-0.5">
+                              <p className="inline-flex items-center gap-1 text-xs text-ink-500 mt-0.5">
                                 <MapPin size={12} strokeWidth={1.75} />
                                 <span>{poi.city}</span>
                               </p>
                             )}
                           </div>
-                          <button
+                          <Button
                             type="button"
-                            onClick={() => unsaveMutation.mutate(poi.id)}
+                            variant="outline"
+                            size="sm"
+                            pill
                             disabled={unsaveMutation.isPending}
-                            className="w-8 h-8 rounded-xl border border-stone-200 hover:bg-error-bg text-stone-400 hover:text-error flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                            onClick={() => unsaveMutation.mutate(poi.id)}
+                            leftIcon={<Trash2 size={13} strokeWidth={1.75} />}
+                            className="shrink-0 hover:bg-pastel-blush hover:border-pastel-blush hover:text-pastel-blush-ink"
                             aria-label={`Hapus ${poi.name} dari simpanan`}
                           >
-                            <Trash2 size={14} strokeWidth={1.75} />
-                          </button>
+                            Hapus
+                          </Button>
                         </div>
                       </Card>
                     ))}
@@ -397,9 +405,14 @@ export function AccountPage() {
 
               {savedListings.length > 0 && (
                 <section className="space-y-3">
-                  <h2 className="text-sm font-semibold text-stone-800">
-                    Usaha Mitra Tersimpan ({savedListings.length})
-                  </h2>
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-display text-base font-semibold text-ink-900">
+                      Usaha Mitra Tersimpan
+                    </h2>
+                    <Badge variant="sage" className="tabular-nums">
+                      {savedListings.length}
+                    </Badge>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {savedListings.map((entry) => {
                       const listing = entry.listing
@@ -408,9 +421,9 @@ export function AccountPage() {
                         <Card
                           key={entry.id}
                           padding="none"
-                          className="overflow-hidden flex flex-col"
+                          className="overflow-hidden flex flex-col rounded-3xl"
                         >
-                          <div className="aspect-[16/10] w-full bg-stone-100 overflow-hidden">
+                          <div className="aspect-[16/10] w-full bg-surface-subtle overflow-hidden">
                             <img
                               src={listing.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                               alt={listing.name}
@@ -419,39 +432,43 @@ export function AccountPage() {
                               className="w-full h-full object-cover"
                             />
                           </div>
-                          <div className="p-4 flex items-start justify-between gap-3">
+                          <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 mb-1.5">
-                                <Badge variant="primary">
+                              <div className="flex items-center flex-wrap gap-1.5 mb-1.5">
+                                <Badge variant="sky">
                                   {LISTING_TYPE_LABELS[listing.type]}
                                 </Badge>
                                 {listing.is_verified && (
-                                  <Badge variant="success">Terverifikasi</Badge>
+                                  <Badge variant="sage">Terverifikasi</Badge>
                                 )}
                               </div>
-                              <p className="text-sm font-semibold text-stone-900 truncate">
+                              <p className="text-sm font-semibold text-ink-900 truncate">
                                 {listing.name}
                               </p>
-                              <p className="inline-flex items-center gap-1 text-xs text-stone-500 mt-0.5">
+                              <p className="inline-flex items-center gap-1 text-xs text-ink-500 mt-0.5">
                                 <MapPin size={12} strokeWidth={1.75} />
                                 <span>{listing.city}</span>
                               </p>
                               {listing.price_from !== null && (
-                                <p className="text-xs font-semibold text-primary-700 mt-1">
+                                <p className="text-xs font-semibold text-primary-700 mt-1 tabular-nums">
                                   Mulai Rp {listing.price_from.toLocaleString('id-ID')}
                                   {listing.price_unit ? ` / ${listing.price_unit}` : ''}
                                 </p>
                               )}
                             </div>
-                            <button
+                            <Button
                               type="button"
-                              onClick={() => unsaveListingMutation.mutate(listing.id)}
+                              variant="outline"
+                              size="sm"
+                              pill
                               disabled={unsaveListingMutation.isPending}
-                              className="w-8 h-8 rounded-xl border border-stone-200 hover:bg-error-bg text-stone-400 hover:text-error flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                              onClick={() => unsaveListingMutation.mutate(listing.id)}
+                              leftIcon={<Trash2 size={13} strokeWidth={1.75} />}
+                              className="shrink-0 hover:bg-pastel-blush hover:border-pastel-blush hover:text-pastel-blush-ink"
                               aria-label={`Hapus ${listing.name} dari simpanan`}
                             >
-                              <Trash2 size={14} strokeWidth={1.75} />
-                            </button>
+                              Hapus
+                            </Button>
                           </div>
                         </Card>
                       )
@@ -464,35 +481,44 @@ export function AccountPage() {
         </div>
       )}
 
-      {/* Tab 3: Status Peran */}
+      {/* Tab 3: Peran & Ekosistem */}
       {activeTab === 'role' && (
         <div className="space-y-6">
-          <Card padding="lg" className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
+          <Card padding="lg" tone="cream" className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-stone-500">Peran Akun Saat Ini</p>
-                <h2 className="text-lg font-semibold text-stone-900 mt-0.5">
+                <p className="text-xs font-medium text-ink-500">Peran Akun Saat Ini</p>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-ink-900 mt-0.5">
                   {USER_CATEGORY_LABELS[profile?.category ?? 'traveler']}
                 </h2>
               </div>
-              <Badge variant={profile?.is_verified ? 'success' : 'primary'}>
-                {profile?.is_verified ? (
-                  <>
-                    <CheckCircle2 size={12} />
-                    <span>Terverifikasi</span>
-                  </>
-                ) : (
-                  <span>Aktif</span>
-                )}
-              </Badge>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant={roleBadgeVariant}>
+                  {profile?.category === 'lc'
+                    ? 'Mitra Lokal'
+                    : profile?.category === 'lg'
+                      ? 'Pemerintah Daerah'
+                      : 'Traveler'}
+                </Badge>
+                <Badge variant={profile?.is_verified ? 'sage' : 'sky'}>
+                  {profile?.is_verified ? (
+                    <>
+                      <CheckCircle2 size={12} />
+                      <span>Terverifikasi</span>
+                    </>
+                  ) : (
+                    <span>Aktif</span>
+                  )}
+                </Badge>
+              </div>
             </div>
 
             {profile?.category === 'lc' && (
               <Link
                 to="/dashboard-lc"
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-primary-50 border border-primary-200 text-primary-800 text-xs font-semibold"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-pastel-sage hover:brightness-[0.97] text-pastel-sage-ink text-xs sm:text-sm font-semibold font-ui-round transition-all"
               >
-                <Store size={14} strokeWidth={1.75} />
+                <Store size={15} strokeWidth={1.75} />
                 <span>Buka Dashboard Mitra Lokal</span>
               </Link>
             )}
@@ -500,9 +526,9 @@ export function AccountPage() {
             {profile?.category === 'lg' && (
               <Link
                 to="/dashboard-lg"
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-primary-50 border border-primary-200 text-primary-800 text-xs font-semibold"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-pastel-lavender hover:brightness-[0.97] text-pastel-lavender-ink text-xs sm:text-sm font-semibold font-ui-round transition-all"
               >
-                <Building2 size={14} strokeWidth={1.75} />
+                <Building2 size={15} strokeWidth={1.75} />
                 <span>Buka Dashboard Pemerintah Daerah</span>
               </Link>
             )}
@@ -510,26 +536,26 @@ export function AccountPage() {
 
           {profile?.category === 'traveler' && (
             hasPendingRequest ? (
-              <Card padding="lg" className="border-warning/30 bg-warning-bg/60 space-y-2">
-                <div className="flex items-center gap-2 text-warning">
+              <Card padding="lg" tone="butter" className="space-y-2">
+                <div className="flex items-center gap-2 text-pastel-butter-ink">
                   <Clock size={18} strokeWidth={1.75} />
-                  <h3 className="text-sm font-semibold text-stone-900">
+                  <h3 className="font-display text-sm font-semibold text-ink-900">
                     Pengajuan Sedang Ditinjau
                   </h3>
                 </div>
-                <p className="text-xs text-stone-600 leading-relaxed">
+                <p className="text-xs text-ink-700 leading-relaxed">
                   Anda sudah memiliki pengajuan peningkatan peran yang sedang menunggu verifikasi
                   oleh tim Pemerintah Daerah / Admin KotaU. Status terbaru akan muncul pada riwayat
                   di bawah.
                 </p>
               </Card>
             ) : (
-              <Card padding="lg" className="space-y-4">
+              <Card padding="lg" className="space-y-5">
                 <div>
-                  <h3 className="text-base font-semibold text-stone-900">
+                  <h3 className="font-display text-base sm:text-lg font-semibold text-ink-900">
                     Ajukan Verifikasi Mitra Lokal / Pemda
                   </h3>
-                  <p className="text-xs text-stone-500 mt-1">
+                  <p className="text-xs text-ink-500 mt-1">
                     Lengkapi data usaha atau instansi untuk ditinjau sebelum peran akun Anda
                     ditingkatkan.
                   </p>
@@ -542,38 +568,52 @@ export function AccountPage() {
                   }}
                   className="space-y-4"
                 >
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
                       type="button"
+                      aria-pressed={requestedCategory === 'lc'}
                       onClick={() => {
                         setRequestedCategory('lc')
                         setRoleFormError(null)
                       }}
-                      className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                      className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                         requestedCategory === 'lc'
-                          ? 'bg-primary-50 border-primary-300 text-primary-900'
-                          : 'bg-white border-stone-200 text-stone-700 hover:bg-stone-50'
+                          ? 'bg-pastel-sage border-pastel-sage text-pastel-sage-ink shadow-xs'
+                          : 'bg-surface-card border-ink-200 hover:border-ink-300 text-ink-700 hover:bg-surface-subtle'
                       }`}
                     >
-                      <Store size={16} className="mb-1 text-primary-600" />
-                      <p className="text-xs font-semibold">Mitra Lokal (LC)</p>
-                      <p className="text-[11px] text-stone-500">Penginapan, kuliner, rental</p>
+                      <Store
+                        size={18}
+                        strokeWidth={1.75}
+                        className={`mb-2 ${
+                          requestedCategory === 'lc' ? 'text-pastel-sage-ink' : 'text-ink-500'
+                        }`}
+                      />
+                      <p className="text-sm font-semibold font-ui-round">Mitra Lokal (LC)</p>
+                      <p className="text-xs opacity-80 mt-0.5">Penginapan, kuliner, rental</p>
                     </button>
                     <button
                       type="button"
+                      aria-pressed={requestedCategory === 'lg'}
                       onClick={() => {
                         setRequestedCategory('lg')
                         setRoleFormError(null)
                       }}
-                      className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                      className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                         requestedCategory === 'lg'
-                          ? 'bg-primary-50 border-primary-300 text-primary-900'
-                          : 'bg-white border-stone-200 text-stone-700 hover:bg-stone-50'
+                          ? 'bg-pastel-lavender border-pastel-lavender text-pastel-lavender-ink shadow-xs'
+                          : 'bg-surface-card border-ink-200 hover:border-ink-300 text-ink-700 hover:bg-surface-subtle'
                       }`}
                     >
-                      <Building2 size={16} className="mb-1 text-primary-600" />
-                      <p className="text-xs font-semibold">Pemda / Dinas (LG)</p>
-                      <p className="text-[11px] text-stone-500">Rute transit & titik resmi</p>
+                      <Building2
+                        size={18}
+                        strokeWidth={1.75}
+                        className={`mb-2 ${
+                          requestedCategory === 'lg' ? 'text-pastel-lavender-ink' : 'text-ink-500'
+                        }`}
+                      />
+                      <p className="text-sm font-semibold font-ui-round">Pemerintah Daerah (LG)</p>
+                      <p className="text-xs opacity-80 mt-0.5">Rute transit &amp; titik resmi</p>
                     </button>
                   </div>
 
@@ -587,26 +627,18 @@ export function AccountPage() {
                         onChange={(e) => setBusinessName(e.target.value)}
                         placeholder="cth: Homestay Taman Sari"
                       />
-                      <div>
-                        <label
-                          htmlFor="role-business-type"
-                          className="text-xs font-medium text-stone-700 mb-1.5 block"
-                        >
-                          Jenis usaha
-                        </label>
-                        <select
-                          id="role-business-type"
-                          value={businessType}
-                          onChange={(e) => setBusinessType(e.target.value as ListingType)}
-                          className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 cursor-pointer"
-                        >
-                          {Object.entries(LISTING_TYPE_LABELS).map(([k, v]) => (
-                            <option key={k} value={k}>
-                              {v}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                      <Select
+                        id="role-business-type"
+                        label="Jenis usaha"
+                        value={businessType}
+                        onChange={(e) => setBusinessType(e.target.value as ListingType)}
+                      >
+                        {Object.entries(LISTING_TYPE_LABELS).map(([k, v]) => (
+                          <option key={k} value={k}>
+                            {v}
+                          </option>
+                        ))}
+                      </Select>
                       <Input
                         id="role-city-lc"
                         label="Kota operasional"
@@ -658,7 +690,7 @@ export function AccountPage() {
                   <div>
                     <label
                       htmlFor="role-notes"
-                      className="text-xs font-medium text-stone-700 mb-1.5 block"
+                      className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
                     >
                       {requestedCategory === 'lc'
                         ? 'Tautan profil usaha atau catatan pendukung (opsional)'
@@ -674,17 +706,23 @@ export function AccountPage() {
                           ? 'Instagram, Google Maps, atau deskripsi singkat usaha...'
                           : 'Jabatan pelapor atau tautan portal resmi instansi...'
                       }
-                      className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 resize-none"
+                      className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
                     />
                   </div>
 
                   {roleFormError && (
-                    <p className="text-xs text-error font-medium">{roleFormError}</p>
+                    <div
+                      role="alert"
+                      className="rounded-2xl bg-pastel-blush px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
+                    >
+                      {roleFormError}
+                    </div>
                   )}
 
                   <Button
                     type="submit"
                     variant="primary"
+                    pill
                     isLoading={roleRequestMutation.isPending}
                   >
                     Kirim Pengajuan Verifikasi
@@ -703,8 +741,10 @@ export function AccountPage() {
               onRetry={() => refetchRoleRequests()}
             />
           ) : roleRequests.length > 0 ? (
-            <Card padding="lg" className="space-y-3">
-              <h3 className="text-sm font-semibold text-stone-900">Riwayat Pengajuan</h3>
+            <Card padding="lg" className="space-y-3.5">
+              <h3 className="font-display text-sm font-semibold text-ink-900">
+                Riwayat Pengajuan
+              </h3>
               <div className="space-y-2.5">
                 {roleRequests.map((req) => {
                   const details = req.details ?? {}
@@ -721,16 +761,16 @@ export function AccountPage() {
                   return (
                     <div
                       key={req.id}
-                      className="p-3.5 rounded-xl bg-surface-subtle border border-stone-200 space-y-2"
+                      className="p-4 rounded-2xl bg-surface-subtle space-y-2"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-stone-900">
+                          <p className="text-sm font-semibold text-ink-900">
                             {req.requested_category === 'lc'
                               ? `Mitra Lokal — ${req.business_name || '-'}`
-                              : `Pemda — ${req.organization || '-'}`}
+                              : `Pemerintah Daerah — ${req.organization || '-'}`}
                           </p>
-                          <p className="text-xs text-stone-500 mt-0.5">
+                          <p className="text-xs text-ink-500 mt-0.5">
                             Diajukan{' '}
                             {new Date(req.created_at).toLocaleDateString('id-ID', {
                               day: 'numeric',
@@ -744,10 +784,10 @@ export function AccountPage() {
                         <Badge
                           variant={
                             req.status === 'approved'
-                              ? 'success'
+                              ? 'sage'
                               : req.status === 'rejected'
-                                ? 'error'
-                                : 'warning'
+                                ? 'blush'
+                                : 'butter'
                           }
                         >
                           {req.status === 'approved'
@@ -759,13 +799,13 @@ export function AccountPage() {
                       </div>
 
                       {reviewNote && (
-                        <p className="text-xs text-stone-700 bg-white rounded-lg border border-stone-200 px-3 py-2">
+                        <p className="text-xs text-ink-700 bg-surface-card rounded-xl border-2 border-ink-200 px-3 py-2">
                           <span className="font-semibold">Catatan peninjau:</span> {reviewNote}
                         </p>
                       )}
 
                       {req.reviewed_at && (
-                        <p className="text-[11px] text-stone-400">
+                        <p className="text-[11px] text-ink-400">
                           Ditinjau{' '}
                           {new Date(req.reviewed_at).toLocaleDateString('id-ID', {
                             day: 'numeric',
@@ -862,7 +902,7 @@ function ProfileSettingsForm({
       <div>
         <label
           htmlFor="acc-bio"
-          className="text-xs font-medium text-stone-700 mb-1.5 block"
+          className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
         >
           Bio singkat
         </label>
@@ -872,7 +912,7 @@ function ProfileSettingsForm({
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           placeholder="Ceritakan sedikit tentang gaya perjalanan Anda..."
-          className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
+          className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
         />
       </div>
 
@@ -880,6 +920,7 @@ function ProfileSettingsForm({
         <Button
           type="submit"
           variant="primary"
+          pill
           isLoading={updateProfileMutation.isPending}
         >
           Simpan Perubahan

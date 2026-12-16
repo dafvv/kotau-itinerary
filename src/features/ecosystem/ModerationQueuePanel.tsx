@@ -17,6 +17,10 @@ import {
   CardSkeleton,
   EmptyState,
   ErrorState,
+  FilterChip,
+  Input,
+  Tabs,
+  type TabOption,
   useToast,
 } from '@/components/ui'
 
@@ -109,41 +113,45 @@ export function ModerationQueuePanel() {
     },
   })
 
+  const unverifiedListingsCount = useMemo(
+    () => allListings.filter((l) => !l.is_verified).length,
+    [allListings]
+  )
+
   const filteredListings = useMemo(() => {
     if (listingFilter === 'unverified') return allListings.filter((l) => !l.is_verified)
     if (listingFilter === 'verified') return allListings.filter((l) => l.is_verified)
     return allListings
   }, [allListings, listingFilter])
 
+  const subTabs: readonly TabOption<ModerationSubTab>[] = [
+    {
+      id: 'roles',
+      label: 'Pengajuan Peran',
+      icon: <ShieldCheck size={14} strokeWidth={1.75} />,
+      badge:
+        roleStatusFilter === 'pending' && roleRequests.length > 0
+          ? roleRequests.length
+          : undefined,
+    },
+    {
+      id: 'listings',
+      label: 'Moderasi Usaha Mitra',
+      icon: <Store size={14} strokeWidth={1.75} />,
+      badge: unverifiedListingsCount > 0 ? unverifiedListingsCount : undefined,
+    },
+  ]
+
   return (
     <div className="space-y-4">
       {/* Sub-tabs */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setSubTab('roles')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-            subTab === 'roles'
-              ? 'bg-primary-600 text-white border-primary-600'
-              : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
-          }`}
-        >
-          <ShieldCheck size={14} strokeWidth={1.75} />
-          <span>Pengajuan Peran</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubTab('listings')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-            subTab === 'listings'
-              ? 'bg-primary-600 text-white border-primary-600'
-              : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
-          }`}
-        >
-          <Store size={14} strokeWidth={1.75} />
-          <span>Moderasi Usaha Mitra</span>
-        </button>
-      </div>
+      <Tabs
+        tabs={subTabs}
+        value={subTab}
+        onChange={setSubTab}
+        variant="pill"
+        ariaLabel="Antrean moderasi"
+      />
 
       {/* Sub-tab 1: Role Requests */}
       {subTab === 'roles' && (
@@ -151,24 +159,20 @@ export function ModerationQueuePanel() {
           <div className="flex items-center gap-1.5 flex-wrap">
             {(
               [
-                { id: 'pending', label: 'Menunggu' },
-                { id: 'approved', label: 'Disetujui' },
-                { id: 'rejected', label: 'Ditolak' },
-                { id: 'all', label: 'Semua' },
+                { id: 'pending', label: 'Menunggu', tone: 'butter' },
+                { id: 'approved', label: 'Disetujui', tone: 'sage' },
+                { id: 'rejected', label: 'Ditolak', tone: 'blush' },
+                { id: 'all', label: 'Semua', tone: 'ink' },
               ] as const
             ).map((pill) => (
-              <button
+              <FilterChip
                 key={pill.id}
-                type="button"
+                active={roleStatusFilter === pill.id}
+                tone={pill.tone}
                 onClick={() => setRoleStatusFilter(pill.id)}
-                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                  roleStatusFilter === pill.id
-                    ? 'bg-primary-50 text-primary-800 border-primary-200 font-semibold'
-                    : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
-                }`}
               >
                 {pill.label}
-              </button>
+              </FilterChip>
             ))}
           </div>
 
@@ -206,19 +210,19 @@ export function ModerationQueuePanel() {
 
                 return (
                   <Card key={req.id} padding="md" className="space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                      <div className="space-y-1 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div className="space-y-1.5 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <Badge variant="primary">
+                          <Badge variant={req.requested_category === 'lc' ? 'sage' : 'lavender'}>
                             {req.requested_category === 'lc' ? 'Mitra Lokal (LC)' : 'Pemda (LG)'}
                           </Badge>
                           <Badge
                             variant={
                               req.status === 'approved'
-                                ? 'success'
+                                ? 'sage'
                                 : req.status === 'rejected'
-                                  ? 'error'
-                                  : 'warning'
+                                  ? 'blush'
+                                  : 'butter'
                             }
                           >
                             {req.status === 'approved'
@@ -229,15 +233,15 @@ export function ModerationQueuePanel() {
                           </Badge>
                         </div>
 
-                        <h3 className="text-base font-semibold text-stone-900">
+                        <h3 className="font-display text-base font-semibold text-ink-900">
                           {req.requested_category === 'lc'
                             ? req.business_name || '-'
                             : req.organization || '-'}
                         </h3>
 
-                        <p className="text-xs text-stone-500">
+                        <p className="text-xs text-ink-500">
                           Pemohon:{' '}
-                          <span className="font-medium text-stone-800">
+                          <span className="font-medium text-ink-800">
                             {req.applicant?.full_name || req.applicant?.username || 'Pengguna'}
                           </span>{' '}
                           {req.applicant?.username ? `(@${req.applicant.username})` : ''} •{' '}
@@ -249,36 +253,41 @@ export function ModerationQueuePanel() {
                         </p>
 
                         {(city || contact || catatan) && (
-                          <div className="text-xs text-stone-600 bg-surface-subtle rounded-xl border border-stone-200 p-2.5 space-y-1 mt-2">
+                          <div className="text-xs text-ink-600 bg-surface-subtle rounded-2xl p-3 space-y-1 mt-2">
                             {city && (
                               <p>
-                                <strong>Kota:</strong> {city}
+                                <strong className="text-ink-800">Kota:</strong> {city}
                               </p>
                             )}
                             {contact && (
                               <p>
-                                <strong>Kontak:</strong> {contact}
+                                <strong className="text-ink-800">Kontak:</strong> {contact}
                               </p>
                             )}
                             {catatan && (
                               <p>
-                                <strong>Catatan:</strong> {catatan}
+                                <strong className="text-ink-800">Catatan:</strong> {catatan}
                               </p>
                             )}
                           </div>
                         )}
 
                         {reviewNote && (
-                          <p className="text-xs text-stone-700 pt-1">
-                            <strong>Catatan tinjauan:</strong> {reviewNote}
+                          <p className="text-xs text-ink-700 pt-1">
+                            <strong className="text-ink-900">Catatan tinjauan:</strong> {reviewNote}
                           </p>
                         )}
                       </div>
 
                       {req.status === 'pending' && (
-                        <div className="sm:w-72 space-y-2 shrink-0">
-                          <input
+                        <div className="sm:w-72 space-y-2.5 shrink-0">
+                          <Input
                             type="text"
+                            aria-label={`Catatan peninjau untuk ${
+                              req.requested_category === 'lc'
+                                ? req.business_name || 'pengajuan'
+                                : req.organization || 'pengajuan'
+                            }`}
                             value={reviewNotes[req.id] ?? ''}
                             onChange={(e) =>
                               setReviewNotes((prev) => ({
@@ -287,13 +296,13 @@ export function ModerationQueuePanel() {
                               }))
                             }
                             placeholder="Catatan peninjau (opsional)..."
-                            className="w-full h-9 rounded-xl bg-white border border-stone-300 px-3 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600"
                           />
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <Button
                               type="button"
                               variant="primary"
                               size="sm"
+                              pill
                               className="flex-1"
                               leftIcon={<CheckCircle2 size={14} strokeWidth={1.75} />}
                               isLoading={reviewMutation.isPending}
@@ -311,7 +320,8 @@ export function ModerationQueuePanel() {
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="flex-1 text-error border-error/30 hover:bg-error-bg"
+                              pill
+                              className="flex-1 text-pastel-blush-ink hover:bg-pastel-blush hover:border-pastel-blush"
                               leftIcon={<XCircle size={14} strokeWidth={1.75} />}
                               isLoading={reviewMutation.isPending}
                               onClick={() =>
@@ -342,23 +352,19 @@ export function ModerationQueuePanel() {
           <div className="flex items-center gap-1.5 flex-wrap">
             {(
               [
-                { id: 'unverified', label: 'Menunggu Verifikasi' },
-                { id: 'verified', label: 'Terverifikasi' },
-                { id: 'all', label: 'Semua' },
+                { id: 'unverified', label: 'Menunggu Verifikasi', tone: 'butter' },
+                { id: 'verified', label: 'Terverifikasi', tone: 'sage' },
+                { id: 'all', label: 'Semua', tone: 'ink' },
               ] as const
             ).map((pill) => (
-              <button
+              <FilterChip
                 key={pill.id}
-                type="button"
+                active={listingFilter === pill.id}
+                tone={pill.tone}
                 onClick={() => setListingFilter(pill.id)}
-                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                  listingFilter === pill.id
-                    ? 'bg-primary-50 text-primary-800 border-primary-200 font-semibold'
-                    : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
-                }`}
               >
                 {pill.label}
-              </button>
+              </FilterChip>
             ))}
           </div>
 
@@ -388,7 +394,7 @@ export function ModerationQueuePanel() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="w-16 h-16 rounded-xl bg-stone-100 overflow-hidden shrink-0">
+                    <div className="w-16 h-16 rounded-2xl bg-surface-subtle overflow-hidden shrink-0 border-2 border-ink-200">
                       <img
                         src={listing.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                         alt={listing.name}
@@ -399,29 +405,30 @@ export function ModerationQueuePanel() {
                     </div>
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <Badge variant="primary">{LISTING_TYPE_LABELS[listing.type]}</Badge>
-                        <Badge variant={listing.is_verified ? 'success' : 'warning'}>
+                        <Badge variant="sky">{LISTING_TYPE_LABELS[listing.type]}</Badge>
+                        <Badge variant={listing.is_verified ? 'sage' : 'butter'}>
                           {listing.is_verified ? 'Terverifikasi' : 'Belum Verifikasi'}
                         </Badge>
                         {!listing.is_active && <Badge variant="default">Non-aktif</Badge>}
                       </div>
-                      <h3 className="text-sm font-semibold text-stone-900 truncate">
+                      <h3 className="font-display text-sm font-semibold text-ink-900 truncate">
                         {listing.name}
                       </h3>
-                      <p className="inline-flex items-center gap-1 text-xs text-stone-500">
-                        <MapPin size={12} strokeWidth={1.75} />
-                        <span>
+                      <p className="inline-flex items-center gap-1 text-xs text-ink-500">
+                        <MapPin size={12} strokeWidth={1.75} className="shrink-0" />
+                        <span className="truncate">
                           {listing.address}, {listing.city}
                         </span>
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center flex-wrap gap-2 shrink-0">
                     <Button
                       type="button"
                       variant={listing.is_verified ? 'outline' : 'primary'}
                       size="sm"
+                      pill
                       isLoading={verifyListingMutation.isPending}
                       leftIcon={<CheckCircle2 size={14} strokeWidth={1.75} />}
                       onClick={() =>
@@ -435,8 +442,9 @@ export function ModerationQueuePanel() {
                     </Button>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="pastel"
                       size="sm"
+                      pill
                       isLoading={toggleListingMutation.isPending}
                       leftIcon={
                         listing.is_active ? (

@@ -36,14 +36,18 @@ export function LikeButton({
       type="button"
       onClick={handleClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 ${
-        liked ? 'text-accent-600 font-semibold' : 'hover:text-accent-600'
+      aria-pressed={liked}
+      className={`h-8 px-3 rounded-full text-xs font-semibold font-ui-round inline-flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-60 tabular-nums ${
+        liked
+          ? 'bg-pastel-blush text-pastel-blush-ink'
+          : 'bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-pastel-blush-ink'
       }`}
     >
       <Heart
-        size={16}
-        strokeWidth={1.75}
-        className={liked ? 'fill-accent-500 text-accent-500' : ''}
+        size={14}
+        strokeWidth={1.9}
+        className={liked ? 'fill-current' : ''}
+        aria-hidden="true"
       />
       <span>{count} Suka</span>
     </button>

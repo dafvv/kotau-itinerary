@@ -8,6 +8,12 @@ export type BadgeVariant =
   | 'warning'
   | 'error'
   | 'info'
+  | 'sky'
+  | 'butter'
+  | 'sage'
+  | 'blush'
+  | 'lavender'
+  | 'peach'
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant
@@ -15,13 +21,19 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const BADGE_VARIANTS: Record<BadgeVariant, string> = {
-  default: 'bg-stone-100 text-stone-700 border-stone-200',
-  primary: 'bg-primary-50 text-primary-900 border-primary-200',
-  accent: 'bg-accent-50 text-accent-700 border-accent-200',
-  success: 'bg-success-bg text-success border-success/20',
-  warning: 'bg-warning-bg text-warning border-warning/20',
-  error: 'bg-error-bg text-error border-error/20',
-  info: 'bg-info-bg text-info border-info/20',
+  default: 'bg-surface-subtle text-ink-800',
+  primary: 'bg-pastel-sky text-pastel-sky-ink',
+  accent: 'bg-pastel-blush text-pastel-blush-ink',
+  success: 'bg-pastel-sage text-pastel-sage-ink',
+  warning: 'bg-pastel-butter text-pastel-butter-ink',
+  error: 'bg-pastel-blush text-pastel-blush-ink',
+  info: 'bg-pastel-sky text-pastel-sky-ink',
+  sky: 'bg-pastel-sky text-pastel-sky-ink',
+  butter: 'bg-pastel-butter text-pastel-butter-ink',
+  sage: 'bg-pastel-sage text-pastel-sage-ink',
+  blush: 'bg-pastel-blush text-pastel-blush-ink',
+  lavender: 'bg-pastel-lavender text-pastel-lavender-ink',
+  peach: 'bg-pastel-peach text-pastel-peach-ink',
 }
 
 export function Badge({
@@ -32,7 +44,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${BADGE_VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border-0 px-2.5 py-0.5 text-xs font-medium font-ui-round ${BADGE_VARIANTS[variant]} ${className}`}
       {...props}
     >
       {children}

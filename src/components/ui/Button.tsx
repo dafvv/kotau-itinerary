@@ -5,6 +5,8 @@ export type ButtonVariant =
   | 'primary'
   | 'secondary'
   | 'accent'
+  | 'ink'
+  | 'pastel'
   | 'outline'
   | 'ghost'
   | 'destructive'
@@ -37,25 +39,27 @@ export function Button({
   const isDisabled = disabled || isLoading
 
   const base =
-    'inline-flex items-center justify-center gap-2 font-sans font-semibold ' +
-    'cursor-pointer select-none transition-all duration-150 ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600/30 focus-visible:ring-offset-2 ' +
+    'inline-flex items-center justify-center gap-2 font-sans font-ui-round font-semibold ' +
+    'cursor-pointer select-none transition-all duration-150 active:scale-[0.98] ' +
+    'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20 ' +
     'disabled:opacity-50 disabled:pointer-events-none ' +
-    (pill ? 'rounded-full' : 'rounded-xl')
+    (pill ? 'rounded-full' : 'rounded-2xl')
 
   const sizes: Record<ButtonSize, string> = {
     sm: 'h-9 px-3.5 text-xs',
-    md: 'h-10 px-4 text-sm',
-    lg: 'h-11 px-5 text-sm',
+    md: 'h-10 px-4.5 text-sm',
+    lg: 'h-11.5 px-6 text-sm',
   }
 
   const variants: Record<ButtonVariant, string> = {
-    primary: 'bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white shadow-xs',
-    secondary: 'bg-primary-50 hover:bg-primary-100 text-primary-900 border border-primary-200',
-    accent: 'bg-accent-500 hover:bg-accent-600 active:bg-accent-700 text-white shadow-xs',
-    outline: 'bg-white hover:bg-stone-100 text-stone-900 border border-stone-300 shadow-xs',
-    ghost: 'bg-transparent hover:bg-stone-100 text-stone-700',
-    destructive: 'bg-error hover:opacity-90 text-white shadow-xs',
+    primary: 'bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white shadow-sm',
+    secondary: 'bg-pastel-sky hover:bg-primary-200 text-pastel-sky-ink',
+    accent: 'bg-accent-500 hover:bg-accent-600 active:bg-accent-700 text-white shadow-sm',
+    ink: 'bg-ink-900 hover:bg-ink-800 text-white shadow-sm',
+    pastel: 'bg-surface-subtle hover:bg-surface-hover text-ink-900',
+    outline: 'bg-surface-card hover:bg-surface-subtle text-ink-900 border-2 border-ink-200 hover:border-ink-300 shadow-xs',
+    ghost: 'bg-transparent hover:bg-surface-subtle text-ink-700 hover:text-ink-900',
+    destructive: 'bg-error hover:opacity-92 text-white shadow-sm',
   }
 
   return (

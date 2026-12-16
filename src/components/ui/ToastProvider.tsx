@@ -5,10 +5,10 @@ import { ToastContext, type ToastApi, type ToastItem, type ToastVariant } from '
 const TOAST_DURATION_MS = 4000
 
 const VARIANT_STYLES: Record<ToastVariant, string> = {
-  success: 'bg-success-bg text-success border-success/25',
-  error: 'bg-error-bg text-error border-error/25',
-  warning: 'bg-warning-bg text-warning border-warning/25',
-  info: 'bg-info-bg text-info border-info/25',
+  success: 'bg-pastel-sage text-pastel-sage-ink',
+  error: 'bg-pastel-blush text-pastel-blush-ink',
+  warning: 'bg-pastel-butter text-pastel-butter-ink',
+  info: 'bg-pastel-sky text-pastel-sky-ink',
 }
 
 const VARIANT_ICONS: Record<ToastVariant, typeof Info> = {
@@ -65,11 +65,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
 
-      {/* Toast stack: top-center on mobile, bottom-right on desktop */}
+      {/* Toast stack: top-center on mobile with safe-area offset, bottom-right on desktop */}
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="fixed z-60 pointer-events-none top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm md:top-auto md:left-auto md:translate-x-0 md:bottom-6 md:right-6 flex flex-col gap-2"
+        className="fixed z-[1100] pointer-events-none top-[calc(1rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm md:top-auto md:left-auto md:translate-x-0 md:bottom-6 md:right-6 flex flex-col gap-2"
       >
         {toasts.map((item) => {
           const Icon = VARIANT_ICONS[item.variant]
@@ -77,17 +77,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg animate-fade-in ${VARIANT_STYLES[item.variant]}`}
+              className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border-0 px-4 py-3 text-sm font-medium font-ui-round shadow-float animate-fade-in ${VARIANT_STYLES[item.variant]}`}
             >
-              <Icon size={18} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />
+              <Icon size={18} strokeWidth={1.9} className="shrink-0 mt-0.5" aria-hidden="true" />
               <p className="flex-1 leading-snug">{item.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="shrink-0 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+                className="shrink-0 w-6 h-6 -mr-1 -mt-0.5 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-ink-900/5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30"
                 aria-label="Tutup notifikasi"
               >
-                <X size={16} strokeWidth={1.75} />
+                <X size={15} strokeWidth={1.9} />
               </button>
             </div>
           )

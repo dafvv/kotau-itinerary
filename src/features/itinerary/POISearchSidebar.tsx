@@ -7,7 +7,16 @@ import type { POICategory, POIMarker } from '@/types/poi'
 import { POI_CATEGORY_LABELS } from '@/types/poi'
 import { useDebounce } from '@/hooks/useDebounce'
 import { handleImageError } from '@/lib/imageFallback'
-import { Badge, CardSkeleton, EmptyState, ErrorState, Modal, useToast } from '@/components/ui'
+import {
+  Badge,
+  CardSkeleton,
+  EmptyState,
+  ErrorState,
+  FilterChip,
+  Input,
+  Modal,
+  useToast,
+} from '@/components/ui'
 
 interface POISearchSidebarProps {
   isOpen: boolean
@@ -89,44 +98,36 @@ export function POISearchSidebar({
     >
       <div className="space-y-3.5">
         {/* Search Input */}
-        <div className="flex items-center h-10 rounded-xl bg-white border border-stone-300 px-3 focus-within:border-primary-600 focus-within:ring-2 focus-within:ring-primary-600/15">
-          <Search size={16} strokeWidth={1.75} className="text-stone-400 mr-2 shrink-0" />
-          <input
-            type="search"
-            placeholder="Cari destinasi, kuliner..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-transparent text-sm text-stone-900 placeholder:text-stone-400 outline-none"
-            autoFocus
-          />
-        </div>
+        <Input
+          type="search"
+          placeholder="Cari destinasi, kuliner..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          leftAddon={<Search size={16} strokeWidth={1.85} />}
+          aria-label="Cari tempat untuk ditambahkan"
+          autoFocus
+        />
 
-        {/* Category Filter Pills */}
+        {/* Category Filter Chips */}
         <div className="flex gap-1.5 overflow-x-auto pb-1">
-          <button
-            type="button"
+          <FilterChip
+            active={!selectedCategory}
+            tone="ink"
             onClick={() => setSelectedCategory(null)}
-            className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-              !selectedCategory
-                ? 'bg-primary-600 text-white border-primary-600'
-                : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
-            }`}
+            className="shrink-0"
           >
             Semua
-          </button>
+          </FilterChip>
           {CATEGORIES.map((cat) => (
-            <button
+            <FilterChip
               key={cat}
-              type="button"
+              active={selectedCategory === cat}
+              tone="sky"
               onClick={() => setSelectedCategory(cat === selectedCategory ? null : cat)}
-              className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                selectedCategory === cat
-                  ? 'bg-primary-600 text-white border-primary-600'
-                  : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
-              }`}
+              className="shrink-0"
             >
               {POI_CATEGORY_LABELS[cat]}
-            </button>
+            </FilterChip>
           ))}
         </div>
 
@@ -155,7 +156,7 @@ export function POISearchSidebar({
                 <div
                   key={poi.id}
                   onClick={() => onSelectPOI(poi)}
-                  className="bg-surface border border-stone-200 hover:border-primary-300 rounded-xl p-2.5 transition-colors flex items-center gap-3 cursor-pointer group"
+                  className="bg-surface-cream border-2 border-ink-200 hover:border-ink-300 hover:bg-surface-card rounded-2xl p-2.5 transition-colors flex items-center gap-3 cursor-pointer group"
                 >
                   {poi.cover_image_url ? (
                     <img
@@ -163,10 +164,10 @@ export function POISearchSidebar({
                       alt={poi.name}
                       referrerPolicy="no-referrer"
                       onError={handleImageError}
-                      className="w-14 h-14 object-cover rounded-lg shrink-0"
+                      className="w-14 h-14 object-cover rounded-xl shrink-0"
                     />
                   ) : (
-                    <div className="w-14 h-14 bg-stone-100 rounded-lg flex items-center justify-center shrink-0 text-stone-400">
+                    <div className="w-14 h-14 bg-surface-subtle rounded-xl flex items-center justify-center shrink-0 text-ink-400">
                       <ImageIcon size={20} strokeWidth={1.75} />
                     </div>
                   )}
@@ -177,17 +178,17 @@ export function POISearchSidebar({
                         {POI_CATEGORY_LABELS[poi.category]}
                       </Badge>
                       {poi.rating !== null && (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-stone-700">
-                          <Star size={12} className="text-accent-500 fill-accent-500" />
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-700 tabular-nums">
+                          <Star size={12} className="text-warning fill-warning" />
                           {poi.rating.toFixed(1)}
                         </span>
                       )}
                     </div>
-                    <h4 className="text-sm font-semibold text-stone-900 truncate group-hover:text-primary-700">
+                    <h4 className="font-display text-sm font-semibold text-ink-900 truncate group-hover:text-primary-700">
                       {poi.name}
                     </h4>
                     {poi.city && (
-                      <p className="text-xs text-stone-500 truncate">{poi.city}</p>
+                      <p className="text-xs text-ink-500 truncate">{poi.city}</p>
                     )}
                   </div>
 
@@ -197,19 +198,19 @@ export function POISearchSidebar({
                       e.stopPropagation()
                       onSelectPOI(poi)
                     }}
-                    className="w-8 h-8 rounded-full bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white border border-primary-200 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-pastel-sky hover:bg-primary-600 text-pastel-sky-ink hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                     aria-label={`Tambahkan ${poi.name}`}
                   >
-                    <Plus size={16} strokeWidth={2} />
+                    <Plus size={16} strokeWidth={2.2} />
                   </button>
                 </div>
               ))}
 
               {(dedupedPhoton.length > 0 || isPhotonSearching) && (
-                <div className="pt-2 border-t border-stone-200 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-medium text-stone-500">
-                    <span className="inline-flex items-center gap-1">
-                      <Globe size={12} className="text-primary-600" />
+                <div className="pt-2.5 border-t-2 border-ink-200 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-medium text-ink-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Globe size={13} className="text-primary-600" aria-hidden="true" />
                       <span>Peta Global (OpenStreetMap)</span>
                     </span>
                     {isPhotonSearching && <span>Mencari...</span>}
@@ -222,21 +223,21 @@ export function POISearchSidebar({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleSelectPhoton(candidate)}
-                        className="w-full text-left bg-surface border border-stone-200 hover:border-primary-300 rounded-xl p-2.5 transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60"
+                        className="w-full text-left bg-surface-cream border-2 border-ink-200 hover:border-ink-300 hover:bg-surface-card rounded-2xl p-2.5 transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60"
                       >
                         <div className="min-w-0">
-                          <h4 className="text-sm font-semibold text-stone-900 truncate">
+                          <h4 className="font-display text-sm font-semibold text-ink-900 truncate">
                             {candidate.name}
                           </h4>
-                          <p className="text-xs text-stone-500 truncate">
+                          <p className="text-xs text-ink-500 truncate">
                             {candidate.address || candidate.city}
                           </p>
                         </div>
-                        <span className="w-8 h-8 rounded-full bg-primary-50 text-primary-700 border border-primary-200 flex items-center justify-center shrink-0">
+                        <span className="w-8 h-8 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center shrink-0">
                           {isBusy ? (
                             <Loader2 size={14} className="animate-spin" />
                           ) : (
-                            <Plus size={16} strokeWidth={2} />
+                            <Plus size={16} strokeWidth={2.2} />
                           )}
                         </span>
                       </button>

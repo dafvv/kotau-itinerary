@@ -78,7 +78,7 @@ export function PostDetailPage() {
           action={
             <Link
               to="/feed"
-              className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-xs transition-colors"
             >
               Kembali ke Komunitas
             </Link>
@@ -89,12 +89,12 @@ export function PostDetailPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
       <Link
         to="/feed"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm font-medium font-ui-round text-ink-600 hover:text-ink-900 transition-colors"
       >
-        <ArrowLeft size={16} strokeWidth={1.75} />
+        <ArrowLeft size={16} strokeWidth={1.85} />
         <span>Kembali ke Feed</span>
       </Link>
 

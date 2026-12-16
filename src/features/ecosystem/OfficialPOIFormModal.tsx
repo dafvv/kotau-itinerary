@@ -6,7 +6,7 @@ import { uploadImageToSupabase } from '@/lib/api/storage'
 import { parsePostGISPoint, toPostGISPoint } from '@/types/geo'
 import { POI_CATEGORY_LABELS, type POICategory, type POIMarker } from '@/types/poi'
 import { CoordinatePickerMap } from '@/components/map/CoordinatePickerMap'
-import { Button, Input, Modal, useToast } from '@/components/ui'
+import { Button, Input, Modal, Select, useToast } from '@/components/ui'
 
 interface OfficialPOIFormModalProps {
   isOpen: boolean
@@ -76,9 +76,11 @@ function OfficialPOIFormInner({
   const [lat, setLat] = useState(initialPoint.lat.toFixed(6))
   const [lng, setLng] = useState(initialPoint.lng.toFixed(6))
   const [isUploading, setIsUploading] = useState(false)
+  const [fieldError, setFieldError] = useState<string | null>(null)
 
   const mutation = useMutation({
     mutationFn: async () => {
+      setFieldError(null)
       const parsedLat = Number.parseFloat(lat)
       const parsedLng = Number.parseFloat(lng)
       if (!Number.isFinite(parsedLat) || parsedLat < -90 || parsedLat > 90) {
@@ -131,7 +133,9 @@ function OfficialPOIFormInner({
       onClose()
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan landmark.')
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan landmark.'
+      setFieldError(msg)
+      toast.error(msg)
     },
   })
 
@@ -176,26 +180,18 @@ function OfficialPOIFormInner({
           onChange={(e) => setName(e.target.value)}
           placeholder="cth: Museum Sonobudoyo"
         />
-        <div>
-          <label
-            htmlFor="lg-poi-category"
-            className="text-xs font-medium text-stone-700 mb-1.5 block"
-          >
-            Kategori
-          </label>
-          <select
-            id="lg-poi-category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value as POICategory)}
-            className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 cursor-pointer"
-          >
-            {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {POI_CATEGORY_LABELS[cat]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="lg-poi-category"
+          label="Kategori"
+          value={category}
+          onChange={(e) => setCategory(e.target.value as POICategory)}
+        >
+          {CATEGORIES.map((cat) => (
+            <option key={cat} value={cat}>
+              {POI_CATEGORY_LABELS[cat]}
+            </option>
+          ))}
+        </Select>
         <Input
           id="lg-poi-city"
           label="Kota"
@@ -228,9 +224,12 @@ function OfficialPOIFormInner({
       <div>
         <label
           htmlFor="lg-poi-desc"
-          className="text-xs font-medium text-stone-700 mb-1.5 block"
+          className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
         >
           Deskripsi resmi
+          <span className="ml-1 text-error" aria-hidden="true">
+            *
+          </span>
         </label>
         <textarea
           id="lg-poi-desc"
@@ -239,14 +238,16 @@ function OfficialPOIFormInner({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Informasi sejarah, jam buka, atau daya tarik resmi..."
-          className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 resize-none"
+          className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
         />
       </div>
 
       {/* Photo */}
       <div className="space-y-2">
-        <span className="text-xs font-medium text-stone-700 block">Foto sampul landmark</span>
-        <div className="flex items-center gap-3">
+        <span className="text-xs font-medium font-ui-round text-ink-700 block">
+          Foto sampul landmark
+        </span>
+        <div className="flex items-center gap-3 flex-wrap">
           <input
             ref={fileInputRef}
             type="file"
@@ -256,8 +257,9 @@ function OfficialPOIFormInner({
           />
           <Button
             type="button"
-            variant="outline"
+            variant="pastel"
             size="sm"
+            pill
             isLoading={isUploading}
             leftIcon={<Upload size={14} strokeWidth={1.75} />}
             onClick={() => fileInputRef.current?.click()}
@@ -265,7 +267,7 @@ function OfficialPOIFormInner({
             Unggah Foto POI
           </Button>
           {coverImageUrl && (
-            <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-stone-200">
+            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-ink-200 shadow-xs">
               <img
                 src={coverImageUrl}
                 alt="Pratinjau landmark"
@@ -274,7 +276,7 @@ function OfficialPOIFormInner({
               <button
                 type="button"
                 onClick={() => setCoverImageUrl('')}
-                className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-stone-900/75 text-white flex items-center justify-center cursor-pointer"
+                className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-ink-900/75 text-white flex items-center justify-center cursor-pointer hover:bg-ink-900 transition-colors"
                 aria-label="Hapus foto"
               >
                 <X size={10} />
@@ -286,7 +288,7 @@ function OfficialPOIFormInner({
 
       {/* Coordinates */}
       <div className="space-y-2.5">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <Input
             id="lg-poi-lat"
             label="Latitude"
@@ -315,13 +317,23 @@ function OfficialPOIFormInner({
         />
       </div>
 
-      <div className="flex gap-2.5 pt-3 border-t border-stone-200">
-        <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+      {fieldError && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-pastel-blush px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
+        >
+          {fieldError}
+        </div>
+      )}
+
+      <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t-2 border-ink-200">
+        <Button type="button" variant="outline" pill className="flex-1" onClick={onClose}>
           Batal
         </Button>
         <Button
           type="submit"
           variant="primary"
+          pill
           className="flex-1"
           isLoading={mutation.isPending}
           disabled={!name.trim() || !city.trim() || !description.trim()}

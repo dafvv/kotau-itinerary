@@ -43,14 +43,14 @@ export const POI_CATEGORY_ICONS: Record<POICategory, string> = {
 
 /** Source-of-truth color per category — used for map markers */
 export const POI_CATEGORY_COLORS: Record<POICategory, string> = {
-  destination:   '#0F6B5B',
-  culinary:      '#C85A32',
-  accommodation: '#3B5B8C',
-  transport:     '#57534B',
-  activity:      '#B4690E',
-  shopping:      '#8E4A6B',
-  rental:        '#2A7B6F',
-  other:         '#787268',
+  destination:   '#2B6CC4',
+  culinary:      '#D15646',
+  accommodation: '#6B52AE',
+  transport:     '#4C5B75',
+  activity:      '#C28212',
+  shopping:      '#B8517B',
+  rental:        '#23825B',
+  other:         '#63728C',
 }
 
 /** A Point of Interest — maps to public.pois table */

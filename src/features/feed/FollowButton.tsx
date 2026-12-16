@@ -64,10 +64,11 @@ export function FollowButton({
         type="button"
         onClick={handleClick}
         disabled={followMutation.isPending}
-        className={`h-7 px-2.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 shrink-0 ${
+        aria-pressed={isFollowing}
+        className={`h-8 px-3.5 rounded-full text-xs font-semibold font-ui-round transition-all duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-60 shrink-0 ${
           isFollowing
-            ? 'bg-surface-subtle border-stone-200 text-stone-700 hover:bg-stone-200/70'
-            : 'bg-primary-50 border-primary-200 text-primary-700 hover:bg-primary-100'
+            ? 'bg-surface-subtle text-ink-800 hover:bg-surface-hover'
+            : 'bg-pastel-sky text-pastel-sky-ink hover:bg-primary-200'
         }`}
       >
         {isFollowing ? 'Mengikuti' : 'Ikuti'}
@@ -77,6 +78,7 @@ export function FollowButton({
 
   return (
     <Button
+      pill
       variant={isFollowing ? 'outline' : 'primary'}
       isLoading={followMutation.isPending}
       onClick={handleClick}

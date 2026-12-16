@@ -1,15 +1,38 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
+export type CardTone =
+  | 'default'
+  | 'cream'
+  | 'sky'
+  | 'butter'
+  | 'sage'
+  | 'blush'
+  | 'lavender'
+  | 'peach'
+
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
   hoverable?: boolean
   padding?: 'none' | 'sm' | 'md' | 'lg'
+  tone?: CardTone
+}
+
+const TONE_CLASSES: Record<CardTone, string> = {
+  default: 'bg-surface-card border-2 border-ink-200',
+  cream: 'bg-surface-cream border-2 border-ink-200',
+  sky: 'bg-pastel-sky border-0',
+  butter: 'bg-pastel-butter border-0',
+  sage: 'bg-pastel-sage border-0',
+  blush: 'bg-pastel-blush border-0',
+  lavender: 'bg-pastel-lavender border-0',
+  peach: 'bg-pastel-peach border-0',
 }
 
 export function Card({
   children,
   hoverable = false,
   padding = 'md',
+  tone = 'default',
   className = '',
   ...props
 }: CardProps) {
@@ -20,12 +43,21 @@ export function Card({
     lg: 'p-6',
   }
 
+  const isLightOutlined = tone === 'default' || tone === 'cream'
+
   return (
     <div
       className={`
-        bg-surface-card border border-stone-200 rounded-2xl shadow-sm
+        rounded-3xl shadow-sm
+        ${TONE_CLASSES[tone]}
         ${paddingClasses[padding]}
-        ${hoverable ? 'hover:shadow-md hover:border-stone-300 transition-all duration-200' : ''}
+        ${
+          hoverable
+            ? `hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 ${
+                isLightOutlined ? 'hover:border-ink-300' : ''
+              }`
+            : ''
+        }
         ${className}
       `}
       {...props}
@@ -35,7 +67,7 @@ export function Card({
   )
 }
 
-interface CardHeaderProps {
+export interface CardHeaderProps {
   eyebrow?: string
   title: string
   subtitle?: string
@@ -44,16 +76,16 @@ interface CardHeaderProps {
 
 export function CardHeader({ eyebrow, title, subtitle, action }: CardHeaderProps) {
   return (
-    <div className="flex items-start justify-between gap-4 mb-4 pb-3 border-b border-stone-200">
+    <div className="flex items-start justify-between gap-4 mb-4 pb-3 border-b-2 border-ink-200">
       <div>
         {eyebrow && (
-          <span className="inline-block bg-primary-50 text-primary-900 border border-primary-200 rounded-full px-2.5 py-0.5 text-xs font-medium mb-1.5">
+          <span className="inline-block bg-pastel-sky text-pastel-sky-ink rounded-full px-2.5 py-0.5 text-xs font-medium font-ui-round mb-1.5">
             {eyebrow}
           </span>
         )}
-        <h3 className="text-lg font-semibold text-stone-900 leading-snug">{title}</h3>
+        <h3 className="font-display text-lg font-semibold text-ink-900 leading-snug">{title}</h3>
         {subtitle && (
-          <p className="text-xs text-stone-500 mt-0.5">{subtitle}</p>
+          <p className="text-xs text-ink-500 mt-0.5">{subtitle}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

@@ -94,18 +94,18 @@ function LegacyDashboardRedirect() {
 function NotFoundPage() {
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
-      <div className="w-12 h-12 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center mb-4">
-        <Compass size={22} strokeWidth={1.75} />
+      <div className="w-16 h-16 rounded-3xl bg-pastel-sky text-primary-600 flex items-center justify-center mb-5 shadow-xs">
+        <Compass size={28} strokeWidth={1.75} aria-hidden="true" />
       </div>
-      <h1 className="font-display text-3xl font-semibold text-stone-900">
+      <h1 className="font-display text-3xl font-bold text-ink-900 tracking-tight">
         Halaman tidak ditemukan
       </h1>
-      <p className="text-sm text-stone-500 mt-2 mb-6 max-w-sm">
+      <p className="text-sm text-ink-500 mt-2 mb-6 max-w-sm leading-relaxed">
         Maaf, halaman yang kamu cari tidak tersedia atau telah dipindahkan.
       </p>
       <Link
         to="/"
-        className="inline-flex items-center justify-center h-10 px-5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-xs transition-colors"
+        className="inline-flex items-center justify-center h-10 px-6 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-xs transition-colors"
       >
         Kembali ke Beranda
       </Link>
@@ -116,18 +116,20 @@ function NotFoundPage() {
 function RootErrorBoundary() {
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 bg-surface">
-      <div className="max-w-md w-full p-6 bg-surface-card border border-stone-200 rounded-2xl shadow-sm space-y-4">
-        <div className="w-12 h-12 rounded-full bg-error-bg text-error flex items-center justify-center mx-auto">
-          <AlertTriangle size={22} strokeWidth={1.75} />
+      <div className="max-w-md w-full p-7 bg-surface-card border-2 border-ink-200 rounded-3xl shadow-sm space-y-4">
+        <div className="w-14 h-14 rounded-3xl bg-pastel-blush text-pastel-blush-ink flex items-center justify-center mx-auto">
+          <AlertTriangle size={24} strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <h1 className="text-xl font-bold text-stone-900">Terjadi kesalahan aplikasi</h1>
-        <p className="text-sm text-stone-600 leading-relaxed">
+        <h1 className="font-display text-xl font-bold text-ink-900">
+          Terjadi kesalahan aplikasi
+        </h1>
+        <p className="text-sm text-ink-600 leading-relaxed">
           Maaf, terjadi kendala saat memuat halaman ini. Silakan muat ulang.
         </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="inline-flex items-center justify-center h-10 px-5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center h-10 px-6 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-xs transition-colors cursor-pointer"
         >
           Muat Ulang Halaman
         </button>

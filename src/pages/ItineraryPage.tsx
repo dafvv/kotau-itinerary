@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { List, Map as MapIcon, Route } from 'lucide-react'
+import { Route } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
 import { useMapContext } from '@/contexts/useMapContext'
 import {
@@ -27,9 +27,15 @@ import { ItineraryBudgetSubPanel } from '@/features/itinerary/ItineraryBudgetSub
 import { ItinerarySettingsPopover } from '@/features/itinerary/ItinerarySettingsPopover'
 import { POISearchSidebar } from '@/features/itinerary/POISearchSidebar'
 import { ExportModal } from '@/features/itinerary/ExportModal'
-import { Card, EmptyState, ErrorState, PageLoading, useToast } from '@/components/ui'
+import { Card, EmptyState, ErrorState, Input, PageLoading, Tabs, useToast } from '@/components/ui'
 
 type WorkspaceTab = 'days' | 'budget' | 'info'
+
+const WORKSPACE_TABS = [
+  { id: 'days', label: 'Rute Harian' },
+  { id: 'budget', label: 'Anggaran' },
+  { id: 'info', label: 'Info & Catatan' },
+] as const
 
 function getMaxUpdatedAt(it: Itinerary): number {
   let max = Date.parse(it.updated_at || it.created_at || '') || 0
@@ -71,8 +77,7 @@ export function ItineraryPage() {
     setRoutePoints,
     setLayoutMode,
     setNumberedMarkers,
-    mobileView,
-    setMobileView,
+    setSheetTitle,
   } = useMapContext()
 
   const {
@@ -153,8 +158,13 @@ export function ItineraryPage() {
       setLayoutMode('fullscreen')
       setNumberedMarkers(false)
       setRoutePoints([])
+      setSheetTitle('')
     }
-  }, [setLayoutMode, setNumberedMarkers, setRoutePoints])
+  }, [setLayoutMode, setNumberedMarkers, setRoutePoints, setSheetTitle])
+
+  useEffect(() => {
+    setSheetTitle(itinerary?.title || 'Rencana Perjalanan')
+  }, [itinerary?.title, setSheetTitle])
 
   useEffect(() => {
     if (!fetchedItinerary) return
@@ -383,7 +393,7 @@ export function ItineraryPage() {
 
   if (isLoading) {
     return (
-      <div className="w-full h-full bg-surface pointer-events-auto flex items-center justify-center">
+      <div className="w-full lg:w-[54vw] lg:max-w-[760px] h-full bg-surface pointer-events-auto flex items-center justify-center">
         <PageLoading label="Memuat itinerary..." />
       </div>
     )
@@ -391,7 +401,7 @@ export function ItineraryPage() {
 
   if (isError) {
     return (
-      <div className="w-full h-full bg-surface pointer-events-auto flex items-center justify-center p-6">
+      <div className="w-full lg:w-[54vw] lg:max-w-[760px] h-full bg-surface pointer-events-auto flex items-center justify-center p-6">
         <div className="max-w-md w-full">
           <ErrorState
             title="Gagal memuat itinerary"
@@ -405,7 +415,7 @@ export function ItineraryPage() {
 
   if (!itinerary) {
     return (
-      <div className="w-full h-full bg-surface pointer-events-auto flex items-center justify-center p-6">
+      <div className="w-full lg:w-[54vw] lg:max-w-[760px] h-full bg-surface pointer-events-auto flex items-center justify-center p-6">
         <div className="max-w-md w-full">
           <EmptyState
             icon={<Route size={22} strokeWidth={1.75} />}
@@ -414,7 +424,7 @@ export function ItineraryPage() {
             action={
               <Link
                 to="/trips"
-                className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-ui-round font-semibold transition-colors"
               >
                 Kembali ke Rencana Saya
               </Link>
@@ -514,12 +524,8 @@ export function ItineraryPage() {
 
   return (
     <div className="relative w-full h-full flex pointer-events-none">
-      {/* Left Workspace Panel */}
-      <section
-        className={`pointer-events-auto w-full lg:w-[54%] lg:max-w-[760px] h-full bg-surface-card border-r border-stone-200 flex flex-col shrink-0 z-20 ${
-          mobileView === 'map' ? 'hidden lg:flex' : 'flex'
-        }`}
-      >
+      {/* Left Workspace Panel (Desktop side panel / Mobile bottom sheet content) */}
+      <section className="pointer-events-auto w-full lg:w-[54vw] lg:max-w-[760px] h-full bg-surface-card lg:border-r-2 border-ink-200 flex flex-col shrink-0 z-20">
         <ItineraryBuilderTopBar
           title={itinerary.title}
           visibility={itinerary.visibility}
@@ -537,31 +543,15 @@ export function ItineraryPage() {
           onSave={() => saveMutation.mutate(itinerary)}
         />
 
-        {/* Workspace Horizontal Tabs */}
-        <div className="px-4 sm:px-5 border-b border-stone-200 bg-surface-card flex items-center gap-1 shrink-0">
-          {(
-            [
-              { id: 'days', label: 'Rute Harian' },
-              { id: 'budget', label: 'Anggaran' },
-              { id: 'info', label: 'Info & Catatan' },
-            ] as const
-          ).map((tab) => {
-            const active = activeTab === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
-                  active
-                    ? 'border-primary-600 text-primary-700'
-                    : 'border-transparent text-stone-500 hover:text-stone-900'
-                }`}
-              >
-                {tab.label}
-              </button>
-            )
-          })}
+        {/* Workspace Pill Tabs */}
+        <div className="px-3.5 sm:px-5 py-2.5 border-b-2 border-ink-200 bg-surface-cream shrink-0">
+          <Tabs
+            variant="pill"
+            ariaLabel="Bagian itinerary"
+            tabs={WORKSPACE_TABS}
+            value={activeTab}
+            onChange={setActiveTab}
+          />
         </div>
 
         {/* Active Sub-Panel */}
@@ -598,35 +588,26 @@ export function ItineraryPage() {
 
         {activeTab === 'info' && (
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-surface">
-            <Card padding="md" className="space-y-4">
-              <div>
-                <label
-                  htmlFor="info-city"
-                  className="text-xs font-medium text-stone-700 mb-1.5 block"
-                >
-                  Kota Tujuan
-                </label>
-                <input
-                  id="info-city"
-                  type="text"
-                  disabled={isReadOnly}
-                  value={itinerary.city}
-                  onChange={(e) => {
-                    setItinerary({
-                      ...itinerary,
-                      city: e.target.value,
-                      cities: e.target.value ? [e.target.value] : [],
-                    })
-                    markDirty()
-                  }}
-                  className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 disabled:bg-stone-100 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15"
-                />
-              </div>
+            <Card tone="cream" padding="md" className="space-y-4">
+              <Input
+                id="info-city"
+                label="Kota Tujuan"
+                disabled={isReadOnly}
+                value={itinerary.city}
+                onChange={(e) => {
+                  setItinerary({
+                    ...itinerary,
+                    city: e.target.value,
+                    cities: e.target.value ? [e.target.value] : [],
+                  })
+                  markDirty()
+                }}
+              />
 
               <div>
                 <label
                   htmlFor="info-description"
-                  className="text-xs font-medium text-stone-700 mb-1.5 block"
+                  className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
                 >
                   Catatan & Deskripsi Perjalanan
                 </label>
@@ -640,43 +621,13 @@ export function ItineraryPage() {
                     markDirty()
                   }}
                   placeholder="Tulis catatan logistik, barang bawaan, atau ringkasan perjalanan..."
-                  className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 disabled:bg-stone-100 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
+                  className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 disabled:bg-surface-subtle disabled:opacity-60 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
                 />
               </div>
             </Card>
           </div>
         )}
       </section>
-
-      {/* Mobile View Switcher (Rute | Peta) */}
-      <div className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
-        <div className="inline-flex items-center bg-white/95 backdrop-blur-md border border-stone-200 rounded-full p-1 shadow-md">
-          <button
-            type="button"
-            onClick={() => setMobileView('panel')}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-              mobileView === 'panel'
-                ? 'bg-primary-600 text-white'
-                : 'text-stone-700 hover:bg-stone-100'
-            }`}
-          >
-            <List size={14} strokeWidth={1.75} />
-            <span>Rute</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileView('map')}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-              mobileView === 'map'
-                ? 'bg-primary-600 text-white'
-                : 'text-stone-700 hover:bg-stone-100'
-            }`}
-          >
-            <MapIcon size={14} strokeWidth={1.75} />
-            <span>Peta</span>
-          </button>
-        </div>
-      </div>
 
       {/* Settings Modal */}
       <ItinerarySettingsPopover

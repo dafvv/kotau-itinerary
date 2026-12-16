@@ -41,19 +41,19 @@ export function AuthGuard({
   if (requiredCategory && profile?.category !== requiredCategory) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
-        <div className="w-12 h-12 rounded-full bg-error-bg text-error flex items-center justify-center">
+        <div className="w-12 h-12 rounded-2xl bg-pastel-blush text-error flex items-center justify-center">
           <ShieldAlert size={22} strokeWidth={1.75} />
         </div>
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-stone-900">Akses terbatas</h2>
-          <p className="text-sm text-stone-500 max-w-sm">
+          <h2 className="font-display text-xl font-bold text-ink-900">Akses terbatas</h2>
+          <p className="text-sm text-ink-600 max-w-sm">
             Halaman ini hanya tersedia untuk akun dengan peran{' '}
-            <strong className="text-stone-800">{requiredCategory.toUpperCase()}</strong>.
+            <strong className="text-ink-900">{requiredCategory.toUpperCase()}</strong>.
           </p>
         </div>
         <Link
           to="/explore"
-          className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-xs transition-colors"
+          className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-sm transition-colors"
         >
           Kembali ke Eksplorasi
         </Link>

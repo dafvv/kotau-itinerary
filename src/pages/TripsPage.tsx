@@ -2,13 +2,17 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  ArrowUpRight,
   Calendar,
+  Eye,
+  Lock,
   MapPin,
   Pencil,
   Plus,
   Route,
   Share2,
   Trash2,
+  Users,
 } from 'lucide-react'
 import {
   createItinerary,
@@ -27,14 +31,50 @@ import {
   ErrorState,
   Input,
   Modal,
+  Select,
   useToast,
 } from '@/components/ui'
 
-const VISIBILITY_LABELS: Record<ItineraryVisibility, { label: string; variant: 'default' | 'primary' | 'accent' }> = {
+const VISIBILITY_LABELS: Record<
+  ItineraryVisibility,
+  { label: string; variant: 'default' | 'sky' | 'sage' }
+> = {
   private: { label: 'Privat', variant: 'default' },
-  view_only: { label: 'Publik', variant: 'primary' },
-  collaborative: { label: 'Kolaboratif', variant: 'accent' },
+  view_only: { label: 'Publik', variant: 'sky' },
+  collaborative: { label: 'Kolaboratif', variant: 'sage' },
 }
+
+const VISIBILITY_OPTIONS: Array<{
+  value: ItineraryVisibility
+  title: string
+  description: string
+  icon: typeof Lock
+  activeClass: string
+}> = [
+  {
+    value: 'private',
+    title: 'Privat',
+    description: 'Hanya kamu yang bisa melihat dan mengubah.',
+    icon: Lock,
+    activeClass: 'bg-surface-subtle border-ink-400 text-ink-900 ring-2 ring-ink-900/10',
+  },
+  {
+    value: 'view_only',
+    title: 'Publik',
+    description: 'Siapa saja dengan tautan dapat melihat.',
+    icon: Eye,
+    activeClass:
+      'bg-pastel-sky border-primary-600 text-pastel-sky-ink ring-2 ring-primary-500/15',
+  },
+  {
+    value: 'collaborative',
+    title: 'Kolaboratif',
+    description: 'Teman seperjalanan bisa ikut mengedit rute.',
+    icon: Users,
+    activeClass:
+      'bg-pastel-sage border-success text-pastel-sage-ink ring-2 ring-success/15',
+  },
+]
 
 export function TripsPage() {
   const navigate = useNavigate()
@@ -154,24 +194,25 @@ export function TripsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-ink-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink-900">
             Rencana Perjalanan Saya
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
-            Kelola semua jadwal perjalanan, rute harian, dan estimasi anggaranmu.
+          <p className="text-sm sm:text-base text-ink-500 mt-1.5">
+            Kelola jadwal perjalanan, rute harian, dan estimasi anggaranmu dalam satu tempat.
           </p>
         </div>
 
         <Button
           variant="primary"
           size="md"
-          leftIcon={<Plus size={16} strokeWidth={2} />}
+          pill
+          leftIcon={<Plus size={16} strokeWidth={2.2} />}
           onClick={() => setIsCreateOpen(true)}
-          className="self-start sm:self-auto"
+          className="self-start sm:self-auto shrink-0"
         >
-          Buat Itinerary Baru
+          Buat Itinerary
         </Button>
       </div>
 
@@ -196,7 +237,8 @@ export function TripsPage() {
           action={
             <Button
               variant="primary"
-              leftIcon={<Plus size={16} strokeWidth={2} />}
+              pill
+              leftIcon={<Plus size={16} strokeWidth={2.2} />}
               onClick={() => setIsCreateOpen(true)}
             >
               Buat Itinerary Pertama
@@ -217,10 +259,10 @@ export function TripsPage() {
                 key={trip.id}
                 padding="none"
                 hoverable
-                className="overflow-hidden flex flex-col justify-between"
+                className="rounded-3xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col justify-between"
               >
                 <Link to={`/itinerary/${trip.id}`} className="block group">
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-stone-100 relative">
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-surface-subtle relative">
                     <img
                       src={trip.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                       alt={trip.title}
@@ -230,30 +272,30 @@ export function TripsPage() {
                       loading="lazy"
                     />
                     <div className="absolute top-3 left-3">
-                      <Badge variant={vis.variant} className="shadow-xs">
+                      <Badge variant={vis.variant} className="shadow-xs backdrop-blur-xs">
                         {vis.label}
                       </Badge>
                     </div>
                   </div>
 
-                  <div className="p-5 pb-3 space-y-2">
-                    <h2 className="text-base font-semibold text-stone-900 line-clamp-1 group-hover:text-primary-700 transition-colors">
+                  <div className="p-5 pb-3.5 space-y-2">
+                    <h2 className="font-display text-base sm:text-lg font-semibold text-ink-900 line-clamp-1 group-hover:text-primary-700 transition-colors">
                       {trip.title}
                     </h2>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
                       <span className="inline-flex items-center gap-1">
-                        <MapPin size={13} strokeWidth={1.75} className="text-primary-600" />
+                        <MapPin size={13} strokeWidth={1.85} className="text-primary-600 shrink-0" />
                         <span>{trip.city || 'Indonesia'}</span>
                       </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar size={13} strokeWidth={1.75} />
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Calendar size={13} strokeWidth={1.85} className="shrink-0" />
                         <span>
                           {daysTotal} Hari • {stopsCount} Titik
                         </span>
                       </span>
                     </div>
                     {editedDate && (
-                      <p className="text-xs text-stone-400">
+                      <p className="text-xs text-ink-400 tabular-nums">
                         Diperbarui{' '}
                         {new Date(editedDate).toLocaleDateString('id-ID', {
                           day: 'numeric',
@@ -265,46 +307,48 @@ export function TripsPage() {
                   </div>
                 </Link>
 
-                <div className="px-5 py-3 border-t border-stone-200 bg-surface flex items-center justify-between gap-2">
+                <div className="px-5 py-3.5 border-t-2 border-ink-200 bg-surface-cream flex items-center justify-between gap-2">
                   <Link
                     to={`/itinerary/${trip.id}`}
-                    className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-primary-50 hover:bg-primary-100 text-primary-900 border border-primary-200 text-xs font-semibold transition-colors"
+                    aria-label={`Buka itinerary ${trip.title}`}
+                    className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-pastel-sky hover:bg-primary-100 text-pastel-sky-ink text-xs font-ui-round font-semibold transition-colors"
                   >
-                    Buka Rencana
+                    <span>Buka</span>
+                    <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
                   </Link>
 
                   <div className="flex items-center gap-1.5">
+                    {trip.visibility !== 'private' && (
+                      <button
+                        type="button"
+                        onClick={() => handleCopyShareLink(trip)}
+                        className="w-9 h-9 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+                        title={`Bagikan tautan ${trip.title}`}
+                        aria-label={`Bagikan tautan ${trip.title}`}
+                      >
+                        <Share2 size={15} strokeWidth={1.85} aria-hidden="true" />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
                         setTripToRename(trip)
                         setRenameTitle(trip.title)
                       }}
-                      className="w-9 h-9 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 flex items-center justify-center transition-colors cursor-pointer"
-                      title="Ubah judul itinerary"
-                      aria-label="Ubah judul itinerary"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+                      title={`Ubah judul ${trip.title}`}
+                      aria-label={`Ubah judul ${trip.title}`}
                     >
-                      <Pencil size={15} strokeWidth={1.75} />
+                      <Pencil size={15} strokeWidth={1.85} aria-hidden="true" />
                     </button>
-                    {trip.visibility !== 'private' && (
-                      <button
-                        type="button"
-                        onClick={() => handleCopyShareLink(trip)}
-                        className="w-9 h-9 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 flex items-center justify-center transition-colors cursor-pointer"
-                        title="Salin tautan berbagi"
-                        aria-label="Salin tautan berbagi"
-                      >
-                        <Share2 size={15} strokeWidth={1.75} />
-                      </button>
-                    )}
                     <button
                       type="button"
                       onClick={() => setTripToDelete(trip)}
-                      className="w-9 h-9 rounded-xl border border-stone-200 bg-white hover:bg-error-bg hover:border-error/30 text-stone-500 hover:text-error flex items-center justify-center transition-colors cursor-pointer"
-                      title="Hapus itinerary"
-                      aria-label="Hapus itinerary"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 bg-surface-card hover:bg-pastel-blush hover:border-pastel-blush text-ink-500 hover:text-error flex items-center justify-center transition-colors cursor-pointer"
+                      title={`Hapus ${trip.title}`}
+                      aria-label={`Hapus ${trip.title}`}
                     >
-                      <Trash2 size={15} strokeWidth={1.75} />
+                      <Trash2 size={15} strokeWidth={1.85} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -347,50 +391,63 @@ export function TripsPage() {
               required
             />
 
-            <div>
-              <label
-                htmlFor="create-trip-days"
-                className="text-xs font-medium text-stone-700 mb-1.5 block"
-              >
-                Durasi (hari)
-              </label>
-              <input
-                id="create-trip-days"
-                type="number"
-                min={1}
-                max={14}
-                value={daysCount}
-                onChange={(e) =>
-                  setDaysCount(Math.max(1, Math.min(14, Number(e.target.value) || 1)))
-                }
-                className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15"
-              />
-            </div>
+            <Select
+              id="create-trip-days"
+              label="Durasi perjalanan"
+              value={String(daysCount)}
+              onChange={(e) =>
+                setDaysCount(Math.max(1, Math.min(14, Number(e.target.value) || 1)))
+              }
+            >
+              {Array.from({ length: 14 }, (_, idx) => idx + 1).map((dayNum) => (
+                <option key={dayNum} value={dayNum}>
+                  {dayNum} Hari
+                </option>
+              ))}
+            </Select>
           </div>
 
-          <div>
-            <label
-              htmlFor="create-trip-visibility"
-              className="text-xs font-medium text-stone-700 mb-1.5 block"
-            >
+          <div className="space-y-2">
+            <span className="text-xs font-medium font-ui-round text-ink-700 block">
               Visibilitas
-            </label>
-            <select
-              id="create-trip-visibility"
-              value={visibility}
-              onChange={(e) => setVisibility(e.target.value as ItineraryVisibility)}
-              className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 cursor-pointer"
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Pilih visibilitas itinerary"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2"
             >
-              <option value="private">Privat (hanya saya)</option>
-              <option value="view_only">Publik (dapat dilihat semua orang)</option>
-              <option value="collaborative">Kolaboratif (dapat diedit bersama)</option>
-            </select>
+              {VISIBILITY_OPTIONS.map((opt) => {
+                const Icon = opt.icon
+                const selected = visibility === opt.value
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setVisibility(opt.value)}
+                    className={`rounded-2xl border-2 p-3 text-left transition-all cursor-pointer ${
+                      selected
+                        ? opt.activeClass
+                        : 'bg-surface-card border-ink-200 text-ink-700 hover:bg-surface-subtle hover:border-ink-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-ui-round font-semibold">
+                      <Icon size={14} strokeWidth={1.9} aria-hidden="true" />
+                      <span>{opt.title}</span>
+                    </div>
+                    <p className="text-[11px] opacity-80 mt-1 leading-snug">{opt.description}</p>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           <div className="flex gap-2.5 pt-2">
             <Button
               type="button"
               variant="outline"
+              pill
               className="flex-1"
               onClick={() => setIsCreateOpen(false)}
             >
@@ -399,6 +456,7 @@ export function TripsPage() {
             <Button
               type="submit"
               variant="primary"
+              pill
               className="flex-1"
               isLoading={createMutation.isPending}
               disabled={!title.trim()}
@@ -431,10 +489,11 @@ export function TripsPage() {
             placeholder="cth: Jelajah Kuliner Yogyakarta"
             required
           />
-          <div className="flex gap-2.5">
+          <div className="flex gap-2.5 pt-1">
             <Button
               type="button"
               variant="outline"
+              pill
               className="flex-1"
               onClick={() => setTripToRename(null)}
             >
@@ -443,6 +502,7 @@ export function TripsPage() {
             <Button
               type="submit"
               variant="primary"
+              pill
               className="flex-1"
               isLoading={renameMutation.isPending}
               disabled={!renameTitle.trim()}
@@ -461,15 +521,18 @@ export function TripsPage() {
         description="Tindakan ini tidak dapat dibatalkan. Semua hari dan destinasi di dalam itinerary ini akan dihapus."
       >
         <div className="space-y-4">
-          <div className="p-3.5 rounded-xl bg-surface-subtle border border-stone-200">
-            <p className="text-sm font-semibold text-stone-900">{tripToDelete?.title}</p>
-            <p className="text-xs text-stone-500 mt-0.5">{tripToDelete?.city}</p>
+          <div className="p-3.5 rounded-2xl bg-pastel-blush">
+            <p className="font-display text-sm font-semibold text-ink-900">
+              {tripToDelete?.title}
+            </p>
+            <p className="text-xs text-ink-600 mt-0.5">{tripToDelete?.city}</p>
           </div>
 
           <div className="flex gap-2.5">
             <Button
               type="button"
               variant="outline"
+              pill
               className="flex-1"
               onClick={() => setTripToDelete(null)}
             >
@@ -478,6 +541,7 @@ export function TripsPage() {
             <Button
               type="button"
               variant="destructive"
+              pill
               className="flex-1"
               isLoading={deleteMutation.isPending}
               onClick={() => tripToDelete && deleteMutation.mutate(tripToDelete.id)}

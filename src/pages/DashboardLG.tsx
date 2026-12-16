@@ -41,7 +41,10 @@ import {
   CardSkeleton,
   EmptyState,
   ErrorState,
+  FilterChip,
   Modal,
+  Tabs,
+  type TabOption,
   useToast,
 } from '@/components/ui'
 
@@ -194,13 +197,20 @@ export function DashboardLG() {
   if (!isLG) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4 py-12">
-        <div className="w-12 h-12 rounded-full bg-error-bg text-error flex items-center justify-center mb-4">
+        <div className="w-12 h-12 rounded-full bg-pastel-blush text-pastel-blush-ink flex items-center justify-center mb-4">
           <Lock size={22} strokeWidth={1.75} />
         </div>
-        <h2 className="text-lg font-semibold text-stone-900 mb-1">Akses Ditolak</h2>
-        <p className="text-stone-500 text-sm max-w-sm">
+        <h2 className="font-display text-lg font-semibold text-ink-900 mb-1">Akses Ditolak</h2>
+        <p className="text-ink-500 text-sm max-w-sm">
           Halaman ini memerlukan otorisasi Instansi Pemerintah (Local Government).
         </p>
+        <Link
+          to="/account"
+          className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-semibold font-ui-round text-ink-800 transition-colors"
+        >
+          <ArrowLeft size={14} strokeWidth={1.75} />
+          <span>Kembali ke Akun</span>
+        </Link>
       </div>
     )
   }
@@ -208,35 +218,51 @@ export function DashboardLG() {
   const activeRouteCount = routes.filter((r) => r.is_active).length
   const verifiedPOICount = pois.filter((p) => p.is_verified).length
   const unverifiedListingCount = allListings.filter((l) => !l.is_verified).length
+  const pendingModerationCount = pendingRoles.length + unverifiedListingCount
+
+  const dashboardTabs: readonly TabOption<DashboardTab>[] = [
+    { id: 'transit', label: 'Transportasi', icon: <Route size={15} strokeWidth={1.75} /> },
+    { id: 'landmarks', label: 'Destinasi Resmi', icon: <MapPin size={15} strokeWidth={1.75} /> },
+    {
+      id: 'moderation',
+      label: 'Moderasi',
+      icon: <ShieldCheck size={15} strokeWidth={1.75} />,
+      badge: pendingModerationCount > 0 ? pendingModerationCount : undefined,
+    },
+    { id: 'articles', label: 'Artikel', icon: <FileText size={15} strokeWidth={1.75} /> },
+  ]
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
       {/* Header */}
       <Card
         padding="lg"
+        tone="cream"
         className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
       >
-        <div>
+        <div className="min-w-0">
           <Link
             to="/account"
-            className="text-xs font-medium text-stone-500 hover:text-stone-900 inline-flex items-center gap-1 mb-2"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-medium font-ui-round text-ink-800 transition-colors mb-3"
           >
-            <ArrowLeft size={14} strokeWidth={1.75} />
+            <ArrowLeft size={13} strokeWidth={1.75} />
             <span>Kembali ke Akun</span>
           </Link>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
-              <Landmark className="text-primary-600" size={22} strokeWidth={1.75} />
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-2xl bg-pastel-lavender text-pastel-lavender-ink flex items-center justify-center shrink-0">
+                <Landmark size={19} strokeWidth={1.85} />
+              </span>
               <span>Dashboard Pemerintah Daerah</span>
             </h1>
             {profile?.is_verified && (
-              <Badge variant="success">
+              <Badge variant="sage">
                 <CheckCircle2 size={12} />
                 <span>Instansi Terverifikasi</span>
               </Badge>
             )}
           </div>
-          <p className="text-stone-500 text-sm mt-1">
+          <p className="text-ink-500 text-sm mt-1.5">
             Kelola koridor transportasi publik, verifikasi landmark kota, dan moderasi mitra.
           </p>
         </div>
@@ -245,6 +271,7 @@ export function DashboardLG() {
           {activeTab === 'transit' && (
             <Button
               variant="primary"
+              pill
               leftIcon={<Plus size={16} strokeWidth={2} />}
               onClick={() => {
                 setEditingRoute(null)
@@ -257,6 +284,7 @@ export function DashboardLG() {
           {activeTab === 'landmarks' && (
             <Button
               variant="primary"
+              pill
               leftIcon={<Plus size={16} strokeWidth={2} />}
               onClick={() => {
                 setEditingPOI(null)
@@ -269,7 +297,7 @@ export function DashboardLG() {
           {activeTab === 'articles' && (
             <Link
               to="/write-guide"
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-sm transition-colors"
             >
               <FileEdit size={15} strokeWidth={1.75} />
               <span>Tulis Panduan Resmi</span>
@@ -279,67 +307,55 @@ export function DashboardLG() {
       </Card>
 
       {/* KPI Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card padding="md">
-          <p className="text-xs font-medium text-stone-500">Rute Transit Aktif</p>
-          <p className="text-2xl font-bold text-primary-700 mt-1">{activeRouteCount}</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <Card padding="md" tone="sky">
+          <p className="text-xs font-medium text-pastel-sky-ink">Rute Transit Aktif</p>
+          <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-sky-ink mt-1 tabular-nums">
+            {activeRouteCount}
+          </p>
         </Card>
-        <Card padding="md">
-          <p className="text-xs font-medium text-stone-500">Landmark Terverifikasi</p>
-          <p className="text-2xl font-bold text-stone-900 mt-1">{verifiedPOICount}</p>
+        <Card padding="md" tone="sage">
+          <p className="text-xs font-medium text-pastel-sage-ink">Landmark Terverifikasi</p>
+          <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-sage-ink mt-1 tabular-nums">
+            {verifiedPOICount}
+          </p>
         </Card>
-        <Card padding="md">
-          <p className="text-xs font-medium text-stone-500">Pengajuan Peran Menunggu</p>
-          <p className="text-2xl font-bold text-warning mt-1">{pendingRoles.length}</p>
+        <Card padding="md" tone="butter">
+          <p className="text-xs font-medium text-pastel-butter-ink">Pengajuan Peran Menunggu</p>
+          <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-butter-ink mt-1 tabular-nums">
+            {pendingRoles.length}
+          </p>
         </Card>
-        <Card padding="md">
-          <p className="text-xs font-medium text-stone-500">Usaha Belum Verifikasi</p>
-          <p className="text-2xl font-bold text-accent-600 mt-1">{unverifiedListingCount}</p>
+        <Card padding="md" tone="lavender">
+          <p className="text-xs font-medium text-pastel-lavender-ink">Usaha Belum Verifikasi</p>
+          <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-lavender-ink mt-1 tabular-nums">
+            {unverifiedListingCount}
+          </p>
         </Card>
       </div>
 
-      {/* Tabs */}
-      <div className="flex bg-stone-100 p-1 rounded-xl gap-1 overflow-x-auto">
-        {(
-          [
-            { id: 'transit', label: 'Transportasi Resmi', icon: Route },
-            { id: 'landmarks', label: 'Landmark & POI', icon: MapPin },
-            { id: 'moderation', label: 'Antrean Verifikasi', icon: ShieldCheck },
-            { id: 'articles', label: 'Publikasi Kota', icon: FileText },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon
-          const active = activeTab === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                active
-                  ? 'bg-white text-stone-900 shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              <Icon size={15} strokeWidth={1.75} />
-              <span>{tab.label}</span>
-            </button>
-          )
-        })}
-      </div>
+      {/* Accessible Pill Tabs */}
+      <Tabs
+        tabs={dashboardTabs}
+        value={activeTab}
+        onChange={setActiveTab}
+        variant="pill"
+        ariaLabel="Menu dashboard pemda"
+      />
 
       {/* Tab 1: Transport Routes */}
       {activeTab === 'transit' && (
         <div className="space-y-4">
           <Card padding="md" className="flex items-center gap-3">
-            <div className="flex-1 flex items-center h-10 rounded-xl bg-white border border-stone-300 px-3 focus-within:border-primary-600">
-              <Search size={15} strokeWidth={1.75} className="text-stone-400 mr-2 shrink-0" />
+            <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
+              <Search size={15} strokeWidth={1.75} className="text-ink-400 mr-2.5 shrink-0" />
               <input
                 type="search"
+                aria-label="Cari jalur transportasi atau kota"
                 value={routeSearch}
                 onChange={(e) => setRouteSearch(e.target.value)}
                 placeholder="Cari jalur transportasi atau kota..."
-                className="flex-1 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 outline-none"
+                className="flex-1 min-w-0 bg-transparent text-sm text-ink-900 placeholder:text-ink-400 outline-none"
               />
             </div>
           </Card>
@@ -363,6 +379,7 @@ export function DashboardLG() {
               action={
                 <Button
                   variant="primary"
+                  pill
                   leftIcon={<Plus size={15} strokeWidth={2} />}
                   onClick={() => {
                     setEditingRoute(null)
@@ -378,34 +395,38 @@ export function DashboardLG() {
               {filteredRoutes.map((route) => (
                 <Card key={route.id} padding="md" className="space-y-3 flex flex-col justify-between">
                   <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Bus size={17} strokeWidth={1.75} className="text-primary-600 shrink-0" />
-                        <h3 className="font-semibold text-sm text-stone-900 truncate">
+                        <span className="w-7 h-7 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center shrink-0">
+                          <Bus size={14} strokeWidth={1.85} />
+                        </span>
+                        <h3 className="font-display font-semibold text-sm text-ink-900 truncate">
                           {route.route_name}
                         </h3>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <Badge variant="primary">
+                      <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                        <Badge variant="sky">
                           {TRANSPORT_TYPE_LABELS[route.transport_type]}
                         </Badge>
-                        <Badge variant={route.is_active ? 'success' : 'default'}>
+                        <Badge variant={route.is_active ? 'sage' : 'default'}>
                           {route.is_active ? 'Aktif' : 'Non-aktif'}
                         </Badge>
                       </div>
                     </div>
 
-                    <p className="text-xs text-stone-500 font-medium">{route.city}</p>
+                    <p className="text-xs text-ink-500 font-medium">{route.city}</p>
                     {route.description && (
-                      <p className="text-xs text-stone-600 line-clamp-2">{route.description}</p>
+                      <p className="text-xs text-ink-600 line-clamp-2 leading-relaxed">
+                        {route.description}
+                      </p>
                     )}
 
-                    <div className="bg-surface-subtle p-3 rounded-xl border border-stone-200 space-y-1.5 text-xs text-stone-600">
+                    <div className="bg-surface-subtle p-3 rounded-2xl space-y-1.5 text-xs text-ink-600">
                       <p className="line-clamp-2">
-                        <strong>Halte:</strong>{' '}
+                        <strong className="text-ink-800">Halte:</strong>{' '}
                         {route.stops.map((s) => s.name).join(' → ') || 'Belum diisi'}
                       </p>
-                      <div className="flex justify-between pt-1 border-t border-stone-200/80">
+                      <div className="flex justify-between gap-2 flex-wrap pt-1.5 border-t-2 border-ink-200 tabular-nums">
                         <span>
                           Tarif:{' '}
                           {route.fare_from !== null
@@ -417,13 +438,15 @@ export function DashboardLG() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t border-stone-200">
+                  <div className="flex items-center flex-wrap gap-2 pt-2.5 border-t-2 border-ink-200">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="flex-1"
+                      pill
+                      className="flex-1 min-w-[84px]"
                       leftIcon={<Pencil size={13} strokeWidth={1.75} />}
+                      aria-label={`Edit rute ${route.route_name}`}
                       onClick={() => {
                         setEditingRoute(route)
                         setIsRouteModalOpen(true)
@@ -433,9 +456,15 @@ export function DashboardLG() {
                     </Button>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="pastel"
                       size="sm"
+                      pill
                       isLoading={toggleRouteActiveMutation.isPending}
+                      aria-label={
+                        route.is_active
+                          ? `Nonaktifkan rute ${route.route_name}`
+                          : `Aktifkan rute ${route.route_name}`
+                      }
                       leftIcon={
                         route.is_active ? (
                           <EyeOff size={13} strokeWidth={1.75} />
@@ -455,7 +484,7 @@ export function DashboardLG() {
                     <button
                       type="button"
                       onClick={() => setDeletingRoute(route)}
-                      className="w-9 h-9 rounded-xl border border-stone-200 hover:bg-error-bg text-stone-400 hover:text-error flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:bg-pastel-blush hover:border-pastel-blush text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                       aria-label={`Hapus ${route.route_name}`}
                     >
                       <Trash2 size={14} strokeWidth={1.75} />
@@ -471,38 +500,38 @@ export function DashboardLG() {
       {/* Tab 2: Landmarks & POIs */}
       {activeTab === 'landmarks' && (
         <div className="space-y-4">
-          <Card padding="md" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="flex-1 flex items-center h-10 rounded-xl bg-white border border-stone-300 px-3 focus-within:border-primary-600">
-              <Search size={15} strokeWidth={1.75} className="text-stone-400 mr-2 shrink-0" />
+          <Card
+            padding="md"
+            className="flex flex-col md:flex-row items-stretch md:items-center gap-3"
+          >
+            <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
+              <Search size={15} strokeWidth={1.75} className="text-ink-400 mr-2.5 shrink-0" />
               <input
                 type="search"
+                aria-label="Cari landmark atau kota"
                 value={poiSearch}
                 onChange={(e) => setPoiSearch(e.target.value)}
                 placeholder="Cari landmark atau kota..."
-                className="flex-1 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 outline-none"
+                className="flex-1 min-w-0 bg-transparent text-sm text-ink-900 placeholder:text-ink-400 outline-none"
               />
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap">
               {(
                 [
-                  { id: 'all', label: 'Semua' },
-                  { id: 'unverified', label: 'Belum Verifikasi' },
-                  { id: 'verified', label: 'Terverifikasi' },
+                  { id: 'all', label: 'Semua', tone: 'ink' },
+                  { id: 'unverified', label: 'Belum Verifikasi', tone: 'butter' },
+                  { id: 'verified', label: 'Terverifikasi', tone: 'sage' },
                 ] as const
               ).map((pill) => (
-                <button
+                <FilterChip
                   key={pill.id}
-                  type="button"
+                  active={poiVerifyFilter === pill.id}
+                  tone={pill.tone}
                   onClick={() => setPoiVerifyFilter(pill.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                    poiVerifyFilter === pill.id
-                      ? 'bg-primary-600 text-white border-primary-600'
-                      : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
-                  }`}
                 >
                   {pill.label}
-                </button>
+                </FilterChip>
               ))}
             </div>
           </Card>
@@ -534,26 +563,34 @@ export function DashboardLG() {
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <Badge variant="primary">{POI_CATEGORY_LABELS[poi.category]}</Badge>
-                      <Badge variant={poi.is_verified ? 'success' : 'warning'}>
+                      <Badge variant="sky">{POI_CATEGORY_LABELS[poi.category]}</Badge>
+                      <Badge variant={poi.is_verified ? 'sage' : 'butter'}>
                         {poi.is_verified ? 'Terverifikasi' : 'Belum Verifikasi'}
                       </Badge>
                     </div>
-                    <h3 className="text-sm font-semibold text-stone-900 truncate">{poi.name}</h3>
-                    <p className="text-xs text-stone-500 truncate">
+                    <h3 className="font-display text-sm font-semibold text-ink-900 truncate">
+                      {poi.name}
+                    </h3>
+                    <p className="text-xs text-ink-500 truncate tabular-nums">
                       {poi.address ? `${poi.address}, ` : ''}
                       {poi.city || 'Indonesia'}
                       {poi.entrance_fee ? ` • Tiket Rp ${poi.entrance_fee.toLocaleString('id-ID')}` : ''}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center flex-wrap gap-2 shrink-0">
                     <Button
                       type="button"
                       variant={poi.is_verified ? 'outline' : 'primary'}
                       size="sm"
+                      pill
                       isLoading={verifyPOIMutation.isPending}
                       leftIcon={<CheckCircle2 size={14} strokeWidth={1.75} />}
+                      aria-label={
+                        poi.is_verified
+                          ? `Batalkan verifikasi ${poi.name}`
+                          : `Verifikasi ${poi.name}`
+                      }
                       onClick={() =>
                         verifyPOIMutation.mutate({
                           id: poi.id,
@@ -567,7 +604,9 @@ export function DashboardLG() {
                       type="button"
                       variant="outline"
                       size="sm"
+                      pill
                       leftIcon={<Pencil size={13} strokeWidth={1.75} />}
+                      aria-label={`Edit ${poi.name}`}
                       onClick={() => {
                         setEditingPOI(poi)
                         setIsPOIModalOpen(true)
@@ -578,7 +617,7 @@ export function DashboardLG() {
                     <button
                       type="button"
                       onClick={() => setDeletingPOI(poi)}
-                      className="w-9 h-9 rounded-xl border border-stone-200 hover:bg-error-bg text-stone-400 hover:text-error flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:bg-pastel-blush hover:border-pastel-blush text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                       aria-label={`Hapus ${poi.name}`}
                     >
                       <Trash2 size={14} strokeWidth={1.75} />
@@ -597,11 +636,13 @@ export function DashboardLG() {
       {/* Tab 4: Official Guides */}
       {activeTab === 'articles' && (
         <Card padding="lg" className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-stone-900">Publikasi Resmi Saya</h2>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h2 className="font-display text-base font-semibold text-ink-900">
+              Publikasi Resmi Saya
+            </h2>
             <Link
               to="/write-guide"
-              className="text-xs font-semibold text-primary-700 hover:text-primary-800"
+              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-pastel-sky hover:bg-primary-200 text-xs font-semibold font-ui-round text-pastel-sky-ink transition-colors"
             >
               + Buat Panduan Baru
             </Link>
@@ -626,7 +667,7 @@ export function DashboardLG() {
               action={
                 <Link
                   to="/write-guide"
-                  className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-sm transition-colors"
                 >
                   <FileEdit size={15} strokeWidth={1.75} />
                   <span>Tulis Panduan Resmi</span>
@@ -638,26 +679,28 @@ export function DashboardLG() {
               {lgArticles.map((art) => (
                 <div
                   key={art.id}
-                  className="bg-surface rounded-xl border border-stone-200 p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                  className="bg-surface-subtle rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
                 >
                   <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <Badge variant={art.status === 'published' ? 'success' : 'warning'}>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant={art.status === 'published' ? 'sage' : 'butter'}>
                         {art.status === 'published' ? 'Terbit' : 'Draf'}
                       </Badge>
-                      {art.city && <span className="text-xs text-stone-500">{art.city}</span>}
-                      <span className="text-xs text-stone-400">
+                      {art.city && <span className="text-xs text-ink-500">{art.city}</span>}
+                      <span className="text-xs text-ink-400 tabular-nums">
                         • {art.read_time_minutes} mnt baca
                       </span>
                     </div>
-                    <h3 className="font-semibold text-sm text-stone-900 truncate">{art.title}</h3>
-                    <p className="text-xs text-stone-600 line-clamp-1">
+                    <h3 className="font-display font-semibold text-sm text-ink-900 truncate">
+                      {art.title}
+                    </h3>
+                    <p className="text-xs text-ink-600 line-clamp-1">
                       {art.excerpt || 'Tidak ada ringkasan.'}
                     </p>
                   </div>
                   <Link
                     to={`/guides/${art.slug}`}
-                    className="inline-flex items-center justify-center px-4 h-9 border border-stone-300 bg-white hover:bg-stone-100 rounded-xl text-xs font-semibold text-stone-800 shrink-0"
+                    className="inline-flex items-center justify-center px-4 h-9 border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle rounded-full text-xs font-semibold font-ui-round text-ink-800 shadow-xs transition-colors shrink-0"
                   >
                     Buka Panduan
                   </Link>
@@ -694,14 +737,15 @@ export function DashboardLG() {
         description="Rute yang dihapus tidak lagi tersedia untuk dipilih pada itinerary wisatawan."
       >
         <div className="space-y-4">
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-ink-700">
             Yakin ingin menghapus rute{' '}
-            <strong className="text-stone-900">{deletingRoute?.route_name}</strong>?
+            <strong className="text-ink-900">{deletingRoute?.route_name}</strong>?
           </p>
-          <div className="flex gap-2.5">
+          <div className="flex flex-col-reverse sm:flex-row gap-2.5">
             <Button
               type="button"
               variant="outline"
+              pill
               className="flex-1"
               onClick={() => setDeletingRoute(null)}
             >
@@ -710,6 +754,7 @@ export function DashboardLG() {
             <Button
               type="button"
               variant="destructive"
+              pill
               className="flex-1"
               isLoading={deleteRouteMutation.isPending}
               onClick={() => {
@@ -729,13 +774,14 @@ export function DashboardLG() {
         description="Tindakan ini akan menghapus titik lokasi dari katalog peta KotaU."
       >
         <div className="space-y-4">
-          <p className="text-sm text-stone-700">
-            Yakin ingin menghapus <strong className="text-stone-900">{deletingPOI?.name}</strong>?
+          <p className="text-sm text-ink-700">
+            Yakin ingin menghapus <strong className="text-ink-900">{deletingPOI?.name}</strong>?
           </p>
-          <div className="flex gap-2.5">
+          <div className="flex flex-col-reverse sm:flex-row gap-2.5">
             <Button
               type="button"
               variant="outline"
+              pill
               className="flex-1"
               onClick={() => setDeletingPOI(null)}
             >
@@ -744,6 +790,7 @@ export function DashboardLG() {
             <Button
               type="button"
               variant="destructive"
+              pill
               className="flex-1"
               isLoading={deletePOIMutation.isPending}
               onClick={() => {
