@@ -2,13 +2,35 @@ import { useState } from 'react'
 import { Check, Download, Image as ImageIcon, Map } from 'lucide-react'
 import type { Itinerary } from '@/types/itinerary'
 import { parsePostGISPoint } from '@/types/geo'
-import { Modal, useToast } from '@/components/ui'
+import { Button, Modal, useToast } from '@/components/ui'
 
 interface ExportModalProps {
   isOpen: boolean
   onClose: () => void
   itineraryTitle: string
   itinerary?: Itinerary | null
+}
+
+/**
+ * Valid CSS hex & RGB constants aligned with Crest tokens so html2canvas
+ * and jsPDF render predictably without oklch color parsing issues.
+ */
+const CREST_EXPORT_HEX = {
+  surface: '#FBF9F5',
+  card: '#FFFFFF',
+  ink900: '#172238',
+  ink600: '#4C5B75',
+  primary: '#2B6CC4',
+  pastelSky: '#E7F2FD',
+  border: '#E6E8EF',
+} as const
+
+const CREST_EXPORT_RGB = {
+  primary: [43, 108, 196] as const,
+  ink900: [23, 34, 56] as const,
+  ink600: [76, 91, 117] as const,
+  pastelSky: [231, 242, 253] as const,
+  white: [255, 255, 255] as const,
 }
 
 export function ExportModal({
@@ -33,23 +55,23 @@ export function ExportModal({
       const pageHeight = doc.internal.pageSize.getHeight()
       let y = 22
 
-      // Top Header bar (Deep Forest Teal #0F6B5B)
-      doc.setFillColor(15, 107, 91)
+      // Top Header bar (Crest Cobalt)
+      doc.setFillColor(...CREST_EXPORT_RGB.primary)
       doc.rect(0, 0, pageWidth, 16, 'F')
 
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(10)
-      doc.setTextColor(255, 255, 255)
+      doc.setTextColor(...CREST_EXPORT_RGB.white)
       doc.text('KOTAU ITINERARY', 15, 10.5)
 
       // Title & Subtitle
-      doc.setTextColor(28, 27, 24)
+      doc.setTextColor(...CREST_EXPORT_RGB.ink900)
       doc.setFontSize(18)
       doc.text(itineraryTitle || 'Itinerary Perjalanan', 15, y + 6)
 
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(10)
-      doc.setTextColor(120, 114, 104)
+      doc.setTextColor(...CREST_EXPORT_RGB.ink600)
       const duration = itinerary?.duration_days || itinerary?.days?.length || 1
       const city = itinerary?.city || 'Indonesia'
       doc.text(`${duration} Hari Perjalanan • ${city}`, 15, y + 13)
@@ -63,12 +85,12 @@ export function ExportModal({
             y = 20
           }
 
-          doc.setFillColor(237, 247, 245)
+          doc.setFillColor(...CREST_EXPORT_RGB.pastelSky)
           doc.rect(15, y, pageWidth - 30, 8, 'F')
 
           doc.setFont('helvetica', 'bold')
           doc.setFontSize(11)
-          doc.setTextColor(12, 86, 73)
+          doc.setTextColor(...CREST_EXPORT_RGB.primary)
           doc.text(
             `Hari ${day.day_number}: ${day.title || `Hari ${day.day_number}`}`,
             18,
@@ -80,7 +102,7 @@ export function ExportModal({
           if (!day.items || day.items.length === 0) {
             doc.setFont('helvetica', 'italic')
             doc.setFontSize(9)
-            doc.setTextColor(168, 162, 151)
+            doc.setTextColor(...CREST_EXPORT_RGB.ink600)
             doc.text('Belum ada destinasi pada hari ini.', 20, y)
             y += 8
           } else {
@@ -92,7 +114,7 @@ export function ExportModal({
 
               doc.setFont('helvetica', 'bold')
               doc.setFontSize(10)
-              doc.setTextColor(28, 27, 24)
+              doc.setTextColor(...CREST_EXPORT_RGB.ink900)
               doc.text(
                 `${itemIdx + 1}. ${item.title || item.poi_snapshot?.name || 'Destinasi'}`,
                 20,
@@ -101,7 +123,7 @@ export function ExportModal({
 
               doc.setFont('helvetica', 'normal')
               doc.setFontSize(8.5)
-              doc.setTextColor(120, 114, 104)
+              doc.setTextColor(...CREST_EXPORT_RGB.ink600)
               const timeStr = item.start_time ? `${item.start_time.slice(0, 5)} WIB • ` : ''
               const durStr = item.duration_minutes ? `${item.duration_minutes} menit` : ''
               doc.text(`${timeStr}${durStr}`, 20, y + 4.5)
@@ -135,14 +157,14 @@ export function ExportModal({
     container.style.left = '-99999px'
     container.style.top = '0'
     container.style.width = '720px'
-    container.style.backgroundColor = '#FAF9F6'
-    container.style.color = '#1C1B18'
-    container.style.fontFamily = 'Plus Jakarta Sans, system-ui, sans-serif'
+    container.style.backgroundColor = CREST_EXPORT_HEX.surface
+    container.style.color = CREST_EXPORT_HEX.ink900
+    container.style.fontFamily = 'Allo, system-ui, sans-serif'
     container.style.padding = '0'
 
     const header = document.createElement('div')
-    header.style.backgroundColor = '#0F6B5B'
-    header.style.color = '#FFFFFF'
+    header.style.backgroundColor = CREST_EXPORT_HEX.primary
+    header.style.color = CREST_EXPORT_HEX.card
     header.style.padding = '16px 28px'
     header.style.fontSize = '12px'
     header.style.fontWeight = '700'
@@ -157,14 +179,14 @@ export function ExportModal({
     h1.style.margin = '0 0 6px 0'
     h1.style.fontSize = '24px'
     h1.style.fontWeight = '700'
-    h1.style.color = '#1C1B18'
+    h1.style.color = CREST_EXPORT_HEX.ink900
     h1.textContent = itineraryTitle || 'Itinerary Perjalanan'
     body.appendChild(h1)
 
     const sub = document.createElement('p')
     sub.style.margin = '0 0 22px 0'
     sub.style.fontSize = '13px'
-    sub.style.color = '#57534B'
+    sub.style.color = CREST_EXPORT_HEX.ink600
     const duration = itinerary?.duration_days || itinerary?.days?.length || 1
     const city = itinerary?.city || 'Indonesia'
     sub.textContent = `${duration} Hari Perjalanan • ${city}`
@@ -172,17 +194,21 @@ export function ExportModal({
 
     for (const day of itinerary?.days ?? []) {
       const dayCard = document.createElement('div')
-      dayCard.style.backgroundColor = '#FFFFFF'
-      dayCard.style.border = '1px solid #E7E4DC'
-      dayCard.style.borderRadius = '12px'
+      dayCard.style.backgroundColor = CREST_EXPORT_HEX.card
+      dayCard.style.border = `1px solid ${CREST_EXPORT_HEX.border}`
+      dayCard.style.borderRadius = '16px'
       dayCard.style.padding = '14px 16px'
       dayCard.style.marginBottom = '12px'
 
       const dayTitle = document.createElement('div')
-      dayTitle.style.fontSize = '14px'
+      dayTitle.style.display = 'inline-block'
+      dayTitle.style.backgroundColor = CREST_EXPORT_HEX.pastelSky
+      dayTitle.style.color = CREST_EXPORT_HEX.primary
+      dayTitle.style.borderRadius = '9999px'
+      dayTitle.style.padding = '4px 12px'
+      dayTitle.style.fontSize = '13px'
       dayTitle.style.fontWeight = '700'
-      dayTitle.style.color = '#0F6B5B'
-      dayTitle.style.marginBottom = '8px'
+      dayTitle.style.marginBottom = '10px'
       dayTitle.textContent = `Hari ${day.day_number}: ${day.title || `Hari ${day.day_number}`}`
       dayCard.appendChild(dayTitle)
 
@@ -190,14 +216,14 @@ export function ExportModal({
         const empty = document.createElement('p')
         empty.style.margin = '0'
         empty.style.fontSize = '12px'
-        empty.style.color = '#787268'
+        empty.style.color = CREST_EXPORT_HEX.ink600
         empty.textContent = 'Belum ada destinasi pada hari ini.'
         dayCard.appendChild(empty)
       } else {
         day.items.forEach((item, idx) => {
           const row = document.createElement('div')
           row.style.fontSize = '13px'
-          row.style.color = '#1C1B18'
+          row.style.color = CREST_EXPORT_HEX.ink900
           row.style.padding = '4px 0'
           const timeStr = item.start_time ? `${item.start_time.slice(0, 5)} WIB` : ''
           const durStr = item.duration_minutes ? `${item.duration_minutes} mnt` : ''
@@ -215,7 +241,7 @@ export function ExportModal({
     try {
       const { default: html2canvas } = await import('html2canvas')
       const canvas = await html2canvas(container, {
-        backgroundColor: '#FAF9F6',
+        backgroundColor: CREST_EXPORT_HEX.surface,
         scale: 2,
       })
       const dataUrl = canvas.toDataURL('image/png')
@@ -267,79 +293,104 @@ export function ExportModal({
       description={itineraryTitle || 'Rencana Perjalanan'}
     >
       <div className="space-y-3">
-        <button
-          type="button"
-          onClick={handleExportMaps}
-          className="w-full p-4 rounded-xl border border-stone-200 bg-surface hover:bg-stone-100 transition-colors flex items-center gap-3.5 text-left cursor-pointer"
-        >
-          <div className="w-10 h-10 rounded-xl bg-primary-50 border border-primary-200 text-primary-700 flex items-center justify-center shrink-0">
-            <Map size={18} strokeWidth={1.75} />
+        {/* Google Maps Pastel Card */}
+        <div className="p-4 rounded-3xl border border-pastel-sky-border bg-pastel-sky/55 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-surface-card border border-pastel-sky-border text-pastel-sky-ink flex items-center justify-center shrink-0 shadow-xs">
+              <Map size={18} strokeWidth={1.85} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-semibold text-ink-900">
+                Google Maps
+              </h3>
+              <p className="text-xs text-ink-600 mt-0.5">
+                Buka navigasi antar titik perjalanan secara berurutan.
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-stone-900">
-              Buka rute di Google Maps
-            </h3>
-            <p className="text-xs text-stone-500 mt-0.5">
-              Navigasi langsung antar titik perjalanan secara berurutan.
-            </p>
-          </div>
-        </button>
 
-        <button
-          type="button"
-          onClick={handleExportImage}
-          disabled={isExportingImage}
-          className="w-full p-4 rounded-xl border border-stone-200 bg-surface hover:bg-stone-100 transition-colors flex items-center gap-3.5 text-left cursor-pointer disabled:opacity-60"
-        >
-          <div className="w-10 h-10 rounded-xl bg-primary-50 border border-primary-200 text-primary-700 flex items-center justify-center shrink-0">
-            <ImageIcon size={18} strokeWidth={1.75} />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-stone-900">
-              {isExportingImage ? 'Membuat gambar PNG...' : 'Unduh sebagai Gambar (PNG)'}
-            </h3>
-            <p className="text-xs text-stone-500 mt-0.5">
-              Ringkasan rute harian siap dibagikan ke media sosial.
-            </p>
-          </div>
-        </button>
+          <Button
+            variant="secondary"
+            size="sm"
+            pill
+            onClick={handleExportMaps}
+            className="shrink-0 bg-surface-card"
+          >
+            Buka Rute
+          </Button>
+        </div>
 
-        <button
-          type="button"
-          onClick={handleExportPDF}
-          disabled={isExporting}
-          className={`w-full p-4 rounded-xl border transition-colors flex items-center gap-3.5 text-left cursor-pointer disabled:opacity-60 ${
+        {/* PNG Image Pastel Card */}
+        <div className="p-4 rounded-3xl border border-pastel-lavender-border bg-pastel-lavender/55 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-surface-card border border-pastel-lavender-border text-pastel-lavender-ink flex items-center justify-center shrink-0 shadow-xs">
+              <ImageIcon size={18} strokeWidth={1.85} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-semibold text-ink-900">
+                Gambar Ringkasan (PNG)
+              </h3>
+              <p className="text-xs text-ink-600 mt-0.5">
+                Kartu jadwal harian siap dibagikan ke media sosial.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            pill
+            isLoading={isExportingImage}
+            onClick={handleExportImage}
+            className="shrink-0"
+          >
+            Unduh PNG
+          </Button>
+        </div>
+
+        {/* PDF Pastel Card */}
+        <div
+          className={`p-4 rounded-3xl border flex items-center justify-between gap-3 transition-colors ${
             exportSuccess
-              ? 'bg-success-bg border-success/30'
-              : 'bg-surface border-stone-200 hover:bg-stone-100'
+              ? 'bg-pastel-sage/75 border-pastel-sage-border'
+              : 'bg-pastel-butter/55 border-pastel-butter-border'
           }`}
         >
-          <div
-            className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
-              exportSuccess
-                ? 'bg-success text-white border-success'
-                : 'bg-accent-50 border-accent-200 text-accent-600'
-            }`}
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs ${
+                exportSuccess
+                  ? 'bg-success text-white border-success'
+                  : 'bg-surface-card border-pastel-butter-border text-pastel-butter-ink'
+              }`}
+            >
+              {exportSuccess ? (
+                <Check size={18} strokeWidth={2.2} aria-hidden="true" />
+              ) : (
+                <Download size={18} strokeWidth={1.85} aria-hidden="true" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-semibold text-ink-900">
+                {exportSuccess ? 'PDF Berhasil Diunduh' : 'Dokumen PDF'}
+              </h3>
+              <p className="text-xs text-ink-600 mt-0.5">
+                Simpan jadwal lengkap untuk dibaca saat offline.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            variant="primary"
+            size="sm"
+            pill
+            isLoading={isExporting}
+            onClick={handleExportPDF}
+            className="shrink-0"
           >
-            {exportSuccess ? (
-              <Check size={18} strokeWidth={2} />
-            ) : (
-              <Download size={18} strokeWidth={1.75} />
-            )}
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-stone-900">
-              {isExporting
-                ? 'Menyusun dokumen PDF...'
-                : exportSuccess
-                  ? 'Berhasil diunduh'
-                  : 'Unduh sebagai PDF'}
-            </h3>
-            <p className="text-xs text-stone-500 mt-0.5">
-              Simpan jadwal lengkap untuk dibaca saat offline.
-            </p>
-          </div>
-        </button>
+            Unduh PDF
+          </Button>
+        </div>
       </div>
     </Modal>
   )
