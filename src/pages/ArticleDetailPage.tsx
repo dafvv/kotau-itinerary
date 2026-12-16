@@ -8,7 +8,6 @@ import {
   Heart,
   MapPin,
   MessageCircle,
-  Route,
   Send,
   Share2,
   Trash2,
@@ -24,6 +23,7 @@ import {
 import { useAuth } from '@/features/auth/useAuth'
 import { sanitizeArticleHtml, validateEmbedUrl } from '@/lib/sanitize'
 import { handleImageError, DEFAULT_IMAGE_FALLBACK } from '@/lib/imageFallback'
+import { EmbeddedItineraryCard } from '@/features/articles/EmbeddedItineraryCard'
 import type { ContentBlock } from '@/types/article'
 import {
   Badge,
@@ -103,28 +103,11 @@ function renderContentBlock(block: ContentBlock) {
     case 'embed_itinerary':
       if (!block.itinerary_id) return null
       return (
-        <div
+        <EmbeddedItineraryCard
           key={block.id}
-          className="my-6 p-4 rounded-2xl bg-primary-50 border border-primary-200 flex items-center justify-between gap-4"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white text-primary-700 border border-primary-200 flex items-center justify-center shrink-0">
-              <Route size={18} strokeWidth={1.75} />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-primary-800">Rute Terkait</p>
-              <p className="text-sm font-semibold text-stone-900">
-                {block.caption || 'Lihat Itinerary Perjalanan'}
-              </p>
-            </div>
-          </div>
-          <Link
-            to={`/itinerary/${block.itinerary_id}`}
-            className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold transition-colors shrink-0"
-          >
-            Buka Rute
-          </Link>
-        </div>
+          itineraryId={block.itinerary_id}
+          fallbackCaption={block.caption}
+        />
       )
 
     case 'embed_video': {

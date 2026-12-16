@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Upload } from 'lucide-react'
 import { createArticle, fetchArticleTags } from '@/lib/api/articles'
+import { fetchUserItineraries } from '@/lib/api/itinerary'
 import { uploadImageToSupabase } from '@/lib/api/storage'
-import type { ArticleStatus, CreateArticlePayload } from '@/types/article'
+import type { ArticleStatus, ContentBlock, CreateArticlePayload } from '@/types/article'
 import { Button, Card, Input, useToast } from '@/components/ui'
 
 export function WriteArticlePage() {
@@ -18,6 +19,7 @@ export function WriteArticlePage() {
   const [coverImageUrl, setCoverImageUrl] = useState('')
   const [city, setCity] = useState('Yogyakarta')
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([])
+  const [selectedItineraryId, setSelectedItineraryId] = useState('')
   const [status, setStatus] = useState<ArticleStatus>('published')
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -26,6 +28,11 @@ export function WriteArticlePage() {
     queryKey: ['article-tags'],
     queryFn: fetchArticleTags,
     staleTime: 1000 * 60 * 10,
+  })
+
+  const { data: userItineraries = [] } = useQuery({
+    queryKey: ['itineraries'],
+    queryFn: fetchUserItineraries,
   })
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,6 +50,7 @@ export function WriteArticlePage() {
       )
     } finally {
       setIsUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
 
@@ -76,14 +84,26 @@ export function WriteArticlePage() {
       .map((p) => p.trim())
       .filter(Boolean)
 
+    const blocks: ContentBlock[] = paragraphs.map((text, idx) => ({
+      id: `b-${idx + 1}`,
+      type: 'paragraph',
+      text,
+    }))
+
+    if (selectedItineraryId) {
+      const selectedTrip = userItineraries.find((it) => it.id === selectedItineraryId)
+      blocks.push({
+        id: 'b-itinerary',
+        type: 'embed_itinerary',
+        itinerary_id: selectedItineraryId,
+        caption: selectedTrip?.title || 'Lihat Itinerary Perjalanan',
+      })
+    }
+
     const payload: CreateArticlePayload = {
       title,
       excerpt: excerpt.trim() || null,
-      content: paragraphs.map((text, idx) => ({
-        id: `b-${idx + 1}`,
-        type: 'paragraph',
-        text,
-      })),
+      content: blocks,
       cover_image_url: coverImageUrl.trim() || null,
       status,
       city: city.trim() || null,
@@ -227,6 +247,30 @@ export function WriteArticlePage() {
                   )
                 })}
               </div>
+            </div>
+          )}
+
+          {userItineraries.length > 0 && (
+            <div>
+              <label
+                htmlFor="guide-itinerary"
+                className="text-xs font-medium text-stone-700 mb-1.5 block"
+              >
+                Sematkan Itinerary (opsional)
+              </label>
+              <select
+                id="guide-itinerary"
+                value={selectedItineraryId}
+                onChange={(e) => setSelectedItineraryId(e.target.value)}
+                className="w-full h-10 rounded-xl bg-white border border-stone-300 px-3.5 text-sm text-stone-900 focus:outline-none focus:border-primary-600 cursor-pointer"
+              >
+                <option value="">Tidak ada itinerary tersemat</option>
+                {userItineraries.map((trip) => (
+                  <option key={trip.id} value={trip.id}>
+                    {trip.title} ({trip.city} • {trip.days.length} Hari)
+                  </option>
+                ))}
+              </select>
             </div>
           )}
 
