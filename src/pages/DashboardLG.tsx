@@ -1,26 +1,52 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '@/features/auth/useAuth'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { fetchTransportRoutes, createTransportRoute } from '@/lib/api/listings'
-import { fetchArticles } from '@/lib/api/articles'
-import { addCustomPOI } from '@/lib/api/poi'
-import { POI_CATEGORY_LABELS } from '@/types/poi'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
-  Box,
   Bus,
+  CheckCircle2,
+  Eye,
+  EyeOff,
   FileEdit,
   FileText,
   Landmark,
   Lock,
   MapPin,
+  Pencil,
+  Plus,
   Route,
-  Ticket,
+  Search,
+  ShieldCheck,
+  Trash2,
 } from 'lucide-react'
-import { Badge, Button, Card, useToast } from '@/components/ui'
+import { useAuth } from '@/features/auth/useAuth'
+import {
+  deleteTransportRoute,
+  fetchAllListingsForModeration,
+  fetchFilteredTransportRoutes,
+  updateTransportRoute,
+} from '@/lib/api/listings'
+import { deletePOI, fetchPOIsForModeration, setPOIVerified } from '@/lib/api/poi'
+import { fetchArticlesByAuthor } from '@/lib/api/articles'
+import { fetchRoleRequestsQueue } from '@/lib/api/auth'
+import { TRANSPORT_TYPE_LABELS, type TransportRoute } from '@/types/listing'
+import { POI_CATEGORY_LABELS, type POIMarker } from '@/types/poi'
+import { TransportRouteFormModal } from '@/features/ecosystem/TransportRouteFormModal'
+import { OfficialPOIFormModal } from '@/features/ecosystem/OfficialPOIFormModal'
+import { ModerationQueuePanel } from '@/features/ecosystem/ModerationQueuePanel'
+import {
+  Badge,
+  Button,
+  Card,
+  CardSkeleton,
+  EmptyState,
+  ErrorState,
+  Modal,
+  useToast,
+} from '@/components/ui'
 
-type DashboardTab = 'transit' | 'landmarks' | 'articles'
+type DashboardTab = 'transit' | 'landmarks' | 'moderation' | 'articles'
+type VerifyFilter = 'all' | 'unverified' | 'verified'
 
 export function DashboardLG() {
   const { isAuthenticated, profile } = useAuth()
@@ -28,88 +54,144 @@ export function DashboardLG() {
   const { toast } = useToast()
 
   const [activeTab, setActiveTab] = useState<DashboardTab>('transit')
-  const [showForm, setShowForm] = useState(false)
+  const [routeSearch, setRouteSearch] = useState('')
+  const [poiSearch, setPoiSearch] = useState('')
+  const [poiVerifyFilter, setPoiVerifyFilter] = useState<VerifyFilter>('all')
 
-  // Transit Route Form
-  const [routeName, setRouteName] = useState('')
-  const [transportType, setTransportType] = useState<
-    'angkot' | 'bus' | 'train' | 'ferry' | 'other'
-  >('bus')
-  const [routeDescription, setRouteDescription] = useState('')
-  const [routeFare, setRouteFare] = useState('')
-  const [routeFrequency, setRouteFrequency] = useState('')
-  const [routeStopsText, setRouteStopsText] = useState('')
+  const [isRouteModalOpen, setIsRouteModalOpen] = useState(false)
+  const [editingRoute, setEditingRoute] = useState<TransportRoute | null>(null)
+  const [deletingRoute, setDeletingRoute] = useState<TransportRoute | null>(null)
 
-  // Landmark Form
-  const [landmarkName, setLandmarkName] = useState('')
-  const [landmarkCategory, setLandmarkCategory] = useState<
-    | 'destination'
-    | 'culinary'
-    | 'accommodation'
-    | 'transport'
-    | 'activity'
-    | 'shopping'
-    | 'rental'
-  >('destination')
-  const [landmarkCity, setLandmarkCity] = useState('Yogyakarta')
-  const [landmarkAddress, setLandmarkAddress] = useState('')
-  const [landmarkFee, setLandmarkFee] = useState('')
-  const [landmarkDesc, setLandmarkDesc] = useState('')
-  const [landmarkLat, setLandmarkLat] = useState('-7.8052')
-  const [landmarkLng, setLandmarkLng] = useState('110.3647')
-  const [landmarkCover, setLandmarkCover] = useState('')
+  const [isPOIModalOpen, setIsPOIModalOpen] = useState(false)
+  const [editingPOI, setEditingPOI] = useState<POIMarker | null>(null)
+  const [deletingPOI, setDeletingPOI] = useState<POIMarker | null>(null)
 
-  const { data: routes, isLoading: routesLoading } = useQuery({
-    queryKey: ['transport-routes'],
-    queryFn: fetchTransportRoutes,
-    enabled: isAuthenticated && profile?.category === 'lg',
+  const isLG = isAuthenticated && profile?.category === 'lg'
+
+  const {
+    data: routes = [],
+    isLoading: routesLoading,
+    isError: routesError,
+    refetch: refetchRoutes,
+  } = useQuery({
+    queryKey: ['lg-transport-routes'],
+    queryFn: () => fetchFilteredTransportRoutes({ includeInactive: true }),
+    enabled: isLG,
   })
 
-  const { data: articles, isLoading: articlesLoading } = useQuery({
-    queryKey: ['articles'],
-    queryFn: fetchArticles,
-    enabled: isAuthenticated && profile?.category === 'lg',
+  const {
+    data: pois = [],
+    isLoading: poisLoading,
+    isError: poisError,
+    refetch: refetchPOIs,
+  } = useQuery({
+    queryKey: ['lg-pois'],
+    queryFn: fetchPOIsForModeration,
+    enabled: isLG,
   })
 
-  const lgArticles = articles?.filter((art) => art.author_id === profile?.id) ?? []
+  const { data: pendingRoles = [] } = useQuery({
+    queryKey: ['lg-role-requests', 'pending'],
+    queryFn: () => fetchRoleRequestsQueue('pending'),
+    enabled: isLG,
+  })
 
-  const transitMutation = useMutation({
-    mutationFn: (payload: Parameters<typeof createTransportRoute>[0]) =>
-      createTransportRoute(payload),
-    onSuccess: () => {
+  const { data: allListings = [] } = useQuery({
+    queryKey: ['lg-moderation-listings'],
+    queryFn: fetchAllListingsForModeration,
+    enabled: isLG,
+  })
+
+  const {
+    data: lgArticles = [],
+    isLoading: articlesLoading,
+    isError: articlesError,
+    refetch: refetchArticles,
+  } = useQuery({
+    queryKey: ['lg-articles', profile?.id],
+    queryFn: () => fetchArticlesByAuthor(profile!.id),
+    enabled: isLG && Boolean(profile?.id),
+  })
+
+  const toggleRouteActiveMutation = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      updateTransportRoute(id, { is_active: isActive }),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: ['lg-transport-routes'] })
       queryClient.invalidateQueries({ queryKey: ['transport-routes'] })
-      setShowForm(false)
-      setRouteName('')
-      setRouteDescription('')
-      setRouteFare('')
-      setRouteFrequency('')
-      setRouteStopsText('')
-      toast.success('Rute transportasi resmi berhasil ditambahkan.')
+      toast.success(
+        updated.is_active
+          ? `Rute "${updated.route_name}" diaktifkan.`
+          : `Rute "${updated.route_name}" dinonaktifkan.`
+      )
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menambahkan rute resmi.')
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status rute.')
     },
   })
 
-  const landmarkMutation = useMutation({
-    mutationFn: (payload: Parameters<typeof addCustomPOI>[0]) => addCustomPOI(payload),
+  const deleteRouteMutation = useMutation({
+    mutationFn: (id: string) => deleteTransportRoute(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['pois'] })
-      setShowForm(false)
-      setLandmarkName('')
-      setLandmarkCity('Yogyakarta')
-      setLandmarkAddress('')
-      setLandmarkFee('')
-      setLandmarkDesc('')
-      setLandmarkCover('')
-      toast.success('Landmark resmi berhasil disimpan ke peta.')
+      queryClient.invalidateQueries({ queryKey: ['lg-transport-routes'] })
+      queryClient.invalidateQueries({ queryKey: ['transport-routes'] })
+      setDeletingRoute(null)
+      toast.success('Rute transportasi berhasil dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan landmark.')
+      toast.error(err instanceof Error ? err.message : 'Gagal menghapus rute.')
     },
   })
 
-  if (!isAuthenticated || profile?.category !== 'lg') {
+  const verifyPOIMutation = useMutation({
+    mutationFn: ({ id, isVerified }: { id: string; isVerified: boolean }) =>
+      setPOIVerified(id, isVerified),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: ['lg-pois'] })
+      queryClient.invalidateQueries({ queryKey: ['explore-pois'] })
+      queryClient.invalidateQueries({ queryKey: ['pois'] })
+      toast.success(
+        updated.is_verified
+          ? `"${updated.name}" ditandai terverifikasi.`
+          : `Verifikasi "${updated.name}" dicabut.`
+      )
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui verifikasi POI.')
+    },
+  })
+
+  const deletePOIMutation = useMutation({
+    mutationFn: (id: string) => deletePOI(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['lg-pois'] })
+      queryClient.invalidateQueries({ queryKey: ['explore-pois'] })
+      queryClient.invalidateQueries({ queryKey: ['pois'] })
+      setDeletingPOI(null)
+      toast.success('Landmark berhasil dihapus.')
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal menghapus landmark.')
+    },
+  })
+
+  const filteredRoutes = useMemo(() => {
+    const q = routeSearch.trim().toLowerCase()
+    if (!q) return routes
+    return routes.filter((r) => `${r.route_name} ${r.city}`.toLowerCase().includes(q))
+  }, [routes, routeSearch])
+
+  const filteredPOIs = useMemo(() => {
+    const q = poiSearch.trim().toLowerCase()
+    return pois.filter((p) => {
+      if (poiVerifyFilter === 'unverified' && p.is_verified) return false
+      if (poiVerifyFilter === 'verified' && !p.is_verified) return false
+      if (q && !`${p.name} ${p.city ?? ''}`.toLowerCase().includes(q)) return false
+      return true
+    })
+  }, [pois, poiSearch, poiVerifyFilter])
+
+  if (!isLG) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4 py-12">
         <div className="w-12 h-12 rounded-full bg-error-bg text-error flex items-center justify-center mb-4">
@@ -123,56 +205,17 @@ export function DashboardLG() {
     )
   }
 
-  const handleTransitSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const stops = routeStopsText
-      .split(',')
-      .map((stopName, idx) => ({
-        name: stopName.trim(),
-        location: {
-          type: 'Point' as const,
-          coordinates: [110.364203 + idx * 0.005, -7.805284] as [number, number],
-        },
-        sequence: idx + 1,
-      }))
-      .filter((s) => s.name.length > 0)
-
-    transitMutation.mutate({
-      route_name: routeName,
-      transport_type: transportType,
-      city: 'Yogyakarta',
-      description: routeDescription || null,
-      stops,
-      fare_from: parseInt(routeFare, 10) || null,
-      fare_to: parseInt(routeFare, 10) ? parseInt(routeFare, 10) + 3000 : null,
-      frequency_minutes: parseInt(routeFrequency, 10) || null,
-    })
-  }
-
-  const handleLandmarkSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    landmarkMutation.mutate({
-      name: landmarkName,
-      category: landmarkCategory,
-      city: landmarkCity || 'Yogyakarta',
-      address: landmarkAddress || undefined,
-      entrance_fee:
-        landmarkCategory === 'destination' ? parseInt(landmarkFee, 10) || 0 : null,
-      location: {
-        type: 'Point' as const,
-        coordinates: [
-          parseFloat(landmarkLng) || 110.364203,
-          parseFloat(landmarkLat) || -7.805284,
-        ],
-      },
-      cover_image_url: landmarkCover || null,
-      description: landmarkDesc,
-    })
-  }
+  const activeRouteCount = routes.filter((r) => r.is_active).length
+  const verifiedPOICount = pois.filter((p) => p.is_verified).length
+  const unverifiedListingCount = allListings.filter((l) => !l.is_verified).length
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <Card padding="md" className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      {/* Header */}
+      <Card
+        padding="lg"
+        className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+      >
         <div>
           <Link
             to="/account"
@@ -181,35 +224,87 @@ export function DashboardLG() {
             <ArrowLeft size={14} strokeWidth={1.75} />
             <span>Kembali ke Akun</span>
           </Link>
-          <h1 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
-            <Landmark className="text-primary-600" size={22} strokeWidth={1.75} />
-            <span>Dashboard Pemerintah Daerah</span>
-          </h1>
-          <p className="text-stone-500 text-sm mt-0.5">
-            Portal resmi kontributor instansi pemerintah kota.
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl font-bold text-stone-900 flex items-center gap-2">
+              <Landmark className="text-primary-600" size={22} strokeWidth={1.75} />
+              <span>Dashboard Pemerintah Daerah</span>
+            </h1>
+            {profile?.is_verified && (
+              <Badge variant="success">
+                <CheckCircle2 size={12} />
+                <span>Instansi Terverifikasi</span>
+              </Badge>
+            )}
+          </div>
+          <p className="text-stone-500 text-sm mt-1">
+            Kelola koridor transportasi publik, verifikasi landmark kota, dan moderasi mitra.
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          leftIcon={<Box size={16} strokeWidth={1.75} />}
-          onClick={() => setShowForm(!showForm)}
-        >
-          {showForm
-            ? 'Batal'
-            : activeTab === 'transit'
-              ? 'Tambah Rute Resmi'
-              : activeTab === 'landmarks'
-                ? 'Tambah Landmark Resmi'
-                : 'Tulis Pengumuman'}
-        </Button>
+        <div className="flex items-center gap-2.5 shrink-0">
+          {activeTab === 'transit' && (
+            <Button
+              variant="primary"
+              leftIcon={<Plus size={16} strokeWidth={2} />}
+              onClick={() => {
+                setEditingRoute(null)
+                setIsRouteModalOpen(true)
+              }}
+            >
+              Tambah Rute Resmi
+            </Button>
+          )}
+          {activeTab === 'landmarks' && (
+            <Button
+              variant="primary"
+              leftIcon={<Plus size={16} strokeWidth={2} />}
+              onClick={() => {
+                setEditingPOI(null)
+                setIsPOIModalOpen(true)
+              }}
+            >
+              Tambah Landmark Resmi
+            </Button>
+          )}
+          {activeTab === 'articles' && (
+            <Link
+              to="/write-guide"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-xs transition-colors"
+            >
+              <FileEdit size={15} strokeWidth={1.75} />
+              <span>Tulis Panduan Resmi</span>
+            </Link>
+          )}
+        </div>
       </Card>
 
-      <div className="flex bg-stone-100 p-1 rounded-xl gap-1">
+      {/* KPI Summary */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card padding="md">
+          <p className="text-xs font-medium text-stone-500">Rute Transit Aktif</p>
+          <p className="text-2xl font-bold text-primary-700 mt-1">{activeRouteCount}</p>
+        </Card>
+        <Card padding="md">
+          <p className="text-xs font-medium text-stone-500">Landmark Terverifikasi</p>
+          <p className="text-2xl font-bold text-stone-900 mt-1">{verifiedPOICount}</p>
+        </Card>
+        <Card padding="md">
+          <p className="text-xs font-medium text-stone-500">Pengajuan Peran Menunggu</p>
+          <p className="text-2xl font-bold text-warning mt-1">{pendingRoles.length}</p>
+        </Card>
+        <Card padding="md">
+          <p className="text-xs font-medium text-stone-500">Usaha Belum Verifikasi</p>
+          <p className="text-2xl font-bold text-accent-600 mt-1">{unverifiedListingCount}</p>
+        </Card>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex bg-stone-100 p-1 rounded-xl gap-1 overflow-x-auto">
         {(
           [
             { id: 'transit', label: 'Transportasi Resmi', icon: Route },
-            { id: 'landmarks', label: 'Landmark Resmi', icon: MapPin },
+            { id: 'landmarks', label: 'Landmark & POI', icon: MapPin },
+            { id: 'moderation', label: 'Antrean Verifikasi', icon: ShieldCheck },
             { id: 'articles', label: 'Publikasi Kota', icon: FileText },
           ] as const
         ).map((tab) => {
@@ -219,11 +314,8 @@ export function DashboardLG() {
             <button
               key={tab.id}
               type="button"
-              onClick={() => {
-                setActiveTab(tab.id)
-                setShowForm(false)
-              }}
-              className={`flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              onClick={() => setActiveTab(tab.id)}
+              className={`shrink-0 flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 active
                   ? 'bg-white text-stone-900 shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -236,355 +328,433 @@ export function DashboardLG() {
         })}
       </div>
 
-      {showForm && (
-        <Card padding="lg" className="animate-fade-in">
-          {activeTab === 'transit' && (
-            <>
-              <h2 className="text-base font-semibold mb-4 text-stone-900">
-                Tambah Jalur Transportasi Umum Resmi
-              </h2>
-              <form
-                onSubmit={handleTransitSubmit}
-                className="grid grid-cols-1 md:grid-cols-2 gap-4"
-              >
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Nama Jalur</label>
-                  <input
-                    required
-                    type="text"
-                    value={routeName}
-                    onChange={(e) => setRouteName(e.target.value)}
-                    placeholder="Contoh: Trans Jogja Jalur 1A"
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
+      {/* Tab 1: Transport Routes */}
+      {activeTab === 'transit' && (
+        <div className="space-y-4">
+          <Card padding="md" className="flex items-center gap-3">
+            <div className="flex-1 flex items-center h-10 rounded-xl bg-white border border-stone-300 px-3 focus-within:border-primary-600">
+              <Search size={15} strokeWidth={1.75} className="text-stone-400 mr-2 shrink-0" />
+              <input
+                type="search"
+                value={routeSearch}
+                onChange={(e) => setRouteSearch(e.target.value)}
+                placeholder="Cari jalur transportasi atau kota..."
+                className="flex-1 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 outline-none"
+              />
+            </div>
+          </Card>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Moda Transportasi</label>
-                  <select
-                    value={transportType}
-                    onChange={(e) =>
-                      setTransportType(
-                        e.target.value as 'angkot' | 'bus' | 'train' | 'ferry' | 'other'
-                      )
-                    }
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  >
-                    <option value="bus">Bus Kota / BRT</option>
-                    <option value="angkot">Angkutan Kota</option>
-                    <option value="train">Kereta Commuter</option>
-                    <option value="ferry">Ferry</option>
-                    <option value="other">Lainnya</option>
-                  </select>
-                </div>
+          {routesLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          ) : routesError ? (
+            <ErrorState
+              title="Gagal memuat rute transportasi"
+              message="Terjadi kendala saat mengambil daftar koridor resmi."
+              onRetry={() => refetchRoutes()}
+            />
+          ) : filteredRoutes.length === 0 ? (
+            <EmptyState
+              icon={<Bus size={22} strokeWidth={1.75} />}
+              title="Belum ada rute transportasi resmi"
+              description="Tambahkan koridor bus kota, angkot, atau kereta agar wisatawan dapat memilihnya di itinerary."
+              action={
+                <Button
+                  variant="primary"
+                  leftIcon={<Plus size={15} strokeWidth={2} />}
+                  onClick={() => {
+                    setEditingRoute(null)
+                    setIsRouteModalOpen(true)
+                  }}
+                >
+                  Tambah Rute Resmi
+                </Button>
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredRoutes.map((route) => (
+                <Card key={route.id} padding="md" className="space-y-3 flex flex-col justify-between">
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Bus size={17} strokeWidth={1.75} className="text-primary-600 shrink-0" />
+                        <h3 className="font-semibold text-sm text-stone-900 truncate">
+                          {route.route_name}
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Badge variant="primary">
+                          {TRANSPORT_TYPE_LABELS[route.transport_type]}
+                        </Badge>
+                        <Badge variant={route.is_active ? 'success' : 'default'}>
+                          {route.is_active ? 'Aktif' : 'Non-aktif'}
+                        </Badge>
+                      </div>
+                    </div>
 
-                <div className="space-y-1 md:col-span-2">
-                  <label className="text-xs font-medium text-stone-700">Keterangan Rute</label>
-                  <textarea
-                    value={routeDescription}
-                    onChange={(e) => setRouteDescription(e.target.value)}
-                    rows={3}
-                    className="w-full p-3 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
+                    <p className="text-xs text-stone-500 font-medium">{route.city}</p>
+                    {route.description && (
+                      <p className="text-xs text-stone-600 line-clamp-2">{route.description}</p>
+                    )}
 
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Tarif Resmi (Rp)</label>
-                  <input
-                    required
-                    type="number"
-                    value={routeFare}
-                    onChange={(e) => setRouteFare(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">
-                    Interval Kedatangan (Menit)
-                  </label>
-                  <input
-                    required
-                    type="number"
-                    value={routeFrequency}
-                    onChange={(e) => setRouteFrequency(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="space-y-1 md:col-span-2">
-                  <label className="text-xs font-medium text-stone-700">
-                    Daftar Halte Resmi (pisahkan koma)
-                  </label>
-                  <input
-                    required
-                    type="text"
-                    value={routeStopsText}
-                    onChange={(e) => setRouteStopsText(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="md:col-span-2 pt-3 flex justify-end gap-2.5 border-t border-stone-200">
-                  <Button variant="outline" onClick={() => setShowForm(false)}>
-                    Batal
-                  </Button>
-                  <Button type="submit" variant="primary" isLoading={transitMutation.isPending}>
-                    Simpan Rute Resmi
-                  </Button>
-                </div>
-              </form>
-            </>
-          )}
-
-          {activeTab === 'landmarks' && (
-            <>
-              <h2 className="text-base font-semibold mb-4 text-stone-900">
-                Tambah Landmark Cagar Budaya / Wisata Resmi
-              </h2>
-              <form
-                onSubmit={handleLandmarkSubmit}
-                className="grid grid-cols-1 md:grid-cols-2 gap-4"
-              >
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Nama Landmark</label>
-                  <input
-                    required
-                    type="text"
-                    value={landmarkName}
-                    onChange={(e) => setLandmarkName(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Kategori</label>
-                  <select
-                    value={landmarkCategory}
-                    onChange={(e) =>
-                      setLandmarkCategory(e.target.value as typeof landmarkCategory)
-                    }
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  >
-                    {Object.entries(POI_CATEGORY_LABELS).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Kota</label>
-                  <input
-                    required
-                    type="text"
-                    value={landmarkCity}
-                    onChange={(e) => setLandmarkCity(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Alamat</label>
-                  <input
-                    type="text"
-                    value={landmarkAddress}
-                    onChange={(e) => setLandmarkAddress(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                {landmarkCategory === 'destination' && (
-                  <div className="space-y-1 md:col-span-2 bg-primary-50 p-3.5 rounded-xl border border-primary-200">
-                    <label className="text-xs font-medium text-primary-800 flex items-center gap-1.5">
-                      <Ticket size={14} strokeWidth={1.75} />
-                      <span>Biaya Tiket Resmi (Rp)</span>
-                    </label>
-                    <input
-                      type="number"
-                      value={landmarkFee}
-                      onChange={(e) => setLandmarkFee(e.target.value)}
-                      min="0"
-                      className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                    />
+                    <div className="bg-surface-subtle p-3 rounded-xl border border-stone-200 space-y-1.5 text-xs text-stone-600">
+                      <p className="line-clamp-2">
+                        <strong>Halte:</strong>{' '}
+                        {route.stops.map((s) => s.name).join(' → ') || 'Belum diisi'}
+                      </p>
+                      <div className="flex justify-between pt-1 border-t border-stone-200/80">
+                        <span>
+                          Tarif:{' '}
+                          {route.fare_from !== null
+                            ? `Rp ${route.fare_from.toLocaleString('id-ID')}`
+                            : 'Menyesuaikan'}
+                        </span>
+                        <span>Interval: Tiap {route.frequency_minutes || 15} mnt</span>
+                      </div>
+                    </div>
                   </div>
-                )}
 
-                <div className="space-y-1 md:col-span-2">
-                  <label className="text-xs font-medium text-stone-700">Deskripsi Resmi</label>
-                  <textarea
-                    required
-                    value={landmarkDesc}
-                    onChange={(e) => setLandmarkDesc(e.target.value)}
-                    rows={3}
-                    className="w-full p-3 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Latitude</label>
-                  <input
-                    required
-                    type="text"
-                    value={landmarkLat}
-                    onChange={(e) => setLandmarkLat(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-700">Longitude</label>
-                  <input
-                    required
-                    type="text"
-                    value={landmarkLng}
-                    onChange={(e) => setLandmarkLng(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="space-y-1 md:col-span-2">
-                  <label className="text-xs font-medium text-stone-700">
-                    URL Gambar Sampul (Opsional)
-                  </label>
-                  <input
-                    type="url"
-                    value={landmarkCover}
-                    onChange={(e) => setLandmarkCover(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:border-primary-600"
-                  />
-                </div>
-
-                <div className="md:col-span-2 pt-3 flex justify-end gap-2.5 border-t border-stone-200">
-                  <Button variant="outline" onClick={() => setShowForm(false)}>
-                    Batal
-                  </Button>
-                  <Button type="submit" variant="primary" isLoading={landmarkMutation.isPending}>
-                    Simpan Landmark Resmi
-                  </Button>
-                </div>
-              </form>
-            </>
+                  <div className="flex items-center gap-2 pt-2 border-t border-stone-200">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      leftIcon={<Pencil size={13} strokeWidth={1.75} />}
+                      onClick={() => {
+                        setEditingRoute(route)
+                        setIsRouteModalOpen(true)
+                      }}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      isLoading={toggleRouteActiveMutation.isPending}
+                      leftIcon={
+                        route.is_active ? (
+                          <EyeOff size={13} strokeWidth={1.75} />
+                        ) : (
+                          <Eye size={13} strokeWidth={1.75} />
+                        )
+                      }
+                      onClick={() =>
+                        toggleRouteActiveMutation.mutate({
+                          id: route.id,
+                          isActive: !route.is_active,
+                        })
+                      }
+                    >
+                      {route.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingRoute(route)}
+                      className="w-9 h-9 rounded-xl border border-stone-200 hover:bg-error-bg text-stone-400 hover:text-error flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      aria-label={`Hapus ${route.route_name}`}
+                    >
+                      <Trash2 size={14} strokeWidth={1.75} />
+                    </button>
+                  </div>
+                </Card>
+              ))}
+            </div>
           )}
+        </div>
+      )}
 
-          {activeTab === 'articles' && (
-            <div className="text-center py-6 space-y-3">
-              <h3 className="text-base font-semibold text-stone-900">
-                Tulis Informasi / Panduan Resmi Kota
-              </h3>
-              <p className="text-sm text-stone-500 max-w-sm mx-auto">
-                Sampaikan sejarah, potensi daerah, atau informasi resmi pariwisata kota.
-              </p>
-              <Link
-                to="/write-guide"
-                className="inline-flex items-center gap-1.5 px-5 h-10 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm transition-colors"
-              >
-                <FileEdit size={16} strokeWidth={1.75} />
-                <span>Mulai Menulis Panduan Resmi</span>
-              </Link>
+      {/* Tab 2: Landmarks & POIs */}
+      {activeTab === 'landmarks' && (
+        <div className="space-y-4">
+          <Card padding="md" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="flex-1 flex items-center h-10 rounded-xl bg-white border border-stone-300 px-3 focus-within:border-primary-600">
+              <Search size={15} strokeWidth={1.75} className="text-stone-400 mr-2 shrink-0" />
+              <input
+                type="search"
+                value={poiSearch}
+                onChange={(e) => setPoiSearch(e.target.value)}
+                placeholder="Cari landmark atau kota..."
+                className="flex-1 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 outline-none"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {(
+                [
+                  { id: 'all', label: 'Semua' },
+                  { id: 'unverified', label: 'Belum Verifikasi' },
+                  { id: 'verified', label: 'Terverifikasi' },
+                ] as const
+              ).map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setPoiVerifyFilter(pill.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    poiVerifyFilter === pill.id
+                      ? 'bg-primary-600 text-white border-primary-600'
+                      : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          {poisLoading ? (
+            <div className="space-y-3">
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          ) : poisError ? (
+            <ErrorState
+              title="Gagal memuat daftar landmark"
+              message="Terjadi kendala saat mengambil katalog POI kota."
+              onRetry={() => refetchPOIs()}
+            />
+          ) : filteredPOIs.length === 0 ? (
+            <EmptyState
+              icon={<MapPin size={22} strokeWidth={1.75} />}
+              title="Tidak ada landmark ditemukan"
+              description="Tambahkan titik cagar budaya atau destinasi resmi agar muncul di peta."
+            />
+          ) : (
+            <div className="space-y-3">
+              {filteredPOIs.map((poi) => (
+                <Card
+                  key={poi.id}
+                  padding="md"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <Badge variant="primary">{POI_CATEGORY_LABELS[poi.category]}</Badge>
+                      <Badge variant={poi.is_verified ? 'success' : 'warning'}>
+                        {poi.is_verified ? 'Terverifikasi' : 'Belum Verifikasi'}
+                      </Badge>
+                    </div>
+                    <h3 className="text-sm font-semibold text-stone-900 truncate">{poi.name}</h3>
+                    <p className="text-xs text-stone-500 truncate">
+                      {poi.address ? `${poi.address}, ` : ''}
+                      {poi.city || 'Indonesia'}
+                      {poi.entrance_fee ? ` • Tiket Rp ${poi.entrance_fee.toLocaleString('id-ID')}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      type="button"
+                      variant={poi.is_verified ? 'outline' : 'primary'}
+                      size="sm"
+                      isLoading={verifyPOIMutation.isPending}
+                      leftIcon={<CheckCircle2 size={14} strokeWidth={1.75} />}
+                      onClick={() =>
+                        verifyPOIMutation.mutate({
+                          id: poi.id,
+                          isVerified: !poi.is_verified,
+                        })
+                      }
+                    >
+                      {poi.is_verified ? 'Batalkan' : 'Verifikasi'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Pencil size={13} strokeWidth={1.75} />}
+                      onClick={() => {
+                        setEditingPOI(poi)
+                        setIsPOIModalOpen(true)
+                      }}
+                    >
+                      Edit
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingPOI(poi)}
+                      className="w-9 h-9 rounded-xl border border-stone-200 hover:bg-error-bg text-stone-400 hover:text-error flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      aria-label={`Hapus ${poi.name}`}
+                    >
+                      <Trash2 size={14} strokeWidth={1.75} />
+                    </button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 3: Moderation Queue */}
+      {activeTab === 'moderation' && <ModerationQueuePanel />}
+
+      {/* Tab 4: Official Guides */}
+      {activeTab === 'articles' && (
+        <Card padding="lg" className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-stone-900">Publikasi Resmi Saya</h2>
+            <Link
+              to="/write-guide"
+              className="text-xs font-semibold text-primary-700 hover:text-primary-800"
+            >
+              + Buat Panduan Baru
+            </Link>
+          </div>
+
+          {articlesLoading ? (
+            <div className="space-y-3">
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          ) : articlesError ? (
+            <ErrorState
+              title="Gagal memuat publikasi"
+              message="Terjadi kendala saat mengambil daftar panduan resmi."
+              onRetry={() => refetchArticles()}
+            />
+          ) : lgArticles.length === 0 ? (
+            <EmptyState
+              icon={<FileText size={22} strokeWidth={1.75} />}
+              title="Belum ada publikasi resmi"
+              description="Terbitkan panduan wisata kota atau pengumuman transportasi resmi untuk wisatawan."
+              action={
+                <Link
+                  to="/write-guide"
+                  className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors"
+                >
+                  <FileEdit size={15} strokeWidth={1.75} />
+                  <span>Tulis Panduan Resmi</span>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="space-y-3">
+              {lgArticles.map((art) => (
+                <div
+                  key={art.id}
+                  className="bg-surface rounded-xl border border-stone-200 p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Badge variant={art.status === 'published' ? 'success' : 'warning'}>
+                        {art.status === 'published' ? 'Terbit' : 'Draf'}
+                      </Badge>
+                      {art.city && <span className="text-xs text-stone-500">{art.city}</span>}
+                      <span className="text-xs text-stone-400">
+                        • {art.read_time_minutes} mnt baca
+                      </span>
+                    </div>
+                    <h3 className="font-semibold text-sm text-stone-900 truncate">{art.title}</h3>
+                    <p className="text-xs text-stone-600 line-clamp-1">
+                      {art.excerpt || 'Tidak ada ringkasan.'}
+                    </p>
+                  </div>
+                  <Link
+                    to={`/guides/${art.slug}`}
+                    className="inline-flex items-center justify-center px-4 h-9 border border-stone-300 bg-white hover:bg-stone-100 rounded-xl text-xs font-semibold text-stone-800 shrink-0"
+                  >
+                    Buka Panduan
+                  </Link>
+                </div>
+              ))}
             </div>
           )}
         </Card>
       )}
 
-      <Card padding="lg">
-        {activeTab === 'transit' && (
-          <>
-            <h2 className="text-base font-semibold mb-4 text-stone-900">
-              Jalur Transportasi Umum Terdaftar
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {routesLoading ? (
-                <div className="col-span-full py-8 text-center text-stone-500 text-sm">
-                  Memuat data...
-                </div>
-              ) : !routes || routes.length === 0 ? (
-                <div className="col-span-full py-10 text-center text-stone-500 text-sm bg-surface rounded-xl border border-stone-200 border-dashed">
-                  Belum ada jalur transportasi resmi yang terdaftar.
-                </div>
-              ) : (
-                routes.map((route) => (
-                  <div
-                    key={route.id}
-                    className="bg-surface rounded-xl border border-stone-200 p-4 space-y-2.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <Bus size={17} strokeWidth={1.75} className="text-primary-600" />
-                        <h3 className="font-semibold text-sm text-stone-900">
-                          {route.route_name}
-                        </h3>
-                      </div>
-                      <Badge variant="primary">{route.transport_type}</Badge>
-                    </div>
-                    <p className="text-xs text-stone-600">
-                      {route.description || 'Tidak ada deskripsi.'}
-                    </p>
-                    <div className="bg-white p-2.5 rounded-lg border border-stone-200 space-y-1 text-xs text-stone-600">
-                      <p>
-                        <strong>Pemberhentian Resmi:</strong>{' '}
-                        {route.stops.map((s) => s.name).join(' → ') || 'Belum diisi'}
-                      </p>
-                      <div className="flex justify-between pt-1 border-t border-stone-100">
-                        <span>
-                          Tarif: Rp {route.fare_from?.toLocaleString('id-ID') || '3.600'}
-                        </span>
-                        <span>Interval: Tiap {route.frequency_minutes || 10} mnt</span>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </>
-        )}
+      {/* Modals */}
+      <TransportRouteFormModal
+        isOpen={isRouteModalOpen}
+        initialRoute={editingRoute}
+        onClose={() => {
+          setIsRouteModalOpen(false)
+          setEditingRoute(null)
+        }}
+      />
 
-        {activeTab === 'landmarks' && (
-          <div className="py-10 text-center text-stone-500 text-sm bg-surface rounded-xl border border-stone-200 border-dashed">
-            Gunakan tombol di atas untuk menambahkan landmark resmi langsung ke katalog peta KotaU.
+      <OfficialPOIFormModal
+        isOpen={isPOIModalOpen}
+        initialPOI={editingPOI}
+        onClose={() => {
+          setIsPOIModalOpen(false)
+          setEditingPOI(null)
+        }}
+      />
+
+      <Modal
+        isOpen={Boolean(deletingRoute)}
+        onClose={() => setDeletingRoute(null)}
+        title="Hapus Rute Transportasi?"
+        description="Rute yang dihapus tidak lagi tersedia untuk dipilih pada itinerary wisatawan."
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-stone-700">
+            Yakin ingin menghapus rute{' '}
+            <strong className="text-stone-900">{deletingRoute?.route_name}</strong>?
+          </p>
+          <div className="flex gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setDeletingRoute(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              className="flex-1"
+              isLoading={deleteRouteMutation.isPending}
+              onClick={() => {
+                if (deletingRoute) deleteRouteMutation.mutate(deletingRoute.id)
+              }}
+            >
+              Ya, Hapus
+            </Button>
           </div>
-        )}
+        </div>
+      </Modal>
 
-        {activeTab === 'articles' && (
-          <>
-            <h2 className="text-base font-semibold mb-4 text-stone-900">
-              Publikasi Resmi Saya
-            </h2>
-            <div className="grid grid-cols-1 gap-3">
-              {articlesLoading ? (
-                <div className="py-8 text-center text-stone-500 text-sm">
-                  Memuat artikel...
-                </div>
-              ) : lgArticles.length === 0 ? (
-                <div className="py-10 text-center text-stone-500 text-sm bg-surface rounded-xl border border-stone-200 border-dashed">
-                  Belum ada publikasi resmi yang diterbitkan.
-                </div>
-              ) : (
-                lgArticles.map((art) => (
-                  <div
-                    key={art.id}
-                    className="bg-surface rounded-xl border border-stone-200 p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
-                  >
-                    <div>
-                      <h3 className="font-semibold text-sm text-stone-900">{art.title}</h3>
-                      <p className="text-xs text-stone-600 mt-1 line-clamp-1">
-                        {art.excerpt || 'Tidak ada ringkasan.'}
-                      </p>
-                    </div>
-                    <Link
-                      to={`/guides/${art.slug}`}
-                      className="inline-flex items-center justify-center px-4 h-9 border border-stone-300 bg-white hover:bg-stone-100 rounded-xl text-xs font-semibold text-stone-800"
-                    >
-                      Buka Panduan
-                    </Link>
-                  </div>
-                ))
-              )}
-            </div>
-          </>
-        )}
-      </Card>
+      <Modal
+        isOpen={Boolean(deletingPOI)}
+        onClose={() => setDeletingPOI(null)}
+        title="Hapus Landmark?"
+        description="Tindakan ini akan menghapus titik lokasi dari katalog peta KotaU."
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-stone-700">
+            Yakin ingin menghapus <strong className="text-stone-900">{deletingPOI?.name}</strong>?
+          </p>
+          <div className="flex gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setDeletingPOI(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              className="flex-1"
+              isLoading={deletePOIMutation.isPending}
+              onClick={() => {
+                if (deletingPOI) deletePOIMutation.mutate(deletingPOI.id)
+              }}
+            >
+              Ya, Hapus
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }
