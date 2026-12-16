@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, Loader2 } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { mapAuthErrorMessage, passwordResetSchema, updatePassword } from '@/lib/api/auth'
+import { BrandLogo } from '@/components/layout/BrandLogo'
 import { Input, Button } from '@/components/ui'
 
 type CallbackStatus = 'processing' | 'recovery' | 'success' | 'error'
@@ -25,6 +26,8 @@ export function AuthCallbackPage() {
   )
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showNewPassword, setShowNewPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const exchangeAttemptedRef = useRef(false)
@@ -151,12 +154,19 @@ export function AuthCallbackPage() {
   if (status === 'recovery') {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-surface-card border border-stone-200 rounded-2xl shadow-sm p-6 sm:p-7 space-y-4">
+        <div className="w-full max-w-md rounded-3xl bg-surface-card border border-ink-200/80 shadow-md p-6 sm:p-8 space-y-5">
+          <div className="flex items-center justify-between">
+            <BrandLogo size="sm" />
+            <span className="w-10 h-10 rounded-2xl bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink flex items-center justify-center">
+              <KeyRound size={18} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+          </div>
+
           <div>
-            <h1 className="font-display text-2xl font-semibold text-stone-900">
+            <h1 className="font-display text-2xl font-bold text-ink-900">
               Atur kata sandi baru
             </h1>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="text-xs sm:text-sm text-ink-500 mt-1">
               Masukkan kata sandi baru minimal 8 karakter untuk akun KotaU Anda.
             </p>
           </div>
@@ -164,7 +174,7 @@ export function AuthCallbackPage() {
           {passwordError && (
             <div
               role="alert"
-              className="p-3.5 rounded-xl bg-error-bg border border-error/20 text-error text-xs font-medium"
+              className="p-3.5 rounded-2xl bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink text-xs font-medium"
             >
               {passwordError}
             </div>
@@ -174,27 +184,52 @@ export function AuthCallbackPage() {
             <Input
               id="recovery-password"
               label="Kata sandi baru"
-              type="password"
+              type={showNewPassword ? 'text' : 'password'}
               autoComplete="new-password"
               placeholder="Minimal 8 karakter"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              rightAddon={
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((prev) => !prev)}
+                  aria-label={showNewPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="flex items-center text-ink-400 hover:text-ink-700 transition-colors cursor-pointer"
+                >
+                  {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              }
               required
             />
             <Input
               id="recovery-confirm-password"
               label="Konfirmasi kata sandi"
-              type="password"
+              type={showConfirmPassword ? 'text' : 'password'}
               autoComplete="new-password"
               placeholder="Ulangi kata sandi baru"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              rightAddon={
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={
+                    showConfirmPassword
+                      ? 'Sembunyikan konfirmasi kata sandi'
+                      : 'Tampilkan konfirmasi kata sandi'
+                  }
+                  className="flex items-center text-ink-400 hover:text-ink-700 transition-colors cursor-pointer"
+                >
+                  {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              }
               required
             />
             <Button
               type="submit"
               variant="primary"
               size="lg"
+              pill
               className="w-full"
               isLoading={isUpdatingPassword}
             >
@@ -209,19 +244,19 @@ export function AuthCallbackPage() {
   if (status === 'error') {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-surface-card border border-stone-200 rounded-2xl shadow-sm p-6 sm:p-7 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-error-bg text-error flex items-center justify-center mx-auto">
-            <AlertCircle size={22} strokeWidth={1.75} />
+        <div className="w-full max-w-md rounded-3xl bg-surface-card border border-ink-200/80 shadow-md p-6 sm:p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink flex items-center justify-center mx-auto">
+            <AlertCircle size={22} strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <h1 className="text-lg font-semibold text-stone-900">
+          <h1 className="font-display text-xl font-bold text-ink-900">
             Verifikasi autentikasi gagal
           </h1>
-          <p className="text-sm text-stone-600 leading-relaxed">
+          <p className="text-sm text-ink-600 leading-relaxed">
             {errorMessage ?? 'Tautan tidak valid atau sudah kedaluwarsa.'}
           </p>
           <Link
             to="/auth"
-            className="inline-flex items-center justify-center px-5 h-10 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm shadow-xs transition-colors"
+            className="inline-flex items-center justify-center px-6 h-11 rounded-full bg-primary-600 hover:bg-primary-700 text-white font-semibold font-ui-round text-sm shadow-sm transition-colors"
           >
             Kembali ke halaman masuk
           </Link>
@@ -232,15 +267,22 @@ export function AuthCallbackPage() {
 
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center px-4">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <Loader2
-          className="h-7 w-7 animate-spin text-primary-600"
-          role="status"
-          aria-label="Memproses autentikasi..."
-        />
-        <p className="text-sm font-medium text-stone-600">
-          Memproses verifikasi akun...
-        </p>
+      <div className="w-full max-w-sm rounded-3xl bg-surface-card border border-ink-200/80 shadow-md p-8 flex flex-col items-center gap-4 text-center">
+        <span className="w-12 h-12 rounded-2xl bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink flex items-center justify-center">
+          <Loader2
+            className="h-6 w-6 animate-spin"
+            role="status"
+            aria-label="Memproses autentikasi..."
+          />
+        </span>
+        <div className="space-y-1">
+          <p className="font-display text-base font-semibold text-ink-900">
+            Memproses verifikasi akun
+          </p>
+          <p className="text-xs text-ink-500">
+            Mohon tunggu sebentar, kami sedang menyiapkan sesi Anda...
+          </p>
+        </div>
       </div>
     </div>
   )

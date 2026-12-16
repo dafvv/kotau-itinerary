@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
 import { loginSchema, mapAuthErrorMessage } from '@/lib/api/auth'
 import { Input, Button } from '@/components/ui'
@@ -11,6 +12,7 @@ interface LoginFormProps {
 export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { login } = useAuth()
@@ -44,7 +46,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       {error && (
         <div
           role="alert"
-          className="p-3.5 mb-4 rounded-xl bg-error-bg border border-error/20 text-error text-xs font-medium"
+          className="p-3.5 mb-4 rounded-2xl bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink text-xs font-medium"
         >
           {error}
         </div>
@@ -65,11 +67,21 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
         <Input
           id="login-password"
           label="Kata sandi"
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="Minimal 8 karakter"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          rightAddon={
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+              className="flex items-center text-ink-400 hover:text-ink-700 transition-colors cursor-pointer"
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          }
           required
         />
 
@@ -77,6 +89,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
           type="submit"
           variant="primary"
           size="lg"
+          pill
           className="w-full mt-2"
           isLoading={isLoading}
           disabled={!email.trim() || !password}
@@ -86,7 +99,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       </form>
 
       {onSwitchToRegister && (
-        <p className="mt-5 text-center text-xs text-stone-500">
+        <p className="mt-5 text-center text-xs text-ink-500">
           Belum punya akun?{' '}
           <button
             type="button"
