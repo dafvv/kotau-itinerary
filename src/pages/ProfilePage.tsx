@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
   Building2,
@@ -10,37 +10,30 @@ import {
   MessageSquare,
   Route,
   Store,
-  UserCheck,
-  UserPlus,
   Users,
 } from 'lucide-react'
 import {
-  checkIsFollowing,
   fetchFollowCounts,
   fetchProfileByUsername,
-  toggleFollow,
 } from '@/lib/api/social'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/useAuth'
 import { handleImageError, DEFAULT_IMAGE_FALLBACK } from '@/lib/imageFallback'
 import {
   Badge,
-  Button,
   Card,
+  CardSkeleton,
   EmptyState,
   ErrorState,
   PageLoading,
-  useToast,
 } from '@/components/ui'
+import { FollowButton } from '@/features/feed/FollowButton'
 
 type ProfileTab = 'posts' | 'itineraries' | 'guides'
 
 export function ProfilePage() {
   const { username = '' } = useParams<{ username: string }>()
-  const navigate = useNavigate()
-  const { isAuthenticated, user } = useAuth()
-  const queryClient = useQueryClient()
-  const { toast } = useToast()
+  const { user } = useAuth()
 
   const [activeTab, setActiveTab] = useState<ProfileTab>('posts')
 
@@ -61,13 +54,12 @@ export function ProfilePage() {
     enabled: !!profile?.id,
   })
 
-  const { data: isFollowing = false } = useQuery({
-    queryKey: ['is-following', profile?.id],
-    queryFn: () => checkIsFollowing(profile!.id),
-    enabled: isAuthenticated && !!profile?.id && user?.id !== profile.id,
-  })
-
-  const { data: publicPosts = [] } = useQuery({
+  const {
+    data: publicPosts = [],
+    isLoading: postsLoading,
+    isError: postsError,
+    refetch: refetchPosts,
+  } = useQuery({
     queryKey: ['profile-posts', profile?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -83,7 +75,12 @@ export function ProfilePage() {
     enabled: !!profile?.id && activeTab === 'posts',
   })
 
-  const { data: publicItineraries = [] } = useQuery({
+  const {
+    data: publicItineraries = [],
+    isLoading: itinerariesLoading,
+    isError: itinerariesError,
+    refetch: refetchItineraries,
+  } = useQuery({
     queryKey: ['profile-itineraries', profile?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -99,7 +96,12 @@ export function ProfilePage() {
     enabled: !!profile?.id && activeTab === 'itineraries',
   })
 
-  const { data: publicGuides = [] } = useQuery({
+  const {
+    data: publicGuides = [],
+    isLoading: guidesLoading,
+    isError: guidesError,
+    refetch: refetchGuides,
+  } = useQuery({
     queryKey: ['profile-guides', profile?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -114,31 +116,6 @@ export function ProfilePage() {
     },
     enabled: !!profile?.id && activeTab === 'guides',
   })
-
-  const followMutation = useMutation({
-    mutationFn: () => toggleFollow(profile!.id),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ['is-following', profile?.id] })
-      queryClient.invalidateQueries({ queryKey: ['follow-counts', profile?.id] })
-      toast.success(
-        res.following
-          ? `Mulai mengikuti @${profile?.username}.`
-          : `Berhenti mengikuti @${profile?.username}.`
-      )
-    },
-    onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status ikuti.')
-    },
-  })
-
-  const handleFollowClick = () => {
-    if (!isAuthenticated) {
-      toast.info('Masuk terlebih dahulu untuk mengikuti pengguna ini.')
-      navigate(`/auth?redirect=${encodeURIComponent(`/profile/${username}`)}`)
-      return
-    }
-    followMutation.mutate()
-  }
 
   if (isLoading) {
     return <PageLoading label="Memuat profil..." />
@@ -267,20 +244,12 @@ export function ProfilePage() {
                 Edit Profil
               </Link>
             ) : (
-              <Button
-                variant={isFollowing ? 'outline' : 'primary'}
-                isLoading={followMutation.isPending}
-                onClick={handleFollowClick}
-                leftIcon={
-                  isFollowing ? (
-                    <UserCheck size={16} strokeWidth={1.75} />
-                  ) : (
-                    <UserPlus size={16} strokeWidth={1.75} />
-                  )
-                }
-              >
-                {isFollowing ? 'Mengikuti' : 'Ikuti'}
-              </Button>
+              <FollowButton
+                targetUserId={profile.id}
+                targetUsername={profile.username}
+                size="md"
+                redirectPath={`/profile/${username}`}
+              />
             )}
           </div>
         </div>
@@ -316,7 +285,18 @@ export function ProfilePage() {
       {/* Tab Content */}
       {activeTab === 'posts' && (
         <div className="space-y-4">
-          {publicPosts.length === 0 ? (
+          {postsLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          ) : postsError ? (
+            <ErrorState
+              title="Gagal memuat postingan"
+              message="Terjadi kendala saat mengambil daftar postingan pengguna."
+              onRetry={() => refetchPosts()}
+            />
+          ) : publicPosts.length === 0 ? (
             <EmptyState
               icon={<MessageSquare size={20} strokeWidth={1.75} />}
               title="Belum ada postingan"
@@ -357,7 +337,18 @@ export function ProfilePage() {
 
       {activeTab === 'itineraries' && (
         <div>
-          {publicItineraries.length === 0 ? (
+          {itinerariesLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          ) : itinerariesError ? (
+            <ErrorState
+              title="Gagal memuat itinerary"
+              message="Terjadi kendala saat mengambil itinerary publik."
+              onRetry={() => refetchItineraries()}
+            />
+          ) : publicItineraries.length === 0 ? (
             <EmptyState
               icon={<Route size={20} strokeWidth={1.75} />}
               title="Belum ada itinerary publik"
@@ -395,7 +386,18 @@ export function ProfilePage() {
 
       {activeTab === 'guides' && (
         <div>
-          {publicGuides.length === 0 ? (
+          {guidesLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          ) : guidesError ? (
+            <ErrorState
+              title="Gagal memuat panduan"
+              message="Terjadi kendala saat mengambil panduan terbit."
+              onRetry={() => refetchGuides()}
+            />
+          ) : publicGuides.length === 0 ? (
             <EmptyState
               icon={<BookOpen size={20} strokeWidth={1.75} />}
               title="Belum ada panduan terbit"

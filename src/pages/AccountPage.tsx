@@ -42,10 +42,6 @@ export function AccountPage() {
   const { toast } = useToast()
 
   const [activeTab, setActiveTab] = useState<AccountTab>('profile')
-  const [fullName, setFullName] = useState(profile?.full_name ?? '')
-  const [bio, setBio] = useState(profile?.bio ?? '')
-  const [location, setLocation] = useState(profile?.location ?? '')
-  const [website, setWebsite] = useState(profile?.website ?? '')
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false)
   const avatarInputRef = useRef<HTMLInputElement>(null)
 
@@ -65,29 +61,15 @@ export function AccountPage() {
     enabled: activeTab === 'saved',
   })
 
-  const { data: roleRequests = [] } = useQuery({
+  const {
+    data: roleRequests = [],
+    isLoading: roleRequestsLoading,
+    isError: roleRequestsError,
+    refetch: refetchRoleRequests,
+  } = useQuery({
     queryKey: ['my-role-requests'],
     queryFn: fetchMyRoleRequests,
     enabled: activeTab === 'role',
-  })
-
-  const updateProfileMutation = useMutation({
-    mutationFn: async () => {
-      if (!profile?.id) throw new Error('Profil tidak ditemukan.')
-      return updateProfile(profile.id, {
-        full_name: fullName.trim() || null,
-        bio: bio.trim() || null,
-        location: location.trim() || null,
-        website: website.trim() || null,
-      })
-    },
-    onSuccess: async () => {
-      await refreshProfile()
-      toast.success('Profil berhasil diperbarui.')
-    },
-    onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan profil.')
-    },
   })
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -104,6 +86,7 @@ export function AccountPage() {
       toast.error(err instanceof Error ? err.message : 'Gagal mengunggah foto profil.')
     } finally {
       setIsUploadingAvatar(false)
+      if (avatarInputRef.current) avatarInputRef.current.value = ''
     }
   }
 
@@ -235,66 +218,16 @@ export function AccountPage() {
             </div>
           </div>
 
-          {/* Form */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              updateProfileMutation.mutate()
-            }}
-            className="space-y-4"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                id="acc-fullname"
-                label="Nama lengkap"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Nama tampilan Anda"
-              />
-              <Input
-                id="acc-location"
-                label="Kota domisili"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="cth: Yogyakarta"
-              />
-            </div>
-
-            <Input
-              id="acc-website"
-              label="Tautan situs atau media sosial"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="https://..."
-            />
-
-            <div>
-              <label
-                htmlFor="acc-bio"
-                className="text-xs font-medium text-stone-700 mb-1.5 block"
-              >
-                Bio singkat
-              </label>
-              <textarea
-                id="acc-bio"
-                rows={3}
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                placeholder="Ceritakan sedikit tentang gaya perjalanan Anda..."
-                className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
-              />
-            </div>
-
-            <div className="pt-2 flex justify-end">
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={updateProfileMutation.isPending}
-              >
-                Simpan Perubahan
-              </Button>
-            </div>
-          </form>
+          {/* Form keyed on profile version so async profile loads sync cleanly */}
+          <ProfileSettingsForm
+            key={`${profile?.id ?? 'anon'}-${profile?.updated_at ?? ''}`}
+            profileId={profile?.id ?? null}
+            initialFullName={profile?.full_name ?? ''}
+            initialBio={profile?.bio ?? ''}
+            initialLocation={profile?.location ?? ''}
+            initialWebsite={profile?.website ?? ''}
+            onSaved={refreshProfile}
+          />
         </Card>
       )}
 
@@ -515,7 +448,15 @@ export function AccountPage() {
             </Card>
           )}
 
-          {roleRequests.length > 0 && (
+          {roleRequestsLoading ? (
+            <CardSkeleton />
+          ) : roleRequestsError ? (
+            <ErrorState
+              title="Gagal memuat riwayat pengajuan"
+              message="Terjadi kendala saat mengambil status verifikasi peran."
+              onRetry={() => refetchRoleRequests()}
+            />
+          ) : roleRequests.length > 0 ? (
             <Card padding="lg" className="space-y-3">
               <h3 className="text-sm font-semibold text-stone-900">Riwayat Pengajuan</h3>
               <div className="space-y-2.5">
@@ -558,9 +499,112 @@ export function AccountPage() {
                 ))}
               </div>
             </Card>
-          )}
+          ) : null}
         </div>
       )}
     </div>
+  )
+}
+
+function ProfileSettingsForm({
+  profileId,
+  initialFullName,
+  initialBio,
+  initialLocation,
+  initialWebsite,
+  onSaved,
+}: {
+  profileId: string | null
+  initialFullName: string
+  initialBio: string
+  initialLocation: string
+  initialWebsite: string
+  onSaved: () => Promise<void>
+}) {
+  const { toast } = useToast()
+  const [fullName, setFullName] = useState(initialFullName)
+  const [bio, setBio] = useState(initialBio)
+  const [location, setLocation] = useState(initialLocation)
+  const [website, setWebsite] = useState(initialWebsite)
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async () => {
+      if (!profileId) throw new Error('Profil tidak ditemukan.')
+      return updateProfile(profileId, {
+        full_name: fullName.trim() || null,
+        bio: bio.trim() || null,
+        location: location.trim() || null,
+        website: website.trim() || null,
+      })
+    },
+    onSuccess: async () => {
+      await onSaved()
+      toast.success('Profil berhasil diperbarui.')
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan profil.')
+    },
+  })
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        updateProfileMutation.mutate()
+      }}
+      className="space-y-4"
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Input
+          id="acc-fullname"
+          label="Nama lengkap"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Nama tampilan Anda"
+        />
+        <Input
+          id="acc-location"
+          label="Kota domisili"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          placeholder="cth: Yogyakarta"
+        />
+      </div>
+
+      <Input
+        id="acc-website"
+        label="Tautan situs atau media sosial"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        placeholder="https://..."
+      />
+
+      <div>
+        <label
+          htmlFor="acc-bio"
+          className="text-xs font-medium text-stone-700 mb-1.5 block"
+        >
+          Bio singkat
+        </label>
+        <textarea
+          id="acc-bio"
+          rows={3}
+          value={bio}
+          onChange={(e) => setBio(e.target.value)}
+          placeholder="Ceritakan sedikit tentang gaya perjalanan Anda..."
+          className="w-full rounded-xl bg-white border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15 resize-none"
+        />
+      </div>
+
+      <div className="pt-2 flex justify-end">
+        <Button
+          type="submit"
+          variant="primary"
+          isLoading={updateProfileMutation.isPending}
+        >
+          Simpan Perubahan
+        </Button>
+      </div>
+    </form>
   )
 }
