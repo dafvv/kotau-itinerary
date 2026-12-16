@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { Analytics } from '@vercel/analytics/react'
 import { AuthProvider } from '@/features/auth'
 import { ToastProvider } from '@/components/ui'
 import { Router } from './router'
@@ -20,6 +21,7 @@ export default function App() {
         <ToastProvider>
           <Router />
         </ToastProvider>
+        <Analytics />
       </AuthProvider>
     </QueryClientProvider>
   )
