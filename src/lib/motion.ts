@@ -1,8 +1,8 @@
 /**
  * KotaU Motion Constants
  *
- * Shared easing curves for Framer Motion animations.
- * Must be typed as tuples (`[n,n,n,n]`) for TS compatibility.
+ * Shared easing curves and spring presets for Framer Motion animations.
+ * Curves must be typed as tuples (`[n,n,n,n]`) for TS compatibility.
  */
 
 export const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
@@ -16,3 +16,18 @@ export const DUR = {
   medium:  0.36,
   slow:    0.5,
 } as const
+
+/** Soft spring presets for playful, cushioned UI motion */
+export const SPRING_SOFT = {
+  type: 'spring' as const,
+  stiffness: 360,
+  damping: 30,
+  mass: 0.8,
+}
+
+export const SPRING_SHEET = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 38,
+  mass: 0.9,
+}
