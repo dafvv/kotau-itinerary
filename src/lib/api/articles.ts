@@ -171,6 +171,17 @@ export async function fetchArticles(): Promise<Article[]> {
   return fetchFilteredArticles()
 }
 
+export async function fetchArticlesByAuthor(authorId: string): Promise<Article[]> {
+  const { data, error } = await supabase
+    .from('articles')
+    .select(ARTICLE_SELECT)
+    .eq('author_id', authorId)
+    .order('updated_at', { ascending: false })
+
+  if (error) throw error
+  return (data ?? []).map((row) => mapArticleRow(row as unknown as ArticleQueryRow))
+}
+
 export async function fetchArticleBySlug(slug: string): Promise<Article | null> {
   const { data, error } = await supabase
     .from('articles')

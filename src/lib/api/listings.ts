@@ -1,9 +1,11 @@
 import { supabase } from '../supabase'
 import type { Database, Json } from '@/types/database'
 import {
+  parsePostGISPoint,
   toPostGISLineStringGeoJSON,
   toPostGISLineStringWKT,
   toPostGISPointWKT,
+  type LatLng,
   type PostGISLineString,
   type PostGISPoint,
 } from '@/types/geo'
@@ -15,6 +17,8 @@ import type {
   PriceRange,
   TransportRoute,
   TransportStop,
+  UpdateListingPayload,
+  UpdateTransportRoutePayload,
 } from '@/types/listing'
 
 type ListingRow = Database['public']['Tables']['listings']['Row']
@@ -51,6 +55,23 @@ export interface CreateTransportRoutePayload {
   fare_to?: number | string | null
   operating_hours?: OperatingHours | null
   frequency_minutes?: number | string | null
+  is_active?: boolean
+  is_verified?: boolean
+}
+
+export type NearbyListing = Listing & { distanceKm: number }
+
+function calculateDistanceKm(a: LatLng, b: LatLng): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const earthRadiusKm = 6371
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const sinLat = Math.sin(dLat / 2)
+  const sinLng = Math.sin(dLng / 2)
+  const h =
+    sinLat * sinLat +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng
+  return 2 * earthRadiusKm * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
 }
 
 function mapListingRow(row: ListingRow): Listing {
@@ -145,6 +166,73 @@ export async function fetchListingById(id: string): Promise<Listing | null> {
   return data ? mapListingRow(data) : null
 }
 
+export async function fetchMyListings(): Promise<Listing[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return []
+
+  const { data, error } = await supabase
+    .from('listings')
+    .select('*')
+    .eq('owner_id', user.id)
+    .order('updated_at', { ascending: false })
+
+  if (error) throw error
+  return (data ?? []).map(mapListingRow)
+}
+
+export async function fetchAllListingsForModeration(): Promise<Listing[]> {
+  const { data, error } = await supabase
+    .from('listings')
+    .select('*')
+    .order('is_verified', { ascending: true })
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return (data ?? []).map(mapListingRow)
+}
+
+export async function fetchVerifiedListingsNearPOI(
+  poi: { id: string; city?: string; location: PostGISPoint },
+  options?: { limit?: number; radiusKm?: number }
+): Promise<NearbyListing[]> {
+  const limit = options?.limit ?? 5
+  const radiusKm = options?.radiusKm ?? 15
+
+  let query = supabase
+    .from('listings')
+    .select('*')
+    .eq('is_active', true)
+    .eq('is_verified', true)
+    .order('save_count', { ascending: false })
+
+  if (poi.city?.trim()) {
+    query = query.ilike('city', poi.city.trim())
+  }
+
+  const { data, error } = await query
+  if (error) throw error
+
+  const poiLatLng = parsePostGISPoint(poi.location)
+
+  return (data ?? [])
+    .map(mapListingRow)
+    .map((listing) => ({
+      ...listing,
+      distanceKm: calculateDistanceKm(poiLatLng, parsePostGISPoint(listing.location)),
+    }))
+    .filter((listing) => listing.poi_id === poi.id || listing.distanceKm <= radiusKm)
+    .sort((a, b) => {
+      const aLinked = a.poi_id === poi.id ? 0 : 1
+      const bLinked = b.poi_id === poi.id ? 0 : 1
+      if (aLinked !== bLinked) return aLinked - bLinked
+      return a.distanceKm - b.distanceKm
+    })
+    .slice(0, limit)
+}
+
 export async function createListing(payload: CreateListingPayload): Promise<Listing> {
   const {
     data: { user },
@@ -159,6 +247,7 @@ export async function createListing(payload: CreateListingPayload): Promise<List
     .from('listings')
     .insert({
       owner_id: user.id,
+      poi_id: payload.poi_id ?? null,
       name: payload.name,
       type: payload.type,
       description: payload.description || null,
@@ -176,7 +265,8 @@ export async function createListing(payload: CreateListingPayload): Promise<List
       contact_instagram: payload.contact_instagram || null,
       operating_hours: (payload.operating_hours ?? null) as Json | null,
       amenities: payload.amenities ?? [],
-      is_active: true,
+      is_active: payload.is_active ?? true,
+      metadata: (payload.metadata ?? {}) as Json,
     })
     .select('*')
     .single()
@@ -185,15 +275,108 @@ export async function createListing(payload: CreateListingPayload): Promise<List
   return mapListingRow(data)
 }
 
-export async function fetchTransportRoutes(): Promise<TransportRoute[]> {
+export async function updateListing(
+  id: string,
+  payload: UpdateListingPayload
+): Promise<Listing> {
+  const updates: Database['public']['Tables']['listings']['Update'] = {}
+
+  if (payload.poi_id !== undefined) updates.poi_id = payload.poi_id
+  if (payload.name !== undefined) updates.name = payload.name
+  if (payload.type !== undefined) updates.type = payload.type
+  if (payload.description !== undefined) updates.description = payload.description || null
+  if (payload.address !== undefined) updates.address = payload.address
+  if (payload.city !== undefined) updates.city = payload.city
+  if (payload.location !== undefined) updates.location = toPostGISPointWKT(payload.location)
+  if (payload.cover_image_url !== undefined) updates.cover_image_url = payload.cover_image_url || null
+  if (payload.images !== undefined) updates.images = payload.images
+  if (payload.price_range !== undefined) updates.price_range = payload.price_range
+  if (payload.price_from !== undefined) updates.price_from = payload.price_from
+  if (payload.price_unit !== undefined) updates.price_unit = payload.price_unit || null
+  if (payload.contact_phone !== undefined) updates.contact_phone = payload.contact_phone || null
+  if (payload.contact_whatsapp !== undefined) {
+    updates.contact_whatsapp = payload.contact_whatsapp || null
+  }
+  if (payload.contact_email !== undefined) updates.contact_email = payload.contact_email || null
+  if (payload.contact_instagram !== undefined) {
+    updates.contact_instagram = payload.contact_instagram || null
+  }
+  if (payload.operating_hours !== undefined) {
+    updates.operating_hours = (payload.operating_hours ?? null) as Json | null
+  }
+  if (payload.amenities !== undefined) updates.amenities = payload.amenities
+  if (payload.is_active !== undefined) updates.is_active = payload.is_active
+  if (payload.metadata !== undefined) updates.metadata = payload.metadata as Json
+
   const { data, error } = await supabase
-    .from('transport_routes')
+    .from('listings')
+    .update(updates)
+    .eq('id', id)
     .select('*')
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
+    .single()
 
   if (error) throw error
+  return mapListingRow(data)
+}
+
+export async function toggleListingActive(id: string, isActive: boolean): Promise<Listing> {
+  return updateListing(id, { is_active: isActive })
+}
+
+export async function setListingVerified(id: string, isVerified: boolean): Promise<Listing> {
+  const { data, error } = await supabase
+    .from('listings')
+    .update({ is_verified: isVerified })
+    .eq('id', id)
+    .select('*')
+    .single()
+
+  if (error) throw error
+  return mapListingRow(data)
+}
+
+export async function deleteListing(id: string): Promise<void> {
+  const { error } = await supabase.from('listings').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function fetchFilteredTransportRoutes(filters?: {
+  city?: string
+  includeInactive?: boolean
+}): Promise<TransportRoute[]> {
+  let query = supabase
+    .from('transport_routes')
+    .select('*')
+    .order('created_at', { ascending: false })
+
+  if (!filters?.includeInactive) {
+    query = query.eq('is_active', true)
+  }
+
+  if (filters?.city?.trim()) {
+    query = query.ilike('city', filters.city.trim())
+  }
+
+  const { data, error } = await query
+  if (error) throw error
   return (data ?? []).map(mapTransportRouteRow)
+}
+
+export async function fetchTransportRoutes(): Promise<TransportRoute[]> {
+  return fetchFilteredTransportRoutes()
+}
+
+function buildRouteLineWKT(
+  routeLine: PostGISLineString | null | undefined,
+  stops: TransportStop[] | undefined
+): string | null {
+  if (routeLine && routeLine.coordinates.length >= 2) {
+    return toPostGISLineStringWKT(routeLine)
+  }
+  if (stops && stops.length >= 2) {
+    return toPostGISLineStringWKT(stops.map((stop) => parsePostGISPoint(stop.location)))
+  }
+  return null
 }
 
 export async function createTransportRoute(
@@ -228,25 +411,79 @@ export async function createTransportRoute(
       ? Number(payload.frequency_minutes)
       : null
 
+  const stops = payload.stops ?? []
+  const routeLineWKT = buildRouteLineWKT(payload.route_line, stops)
+
+  const insertPayload: Database['public']['Tables']['transport_routes']['Insert'] = {
+    submitted_by: user.id,
+    route_name: routeName,
+    transport_type: payload.transport_type || 'bus',
+    city: payload.city || 'Yogyakarta',
+    description: payload.description || null,
+    route_line: routeLineWKT,
+    stops: stops as unknown as Json,
+    fare_from: Number.isFinite(fareFrom) ? fareFrom : null,
+    fare_to: Number.isFinite(fareTo) ? fareTo : null,
+    operating_hours: (payload.operating_hours ?? null) as Json | null,
+    frequency_minutes: Number.isFinite(frequencyMinutes) ? frequencyMinutes : null,
+    is_active: payload.is_active ?? true,
+  }
+
+  if (payload.is_verified === true) {
+    insertPayload.is_verified = true
+  }
+
   const { data, error } = await supabase
     .from('transport_routes')
-    .insert({
-      submitted_by: user.id,
-      route_name: routeName,
-      transport_type: payload.transport_type || 'bus',
-      city: payload.city || 'Yogyakarta',
-      description: payload.description || null,
-      route_line: payload.route_line ? toPostGISLineStringWKT(payload.route_line) : null,
-      stops: (payload.stops ?? []) as unknown as Json,
-      fare_from: Number.isFinite(fareFrom) ? fareFrom : null,
-      fare_to: Number.isFinite(fareTo) ? fareTo : null,
-      operating_hours: (payload.operating_hours ?? null) as Json | null,
-      frequency_minutes: Number.isFinite(frequencyMinutes) ? frequencyMinutes : null,
-      is_active: true,
-    })
+    .insert(insertPayload)
     .select('*')
     .single()
 
   if (error) throw error
   return mapTransportRouteRow(data)
+}
+
+export async function updateTransportRoute(
+  id: string,
+  payload: UpdateTransportRoutePayload
+): Promise<TransportRoute> {
+  const updates: Database['public']['Tables']['transport_routes']['Update'] = {
+    last_edited_at: new Date().toISOString(),
+  }
+
+  if (payload.route_name !== undefined) updates.route_name = payload.route_name.trim()
+  if (payload.transport_type !== undefined) updates.transport_type = payload.transport_type
+  if (payload.city !== undefined) updates.city = payload.city.trim()
+  if (payload.description !== undefined) updates.description = payload.description || null
+  if (payload.stops !== undefined) {
+    updates.stops = payload.stops as unknown as Json
+    updates.route_line = buildRouteLineWKT(payload.route_line, payload.stops)
+  } else if (payload.route_line !== undefined) {
+    updates.route_line = payload.route_line ? toPostGISLineStringWKT(payload.route_line) : null
+  }
+  if (payload.fare_from !== undefined) updates.fare_from = payload.fare_from
+  if (payload.fare_to !== undefined) updates.fare_to = payload.fare_to
+  if (payload.operating_hours !== undefined) {
+    updates.operating_hours = (payload.operating_hours ?? null) as Json | null
+  }
+  if (payload.frequency_minutes !== undefined) {
+    updates.frequency_minutes = payload.frequency_minutes
+  }
+  if (payload.is_active !== undefined) updates.is_active = payload.is_active
+  if (payload.is_verified !== undefined) updates.is_verified = payload.is_verified
+
+  const { data, error } = await supabase
+    .from('transport_routes')
+    .update(updates)
+    .eq('id', id)
+    .select('*')
+    .single()
+
+  if (error) throw error
+  return mapTransportRouteRow(data)
+}
+
+export async function deleteTransportRoute(id: string): Promise<void> {
+  const { error } = await supabase.from('transport_routes').delete().eq('id', id)
+  if (error) throw error
 }

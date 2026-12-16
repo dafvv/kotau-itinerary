@@ -7,6 +7,7 @@ import type {
   Profile,
   RoleRequest,
   RoleRequestStatus,
+  RoleRequestWithApplicant,
   UpdateProfilePayload,
   UserCategory,
 } from '@/types/user'
@@ -37,12 +38,29 @@ export const passwordResetSchema = z.object({
   password: z.string().min(8, 'Kata sandi minimal 8 karakter.'),
 })
 
-export const roleRequestSchema = z.object({
-  requestedCategory: z.enum(['lc', 'lg']),
-  businessName: z.string().trim().max(120, 'Nama usaha maksimal 120 karakter.').optional(),
-  organization: z.string().trim().max(120, 'Nama instansi maksimal 120 karakter.').optional(),
-  details: z.record(z.string(), z.unknown()).optional(),
-})
+export const roleRequestSchema = z
+  .object({
+    requestedCategory: z.enum(['lc', 'lg']),
+    businessName: z.string().trim().max(120, 'Nama usaha maksimal 120 karakter.').optional(),
+    organization: z.string().trim().max(120, 'Nama instansi maksimal 120 karakter.').optional(),
+    details: z.record(z.string(), z.unknown()).optional(),
+  })
+  .superRefine((val, ctx) => {
+    if (val.requestedCategory === 'lc' && (!val.businessName || val.businessName.length < 2)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['businessName'],
+        message: 'Nama usaha atau komunitas wajib diisi (minimal 2 karakter).',
+      })
+    }
+    if (val.requestedCategory === 'lg' && (!val.organization || val.organization.length < 2)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['organization'],
+        message: 'Nama instansi atau dinas wajib diisi (minimal 2 karakter).',
+      })
+    }
+  })
 
 export type RegisterInput = z.infer<typeof registerSchema>
 export type RoleRequestInput = z.infer<typeof roleRequestSchema>
@@ -312,4 +330,54 @@ export async function fetchMyRoleRequests(): Promise<RoleRequest[]> {
 
   if (error) throw error
   return (data ?? []).map((row) => mapRoleRequestRow(row as RoleRequestRow))
+}
+
+type RoleRequestQueueRow = RoleRequestRow & {
+  applicant?: {
+    username: string
+    full_name: string | null
+    avatar_url: string | null
+    location: string | null
+  } | null
+}
+
+export async function fetchRoleRequestsQueue(
+  status?: RoleRequestStatus | 'all'
+): Promise<RoleRequestWithApplicant[]> {
+  let query = supabase
+    .from('role_requests')
+    .select(
+      '*, applicant:profiles!role_requests_user_id_fkey(username, full_name, avatar_url, location)'
+    )
+    .order('created_at', { ascending: false })
+
+  if (status && status !== 'all') {
+    query = query.eq('status', status)
+  }
+
+  const { data, error } = await query
+  if (error) throw error
+
+  return (data ?? []).map((row) => {
+    const typed = row as unknown as RoleRequestQueueRow
+    return {
+      ...mapRoleRequestRow(typed),
+      applicant: typed.applicant ?? null,
+    }
+  })
+}
+
+export async function reviewRoleRequest(
+  requestId: string,
+  decision: 'approved' | 'rejected',
+  note?: string
+): Promise<RoleRequest> {
+  const { data, error } = await supabase.rpc('review_role_request', {
+    p_request_id: requestId,
+    p_decision: decision,
+    p_note: note?.trim() || null,
+  })
+
+  if (error) throw error
+  return mapRoleRequestRow(data as RoleRequestRow)
 }
