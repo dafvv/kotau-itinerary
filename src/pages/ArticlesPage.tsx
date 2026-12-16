@@ -44,7 +44,7 @@ export function ArticlesPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
       {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-ink-200/80">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-ink-200">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink-900 tracking-tight">
             Panduan Perjalanan
@@ -67,7 +67,7 @@ export function ArticlesPage() {
       {/* Search & Tag Filter Bar */}
       <div className="space-y-3.5">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div className="flex items-center h-11 rounded-full bg-surface-card border border-ink-200/80 px-4 flex-1 max-w-md shadow-xs transition-all focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/12">
+          <div className="flex items-center h-11 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 flex-1 max-w-md shadow-xs transition-all focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12">
             <Search size={16} strokeWidth={1.85} className="text-ink-400 mr-2.5 shrink-0" />
             <input
               type="search"
@@ -99,7 +99,7 @@ export function ArticlesPage() {
               value={selectedCity}
               onChange={(e) => setSelectedCity(e.target.value)}
               placeholder="Semua kota"
-              className="h-10 w-44 rounded-full bg-surface-card border border-ink-200/80 px-4 text-xs text-ink-900 placeholder:text-ink-400 shadow-xs transition-all focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+              className="h-10 w-44 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 text-xs text-ink-900 placeholder:text-ink-400 shadow-xs transition-all focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
             />
           </div>
         </div>
@@ -205,9 +205,9 @@ export function ArticlesPage() {
                     )}
                   </div>
 
-                  <div className="pt-3.5 border-t border-ink-200/75 flex items-center justify-between text-xs text-ink-500">
+                  <div className="pt-3.5 border-t-2 border-ink-200 flex items-center justify-between text-xs text-ink-500">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-full bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink flex items-center justify-center font-semibold text-[11px] shrink-0 overflow-hidden">
+                      <div className="w-6 h-6 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center font-semibold text-[11px] shrink-0 overflow-hidden">
                         {article.author_avatar ? (
                           <img
                             src={article.author_avatar}

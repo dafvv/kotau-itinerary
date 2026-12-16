@@ -22,15 +22,15 @@ export function EmbeddedItineraryCard({
 
   if (isLoading) {
     return (
-      <div className="my-6 h-24 rounded-3xl border border-pastel-butter-border bg-pastel-butter/40 animate-pulse" />
+      <div className="my-6 h-24 rounded-3xl bg-pastel-butter animate-pulse" />
     )
   }
 
   if (!itinerary) {
     return (
-      <div className="my-6 p-5 rounded-3xl bg-pastel-butter/55 border border-pastel-butter-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="my-6 p-5 rounded-3xl bg-pastel-butter flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-surface-card text-pastel-butter-ink border border-pastel-butter-border flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-surface-card text-pastel-butter-ink flex items-center justify-center shrink-0">
             <Route size={18} strokeWidth={1.85} />
           </div>
           <div className="min-w-0">
@@ -58,10 +58,10 @@ export function EmbeddedItineraryCard({
   return (
     <Link
       to={`/itinerary/${itinerary.id}`}
-      className="my-6 p-5 rounded-3xl bg-pastel-butter/55 hover:bg-pastel-butter/80 border border-pastel-butter-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors group"
+      className="my-6 p-5 rounded-3xl bg-pastel-butter hover:shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all group"
     >
       <div className="flex items-center gap-4 min-w-0">
-        <div className="w-16 h-16 rounded-2xl overflow-hidden bg-surface-card border border-pastel-butter-border shrink-0">
+        <div className="w-16 h-16 rounded-2xl overflow-hidden bg-surface-card shrink-0">
           <img
             src={itinerary.cover_image_url || DEFAULT_IMAGE_FALLBACK}
             alt={itinerary.title}

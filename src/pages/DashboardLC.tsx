@@ -120,7 +120,7 @@ export function DashboardLC() {
   if (!isLC) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4 py-12">
-        <div className="w-12 h-12 rounded-full bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink flex items-center justify-center mb-4">
+        <div className="w-12 h-12 rounded-full bg-pastel-blush text-pastel-blush-ink flex items-center justify-center mb-4">
           <Lock size={22} strokeWidth={1.75} />
         </div>
         <h2 className="font-display text-lg font-semibold text-ink-900 mb-1">Akses Terbatas</h2>
@@ -129,7 +129,7 @@ export function DashboardLC() {
         </p>
         <Link
           to="/account"
-          className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200/80 text-xs font-semibold font-ui-round text-ink-800 transition-colors"
+          className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-semibold font-ui-round text-ink-800 transition-colors"
         >
           <ArrowLeft size={14} strokeWidth={1.75} />
           <span>Kembali ke Akun</span>
@@ -149,14 +149,14 @@ export function DashboardLC() {
         <div className="min-w-0">
           <Link
             to="/account"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200/80 text-xs font-medium font-ui-round text-ink-700 hover:text-ink-900 shadow-xs transition-colors mb-3"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-medium font-ui-round text-ink-800 transition-colors mb-3"
           >
             <ArrowLeft size={13} strokeWidth={1.75} />
             <span>Kembali ke Akun</span>
           </Link>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-2xl bg-pastel-sage border border-pastel-sage-border text-pastel-sage-ink flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-2xl bg-pastel-sage text-pastel-sage-ink flex items-center justify-center shrink-0">
                 <Store size={19} strokeWidth={1.85} />
               </span>
               <span>Dashboard Mitra Lokal</span>
@@ -189,25 +189,25 @@ export function DashboardLC() {
       {/* KPI Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <Card padding="md" tone="sky">
-          <p className="text-xs font-medium text-pastel-sky-ink/85">Total Usaha</p>
+          <p className="text-xs font-medium text-pastel-sky-ink">Total Usaha</p>
           <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-sky-ink mt-1 tabular-nums">
             {listings.length}
           </p>
         </Card>
         <Card padding="md" tone="sage">
-          <p className="text-xs font-medium text-pastel-sage-ink/85">Aktif Tayang</p>
+          <p className="text-xs font-medium text-pastel-sage-ink">Aktif Tayang</p>
           <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-sage-ink mt-1 tabular-nums">
             {activeCount}
           </p>
         </Card>
         <Card padding="md" tone="butter">
-          <p className="text-xs font-medium text-pastel-butter-ink/85">Simpanan Wisatawan</p>
+          <p className="text-xs font-medium text-pastel-butter-ink">Simpanan Wisatawan</p>
           <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-butter-ink mt-1 tabular-nums">
             {totalSaves}
           </p>
         </Card>
         <Card padding="md" tone="lavender">
-          <p className="text-xs font-medium text-pastel-lavender-ink/85">Terverifikasi</p>
+          <p className="text-xs font-medium text-pastel-lavender-ink">Terverifikasi</p>
           <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-lavender-ink mt-1 tabular-nums">
             {verifiedCount}
           </p>
@@ -219,7 +219,7 @@ export function DashboardLC() {
         padding="md"
         className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3"
       >
-        <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
+        <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
           <Search size={15} strokeWidth={1.75} className="text-ink-400 mr-2.5 shrink-0" />
           <input
             type="search"
@@ -353,7 +353,7 @@ export function DashboardLC() {
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-ink-200/70 space-y-3">
+                <div className="pt-3 border-t-2 border-ink-200 space-y-3">
                   <div className="flex items-center justify-between text-xs gap-2">
                     <span className="text-ink-500">Harga mulai</span>
                     <span className="font-semibold text-ink-900 tabular-nums text-right">
@@ -411,7 +411,7 @@ export function DashboardLC() {
                     <button
                       type="button"
                       onClick={() => setDeletingListing(listing)}
-                      className="w-9 h-9 rounded-full border border-ink-200/80 hover:bg-pastel-blush hover:border-pastel-blush-border text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:bg-pastel-blush hover:border-pastel-blush text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                       aria-label={`Hapus ${listing.name}`}
                     >
                       <Trash2 size={14} strokeWidth={1.75} />

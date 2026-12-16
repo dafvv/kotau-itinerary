@@ -168,17 +168,15 @@ export function ProfilePage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
       {/* Profile Header Banner */}
-      <section className="rounded-[32px] bg-surface-card border border-ink-200/80 shadow-sm overflow-hidden">
+      <section className="rounded-[32px] bg-surface-card border-2 border-ink-200 shadow-sm overflow-hidden">
         <div
-          className="h-24 sm:h-28 bg-pastel-sky/50 relative border-b border-ink-200/50"
+          className="h-24 sm:h-28 bg-pastel-sky relative"
           aria-hidden="true"
-        >
-          <div className="absolute inset-0 bg-gradient-to-r from-pastel-sky/60 via-surface-cream/80 to-pastel-butter/40" />
-        </div>
+        />
 
         <div className="px-5 sm:px-8 pb-6 sm:pb-8">
           <div className="-mt-10 sm:-mt-12 relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-pastel-sky border border-pastel-sky-border ring-4 ring-white shadow-sm flex items-center justify-center text-pastel-sky-ink font-display text-2xl sm:text-3xl font-bold overflow-hidden shrink-0">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-pastel-sky ring-4 ring-white shadow-sm flex items-center justify-center text-pastel-sky-ink font-display text-2xl sm:text-3xl font-bold overflow-hidden shrink-0">
               {profile.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -194,7 +192,7 @@ export function ProfilePage() {
               {isOwnProfile ? (
                 <Link
                   to="/account"
-                  className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200/90 text-xs sm:text-sm font-semibold font-ui-round text-ink-900 shadow-xs transition-colors"
+                  className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-surface-card hover:bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 text-xs sm:text-sm font-semibold font-ui-round text-ink-900 shadow-xs transition-colors"
                 >
                   Edit Profil
                 </Link>
@@ -267,13 +265,13 @@ export function ProfilePage() {
                 </a>
               )}
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle/80 border border-ink-200/60 text-ink-600">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle text-ink-700">
                   <strong className="font-semibold text-ink-900 tabular-nums">
                     {followCounts.followers}
                   </strong>
                   <span>Pengikut</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle/80 border border-ink-200/60 text-ink-600">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle text-ink-700">
                   <strong className="font-semibold text-ink-900 tabular-nums">
                     {followCounts.following}
                   </strong>
@@ -321,7 +319,7 @@ export function ProfilePage() {
                   <Card
                     padding="none"
                     hoverable
-                    className="overflow-hidden h-full flex flex-col rounded-3xl bg-surface-card border-ink-200/80"
+                    className="overflow-hidden h-full flex flex-col rounded-3xl"
                   >
                     {post.image_urls?.[0] && (
                       <div className="aspect-[16/10] w-full bg-surface-subtle overflow-hidden">
@@ -338,7 +336,7 @@ export function ProfilePage() {
                       <p className="text-sm text-ink-800 line-clamp-3 leading-relaxed">
                         {post.content}
                       </p>
-                      <div className="flex items-center justify-between text-xs text-ink-500 pt-2.5 border-t border-ink-200/60 tabular-nums">
+                      <div className="flex items-center justify-between text-xs text-ink-500 pt-2.5 border-t-2 border-ink-200 tabular-nums">
                         <span>{post.city || 'Indonesia'}</span>
                         <span>
                           {post.like_count} suka • {post.comment_count} komentar
@@ -379,7 +377,7 @@ export function ProfilePage() {
                   <Card
                     padding="none"
                     hoverable
-                    className="overflow-hidden rounded-3xl bg-surface-card border-ink-200/80"
+                    className="overflow-hidden rounded-3xl"
                   >
                     <div className="aspect-[16/10] w-full bg-surface-subtle overflow-hidden">
                       <img
@@ -432,7 +430,7 @@ export function ProfilePage() {
                   <Card
                     padding="none"
                     hoverable
-                    className="overflow-hidden rounded-3xl bg-surface-card border-ink-200/80"
+                    className="overflow-hidden rounded-3xl"
                   >
                     <div className="aspect-[16/10] w-full bg-surface-subtle overflow-hidden">
                       <img

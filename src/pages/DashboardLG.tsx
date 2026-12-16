@@ -197,7 +197,7 @@ export function DashboardLG() {
   if (!isLG) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4 py-12">
-        <div className="w-12 h-12 rounded-full bg-pastel-blush border border-pastel-blush-border text-pastel-blush-ink flex items-center justify-center mb-4">
+        <div className="w-12 h-12 rounded-full bg-pastel-blush text-pastel-blush-ink flex items-center justify-center mb-4">
           <Lock size={22} strokeWidth={1.75} />
         </div>
         <h2 className="font-display text-lg font-semibold text-ink-900 mb-1">Akses Ditolak</h2>
@@ -206,7 +206,7 @@ export function DashboardLG() {
         </p>
         <Link
           to="/account"
-          className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200/80 text-xs font-semibold font-ui-round text-ink-800 transition-colors"
+          className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-semibold font-ui-round text-ink-800 transition-colors"
         >
           <ArrowLeft size={14} strokeWidth={1.75} />
           <span>Kembali ke Akun</span>
@@ -243,14 +243,14 @@ export function DashboardLG() {
         <div className="min-w-0">
           <Link
             to="/account"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200/80 text-xs font-medium font-ui-round text-ink-700 hover:text-ink-900 shadow-xs transition-colors mb-3"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-medium font-ui-round text-ink-800 transition-colors mb-3"
           >
             <ArrowLeft size={13} strokeWidth={1.75} />
             <span>Kembali ke Akun</span>
           </Link>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-2xl bg-pastel-lavender border border-pastel-lavender-border text-pastel-lavender-ink flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-2xl bg-pastel-lavender text-pastel-lavender-ink flex items-center justify-center shrink-0">
                 <Landmark size={19} strokeWidth={1.85} />
               </span>
               <span>Dashboard Pemerintah Daerah</span>
@@ -309,25 +309,25 @@ export function DashboardLG() {
       {/* KPI Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <Card padding="md" tone="sky">
-          <p className="text-xs font-medium text-pastel-sky-ink/85">Rute Transit Aktif</p>
+          <p className="text-xs font-medium text-pastel-sky-ink">Rute Transit Aktif</p>
           <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-sky-ink mt-1 tabular-nums">
             {activeRouteCount}
           </p>
         </Card>
         <Card padding="md" tone="sage">
-          <p className="text-xs font-medium text-pastel-sage-ink/85">Landmark Terverifikasi</p>
+          <p className="text-xs font-medium text-pastel-sage-ink">Landmark Terverifikasi</p>
           <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-sage-ink mt-1 tabular-nums">
             {verifiedPOICount}
           </p>
         </Card>
         <Card padding="md" tone="butter">
-          <p className="text-xs font-medium text-pastel-butter-ink/85">Pengajuan Peran Menunggu</p>
+          <p className="text-xs font-medium text-pastel-butter-ink">Pengajuan Peran Menunggu</p>
           <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-butter-ink mt-1 tabular-nums">
             {pendingRoles.length}
           </p>
         </Card>
         <Card padding="md" tone="lavender">
-          <p className="text-xs font-medium text-pastel-lavender-ink/85">Usaha Belum Verifikasi</p>
+          <p className="text-xs font-medium text-pastel-lavender-ink">Usaha Belum Verifikasi</p>
           <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-lavender-ink mt-1 tabular-nums">
             {unverifiedListingCount}
           </p>
@@ -347,7 +347,7 @@ export function DashboardLG() {
       {activeTab === 'transit' && (
         <div className="space-y-4">
           <Card padding="md" className="flex items-center gap-3">
-            <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
+            <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
               <Search size={15} strokeWidth={1.75} className="text-ink-400 mr-2.5 shrink-0" />
               <input
                 type="search"
@@ -397,7 +397,7 @@ export function DashboardLG() {
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-7 h-7 rounded-full bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center shrink-0">
                           <Bus size={14} strokeWidth={1.85} />
                         </span>
                         <h3 className="font-display font-semibold text-sm text-ink-900 truncate">
@@ -421,12 +421,12 @@ export function DashboardLG() {
                       </p>
                     )}
 
-                    <div className="bg-surface-subtle/80 p-3 rounded-2xl border border-ink-200/75 space-y-1.5 text-xs text-ink-600">
+                    <div className="bg-surface-subtle p-3 rounded-2xl space-y-1.5 text-xs text-ink-600">
                       <p className="line-clamp-2">
                         <strong className="text-ink-800">Halte:</strong>{' '}
                         {route.stops.map((s) => s.name).join(' → ') || 'Belum diisi'}
                       </p>
-                      <div className="flex justify-between gap-2 flex-wrap pt-1.5 border-t border-ink-200/70 tabular-nums">
+                      <div className="flex justify-between gap-2 flex-wrap pt-1.5 border-t-2 border-ink-200 tabular-nums">
                         <span>
                           Tarif:{' '}
                           {route.fare_from !== null
@@ -438,7 +438,7 @@ export function DashboardLG() {
                     </div>
                   </div>
 
-                  <div className="flex items-center flex-wrap gap-2 pt-2.5 border-t border-ink-200/70">
+                  <div className="flex items-center flex-wrap gap-2 pt-2.5 border-t-2 border-ink-200">
                     <Button
                       type="button"
                       variant="outline"
@@ -484,7 +484,7 @@ export function DashboardLG() {
                     <button
                       type="button"
                       onClick={() => setDeletingRoute(route)}
-                      className="w-9 h-9 rounded-full border border-ink-200/80 hover:bg-pastel-blush hover:border-pastel-blush-border text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:bg-pastel-blush hover:border-pastel-blush text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                       aria-label={`Hapus ${route.route_name}`}
                     >
                       <Trash2 size={14} strokeWidth={1.75} />
@@ -504,7 +504,7 @@ export function DashboardLG() {
             padding="md"
             className="flex flex-col md:flex-row items-stretch md:items-center gap-3"
           >
-            <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
+            <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
               <Search size={15} strokeWidth={1.75} className="text-ink-400 mr-2.5 shrink-0" />
               <input
                 type="search"
@@ -617,7 +617,7 @@ export function DashboardLG() {
                     <button
                       type="button"
                       onClick={() => setDeletingPOI(poi)}
-                      className="w-9 h-9 rounded-full border border-ink-200/80 hover:bg-pastel-blush hover:border-pastel-blush-border text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:bg-pastel-blush hover:border-pastel-blush text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                       aria-label={`Hapus ${poi.name}`}
                     >
                       <Trash2 size={14} strokeWidth={1.75} />
@@ -642,7 +642,7 @@ export function DashboardLG() {
             </h2>
             <Link
               to="/write-guide"
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-pastel-sky hover:bg-primary-100 border border-pastel-sky-border text-xs font-semibold font-ui-round text-pastel-sky-ink transition-colors"
+              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-pastel-sky hover:bg-primary-200 text-xs font-semibold font-ui-round text-pastel-sky-ink transition-colors"
             >
               + Buat Panduan Baru
             </Link>
@@ -679,7 +679,7 @@ export function DashboardLG() {
               {lgArticles.map((art) => (
                 <div
                   key={art.id}
-                  className="bg-surface-subtle/60 rounded-2xl border border-ink-200/75 p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                  className="bg-surface-subtle rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -700,7 +700,7 @@ export function DashboardLG() {
                   </div>
                   <Link
                     to={`/guides/${art.slug}`}
-                    className="inline-flex items-center justify-center px-4 h-9 border border-ink-200/90 bg-surface-card hover:bg-surface-subtle rounded-full text-xs font-semibold font-ui-round text-ink-800 shadow-xs transition-colors shrink-0"
+                    className="inline-flex items-center justify-center px-4 h-9 border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle rounded-full text-xs font-semibold font-ui-round text-ink-800 shadow-xs transition-colors shrink-0"
                   >
                     Buka Panduan
                   </Link>

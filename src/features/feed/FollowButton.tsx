@@ -65,10 +65,10 @@ export function FollowButton({
         onClick={handleClick}
         disabled={followMutation.isPending}
         aria-pressed={isFollowing}
-        className={`h-8 px-3.5 rounded-full text-xs font-semibold font-ui-round border transition-all duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-60 shrink-0 ${
+        className={`h-8 px-3.5 rounded-full text-xs font-semibold font-ui-round transition-all duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-60 shrink-0 ${
           isFollowing
-            ? 'bg-surface-subtle border-ink-200/80 text-ink-700 hover:bg-surface-hover'
-            : 'bg-pastel-sky border-pastel-sky-border text-pastel-sky-ink hover:bg-primary-100'
+            ? 'bg-surface-subtle text-ink-800 hover:bg-surface-hover'
+            : 'bg-pastel-sky text-pastel-sky-ink hover:bg-primary-200'
         }`}
       >
         {isFollowing ? 'Mengikuti' : 'Ikuti'}

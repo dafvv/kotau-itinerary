@@ -75,7 +75,7 @@ function renderContentBlock(block: ContentBlock) {
       return (
         <blockquote
           key={block.id}
-          className="my-7 bg-pastel-sky/45 border border-pastel-sky-border rounded-2xl p-5 italic text-ink-800 leading-relaxed max-w-[68ch]"
+          className="my-7 bg-pastel-sky rounded-2xl p-5 italic text-ink-800 leading-relaxed max-w-[68ch]"
           dangerouslySetInnerHTML={{ __html: cleanHtml }}
         />
       )
@@ -90,7 +90,7 @@ function renderContentBlock(block: ContentBlock) {
             alt={block.image_alt || block.caption || 'Foto panduan'}
             referrerPolicy="no-referrer"
             onError={handleImageError}
-            className="w-full rounded-3xl border border-ink-200/80 object-cover max-h-[480px] shadow-xs"
+            className="w-full rounded-3xl border-2 border-ink-200 object-cover max-h-[480px] shadow-xs"
           />
           {block.caption && (
             <figcaption className="text-xs text-ink-500 text-center">
@@ -116,7 +116,7 @@ function renderContentBlock(block: ContentBlock) {
       return (
         <div
           key={block.id}
-          className="my-7 p-4 rounded-2xl bg-surface-cream border border-ink-200/80 flex items-center justify-between gap-3"
+          className="my-7 p-4 rounded-2xl bg-surface-cream border-2 border-ink-200 flex items-center justify-between gap-3"
         >
           <span className="text-sm font-medium text-ink-700 truncate">
             Tautan video: {validUrl}
@@ -125,7 +125,7 @@ function renderContentBlock(block: ContentBlock) {
             href={validUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-8 px-3.5 rounded-full bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink text-xs font-semibold font-ui-round inline-flex items-center shrink-0 hover:bg-primary-100 transition-colors"
+            className="h-8 px-3.5 rounded-full bg-pastel-sky text-pastel-sky-ink text-xs font-semibold font-ui-round inline-flex items-center shrink-0 hover:bg-primary-200 transition-colors"
           >
             Buka Video
           </a>
@@ -134,7 +134,7 @@ function renderContentBlock(block: ContentBlock) {
     }
 
     case 'divider':
-      return <hr key={block.id} className="my-9 border-ink-200/80" />
+      return <hr key={block.id} className="my-9 border-t-2 border-ink-200" />
 
     default:
       return null
@@ -301,9 +301,9 @@ export function ArticleDetailPage() {
         )}
 
         {/* Author Pill Card */}
-        <div className="bg-surface-cream border border-ink-200/75 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-surface-cream border-2 border-ink-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-pastel-sky text-pastel-sky-ink border border-pastel-sky-border flex items-center justify-center font-semibold text-sm overflow-hidden shrink-0">
+            <div className="w-10 h-10 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center font-semibold text-sm overflow-hidden shrink-0">
               {article.author_avatar ? (
                 <img
                   src={article.author_avatar}
@@ -340,10 +340,10 @@ export function ArticleDetailPage() {
               onClick={handleLikeClick}
               disabled={likeMutation.isPending}
               aria-pressed={isLiked}
-              className={`h-9 px-3.5 rounded-full border text-xs font-semibold font-ui-round inline-flex items-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer tabular-nums ${
+              className={`h-9 px-3.5 rounded-full text-xs font-semibold font-ui-round inline-flex items-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer tabular-nums ${
                 isLiked
-                  ? 'bg-pastel-blush border-pastel-blush-border text-pastel-blush-ink shadow-xs'
-                  : 'bg-surface-card border-ink-200/80 hover:bg-pastel-blush/50 hover:border-pastel-blush-border text-ink-700'
+                  ? 'bg-pastel-blush text-pastel-blush-ink'
+                  : 'bg-surface-subtle hover:bg-surface-hover text-ink-800'
               }`}
             >
               <Heart
@@ -358,7 +358,7 @@ export function ArticleDetailPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="h-9 px-3.5 rounded-full border border-ink-200/80 bg-surface-card hover:bg-surface-subtle text-ink-700 text-xs font-semibold font-ui-round inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-9 px-3.5 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-800 text-xs font-semibold font-ui-round inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Share2 size={14} strokeWidth={1.85} />
               <span>Bagikan</span>
@@ -369,7 +369,7 @@ export function ArticleDetailPage() {
 
       {/* Cover Image */}
       {article.cover_image_url && (
-        <div className="aspect-[16/9] w-full rounded-3xl overflow-hidden border border-ink-200/80 shadow-sm bg-surface-subtle">
+        <div className="aspect-[16/9] w-full rounded-3xl overflow-hidden border-2 border-ink-200 shadow-sm bg-surface-subtle">
           <img
             src={article.cover_image_url || DEFAULT_IMAGE_FALLBACK}
             alt={article.title}
@@ -392,7 +392,7 @@ export function ArticleDetailPage() {
       </div>
 
       {/* Comments Section */}
-      <section className="pt-8 border-t border-ink-200/80 space-y-5">
+      <section className="pt-8 border-t-2 border-ink-200 space-y-5">
         <h2 className="font-display text-lg font-bold text-ink-900 flex items-center gap-2">
           <MessageCircle size={18} strokeWidth={1.85} className="text-primary-600" />
           <span className="tabular-nums">Komentar ({comments.length})</span>
@@ -413,7 +413,7 @@ export function ArticleDetailPage() {
               onChange={(e) => setCommentBody(e.target.value)}
               placeholder="Tulis tanggapan atau pertanyaanmu..."
               aria-label="Tulis komentar"
-              className="flex-1 h-10 rounded-full bg-surface-card border border-ink-200/80 px-4 text-sm text-ink-900 placeholder:text-ink-400 shadow-xs transition-all focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+              className="flex-1 h-10 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 text-sm text-ink-900 placeholder:text-ink-400 shadow-xs transition-all focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
             />
             <Button
               type="submit"
@@ -449,11 +449,11 @@ export function ArticleDetailPage() {
             comments.map((comment) => (
               <div
                 key={comment.id}
-                className="p-4 rounded-2xl bg-surface-cream border border-ink-200/75 space-y-2"
+                className="p-4 rounded-2xl bg-surface-cream border-2 border-ink-200 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-full bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink text-xs font-semibold flex items-center justify-center overflow-hidden shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-pastel-sky text-pastel-sky-ink text-xs font-semibold flex items-center justify-center overflow-hidden shrink-0">
                       {comment.author_avatar ? (
                         <img
                           src={comment.author_avatar}

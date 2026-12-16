@@ -127,7 +127,7 @@ export function FeedPage() {
                 aria-label="Filter kota"
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value)}
-                className="h-9 appearance-none rounded-full bg-surface-card border border-ink-200/80 pl-3.5 pr-9 text-xs font-medium font-ui-round text-ink-700 shadow-xs outline-none transition-colors hover:border-ink-300 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 cursor-pointer"
+                className="h-9 appearance-none rounded-full bg-surface-card border-2 border-ink-200 pl-3.5 pr-9 text-xs font-medium font-ui-round text-ink-700 shadow-xs outline-none transition-colors hover:border-ink-300 focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 cursor-pointer"
               >
                 <option value="">Semua Kota</option>
                 {FEATURED_CITIES.map((city) => (
@@ -231,7 +231,7 @@ export function FeedPage() {
                 <Link
                   key={city}
                   to={`/explore?city=${encodeURIComponent(city)}`}
-                  className="px-3 py-1 rounded-full bg-surface-card hover:bg-pastel-sky hover:text-pastel-sky-ink hover:border-pastel-sky-border border border-ink-200/80 text-xs font-medium font-ui-round text-ink-700 transition-colors"
+                  className="px-3 py-1 rounded-full bg-surface-card hover:bg-pastel-sky hover:text-pastel-sky-ink hover:border-pastel-sky border-2 border-ink-200 text-xs font-medium font-ui-round text-ink-700 transition-colors"
                 >
                   {city}
                 </Link>
@@ -250,7 +250,7 @@ export function FeedPage() {
             </p>
             <Link
               to="/guides"
-              className="inline-flex items-center justify-center w-full h-9 rounded-full bg-surface-card hover:bg-surface-cream text-pastel-butter-ink border border-pastel-butter-border text-xs font-semibold font-ui-round shadow-xs transition-colors"
+              className="inline-flex items-center justify-center w-full h-9 rounded-full bg-surface-card hover:bg-surface-cream text-pastel-butter-ink text-xs font-semibold font-ui-round shadow-xs transition-colors"
             >
               Baca Panduan Travel
             </Link>

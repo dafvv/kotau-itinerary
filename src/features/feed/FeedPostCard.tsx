@@ -63,7 +63,7 @@ export function FeedPostCard({
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <Link to={`/profile/${authorUsername}`} className="flex items-center gap-3 min-w-0 group">
-          <div className="w-10 h-10 rounded-full bg-pastel-sky border border-pastel-sky-border text-pastel-sky-ink font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-full bg-pastel-sky text-pastel-sky-ink font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
             {post.author?.avatar_url ? (
               <img
                 src={post.author.avatar_url}
@@ -146,7 +146,7 @@ export function FeedPostCard({
           {post.image_urls.slice(0, 4).map((url, idx) => (
             <div
               key={`${post.id}-img-${idx}`}
-              className="aspect-[16/10] bg-surface-subtle overflow-hidden rounded-2xl border border-ink-200/75"
+              className="aspect-[16/10] bg-surface-subtle overflow-hidden rounded-2xl border-2 border-ink-200"
             >
               <img
                 src={url}
@@ -165,10 +165,10 @@ export function FeedPostCard({
       {post.itinerary && (
         <Link
           to={`/itinerary/${post.itinerary.id}`}
-          className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-pastel-sky/45 border border-pastel-sky-border hover:bg-pastel-sky/75 transition-colors group"
+          className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-pastel-sky hover:bg-primary-200 transition-colors group"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-surface-card text-pastel-sky-ink border border-pastel-sky-border flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-surface-card text-pastel-sky-ink flex items-center justify-center shrink-0">
               <Route size={16} strokeWidth={1.85} />
             </div>
             <div className="min-w-0">
@@ -180,14 +180,14 @@ export function FeedPostCard({
               </p>
             </div>
           </div>
-          <span className="h-8 px-3 rounded-full bg-surface-card border border-pastel-sky-border inline-flex items-center text-xs font-semibold font-ui-round text-pastel-sky-ink shrink-0">
+          <span className="h-8 px-3 rounded-full bg-surface-card inline-flex items-center text-xs font-semibold font-ui-round text-pastel-sky-ink shrink-0">
             Lihat Rute →
           </span>
         </Link>
       )}
 
       {/* Actions Bar */}
-      <div className="pt-3 border-t border-ink-200/70 flex items-center gap-2 text-xs font-medium text-ink-600">
+      <div className="pt-3 border-t-2 border-ink-200 flex items-center gap-2 text-xs font-medium text-ink-600">
         <LikeButton
           liked={post.is_liked}
           count={post.like_count}
@@ -196,7 +196,7 @@ export function FeedPostCard({
 
         <Link
           to={`/feed/${post.id}`}
-          className="h-8 px-3 rounded-full bg-surface-subtle/70 hover:bg-surface-subtle border border-ink-200/75 inline-flex items-center gap-1.5 text-xs font-semibold font-ui-round text-ink-600 hover:text-ink-900 transition-colors tabular-nums"
+          className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-surface-hover inline-flex items-center gap-1.5 text-xs font-semibold font-ui-round text-ink-700 hover:text-ink-900 transition-colors tabular-nums"
         >
           <MessageCircle size={14} strokeWidth={1.85} />
           <span>{post.comment_count} Komentar</span>

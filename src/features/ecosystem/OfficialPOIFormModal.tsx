@@ -238,7 +238,7 @@ function OfficialPOIFormInner({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Informasi sejarah, jam buka, atau daya tarik resmi..."
-          className="w-full rounded-2xl bg-surface-card border border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
+          className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
         />
       </div>
 
@@ -267,7 +267,7 @@ function OfficialPOIFormInner({
             Unggah Foto POI
           </Button>
           {coverImageUrl && (
-            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-ink-200/80 shadow-xs">
+            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-ink-200 shadow-xs">
               <img
                 src={coverImageUrl}
                 alt="Pratinjau landmark"
@@ -320,13 +320,13 @@ function OfficialPOIFormInner({
       {fieldError && (
         <div
           role="alert"
-          className="rounded-2xl bg-pastel-blush border border-pastel-blush-border px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
+          className="rounded-2xl bg-pastel-blush px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
         >
           {fieldError}
         </div>
       )}
 
-      <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t border-ink-200/75">
+      <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t-2 border-ink-200">
         <Button type="button" variant="outline" pill className="flex-1" onClick={onClose}>
           Batal
         </Button>

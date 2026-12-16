@@ -300,12 +300,12 @@ export function WriteArticlePage() {
                 onChange={(e) => setCoverImageUrl(e.target.value)}
                 placeholder="Atau tempel URL gambar..."
                 aria-label="URL gambar sampul"
-                className="flex-1 h-10 rounded-2xl bg-surface-card border border-ink-200 px-3.5 text-xs text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+                className="flex-1 h-10 rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 text-xs text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
               />
             </div>
 
             {coverImageUrl && (
-              <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden border border-ink-200/80 bg-surface-subtle">
+              <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden border-2 border-ink-200 bg-surface-subtle">
                 <img
                   src={coverImageUrl}
                   alt="Pratinjau sampul"
@@ -393,7 +393,7 @@ export function WriteArticlePage() {
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
               placeholder="Ringkasan 1–2 kalimat tentang isi panduan ini..."
-              className="w-full rounded-2xl bg-surface-card border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 resize-none"
+              className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none"
             />
           </div>
 
@@ -429,13 +429,13 @@ export function WriteArticlePage() {
                 return (
                   <div
                     key={block.id}
-                    className="rounded-2xl bg-surface-card border border-ink-200/80 p-4 space-y-3 shadow-xs"
+                    className="rounded-2xl bg-surface-card border-2 border-ink-200 p-4 space-y-3 shadow-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Badge variant={meta.tone}>{meta.label}</Badge>
                         {block.type === 'heading' && (
-                          <div className="inline-flex items-center rounded-full border border-ink-200/80 bg-surface-subtle p-0.5">
+                          <div className="inline-flex items-center rounded-full bg-surface-subtle p-0.5">
                             {([2, 3] as const).map((lvl) => (
                               <button
                                 key={lvl}
@@ -492,7 +492,7 @@ export function WriteArticlePage() {
                         onChange={(e) => updateBlock(block.id, { text: e.target.value })}
                         placeholder="Tulis cerita perjalanan, tips lokal, atau panduan rute..."
                         aria-label={`Blok paragraf ${index + 1}`}
-                        className="w-full rounded-xl bg-surface-subtle/60 border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-surface-card focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 leading-relaxed"
+                        className="w-full rounded-xl bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-surface-card focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 leading-relaxed"
                       />
                     )}
 
@@ -503,7 +503,7 @@ export function WriteArticlePage() {
                         onChange={(e) => updateBlock(block.id, { text: e.target.value })}
                         placeholder="Judul bagian panduan..."
                         aria-label={`Blok subjudul ${index + 1}`}
-                        className="w-full h-10 rounded-xl bg-surface-subtle/60 border border-ink-200 px-3.5 font-display text-base font-semibold text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-surface-card focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+                        className="w-full h-10 rounded-xl bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 px-3.5 font-display text-base font-semibold text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-surface-card focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
                       />
                     )}
 
@@ -514,7 +514,7 @@ export function WriteArticlePage() {
                         onChange={(e) => updateBlock(block.id, { text: e.target.value })}
                         placeholder="Tulis catatan penting atau kutipan menarik..."
                         aria-label={`Blok kutipan ${index + 1}`}
-                        className="w-full rounded-xl bg-pastel-sky/35 border border-pastel-sky-border px-3.5 py-2.5 text-sm italic text-ink-800 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-pastel-sky/50 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 leading-relaxed"
+                        className="w-full rounded-xl bg-pastel-sky border-2 border-transparent px-3.5 py-2.5 text-sm italic text-ink-800 placeholder:text-ink-500 transition-all focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 leading-relaxed"
                       />
                     )}
 
@@ -543,7 +543,7 @@ export function WriteArticlePage() {
                             }
                             placeholder="Atau tempel URL gambar..."
                             aria-label={`URL gambar blok ${index + 1}`}
-                            className="flex-1 h-9 rounded-xl bg-surface-subtle/60 border border-ink-200 px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:bg-surface-card focus:border-primary-500"
+                            className="flex-1 h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:bg-surface-card focus:border-primary-600"
                           />
                         </div>
                         <input
@@ -554,10 +554,10 @@ export function WriteArticlePage() {
                           }
                           placeholder="Keterangan foto (opsional)..."
                           aria-label={`Keterangan foto blok ${index + 1}`}
-                          className="w-full h-9 rounded-xl bg-surface-subtle/60 border border-ink-200 px-3 text-xs text-ink-800 placeholder:text-ink-400 focus:outline-none focus:bg-surface-card focus:border-primary-500"
+                          className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 px-3 text-xs text-ink-800 placeholder:text-ink-400 focus:outline-none focus:bg-surface-card focus:border-primary-600"
                         />
                         {block.image_url && (
-                          <div className="aspect-[16/9] w-full rounded-xl overflow-hidden border border-ink-200/80 bg-surface-subtle">
+                          <div className="aspect-[16/9] w-full rounded-xl overflow-hidden border-2 border-ink-200 bg-surface-subtle">
                             <img
                               src={block.image_url}
                               alt={block.caption || 'Pratinjau blok gambar'}
@@ -570,7 +570,7 @@ export function WriteArticlePage() {
 
                     {block.type === 'divider' && (
                       <div className="py-2">
-                        <hr className="border-ink-200" />
+                        <hr className="border-t-2 border-ink-200" />
                       </div>
                     )}
                   </div>
@@ -586,7 +586,7 @@ export function WriteArticlePage() {
               <button
                 type="button"
                 onClick={() => addBlock('paragraph')}
-                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-surface-hover border border-ink-200/80 text-xs font-medium font-ui-round text-ink-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-medium font-ui-round text-ink-800 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Pilcrow size={13} strokeWidth={1.85} />
                 <span>Paragraf</span>
@@ -594,7 +594,7 @@ export function WriteArticlePage() {
               <button
                 type="button"
                 onClick={() => addBlock('heading')}
-                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-pastel-sky hover:border-pastel-sky-border hover:text-pastel-sky-ink border border-ink-200/80 text-xs font-medium font-ui-round text-ink-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-pastel-sky hover:text-pastel-sky-ink text-xs font-medium font-ui-round text-ink-800 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Heading2 size={13} strokeWidth={1.85} />
                 <span>Subjudul</span>
@@ -602,7 +602,7 @@ export function WriteArticlePage() {
               <button
                 type="button"
                 onClick={() => addBlock('quote')}
-                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-pastel-lavender hover:border-pastel-lavender-border hover:text-pastel-lavender-ink border border-ink-200/80 text-xs font-medium font-ui-round text-ink-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-pastel-lavender hover:text-pastel-lavender-ink text-xs font-medium font-ui-round text-ink-800 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Quote size={13} strokeWidth={1.85} />
                 <span>Kutipan</span>
@@ -610,7 +610,7 @@ export function WriteArticlePage() {
               <button
                 type="button"
                 onClick={() => addBlock('image')}
-                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-pastel-peach hover:border-pastel-peach-border hover:text-pastel-peach-ink border border-ink-200/80 text-xs font-medium font-ui-round text-ink-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-pastel-peach hover:text-pastel-peach-ink text-xs font-medium font-ui-round text-ink-800 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ImagePlus size={13} strokeWidth={1.85} />
                 <span>Gambar</span>
@@ -618,7 +618,7 @@ export function WriteArticlePage() {
               <button
                 type="button"
                 onClick={() => addBlock('divider')}
-                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-pastel-sage hover:border-pastel-sage-border hover:text-pastel-sage-ink border border-ink-200/80 text-xs font-medium font-ui-round text-ink-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-pastel-sage hover:text-pastel-sage-ink text-xs font-medium font-ui-round text-ink-800 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Minus size={13} strokeWidth={1.85} />
                 <span>Pemisah</span>
@@ -626,7 +626,7 @@ export function WriteArticlePage() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-ink-200/80 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t-2 border-ink-200 flex items-center justify-end gap-3">
             <Button
               type="button"
               pill

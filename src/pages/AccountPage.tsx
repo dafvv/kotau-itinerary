@@ -217,7 +217,7 @@ export function AccountPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-ink-200/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-ink-200">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight">
             Pengaturan Akun
@@ -229,7 +229,7 @@ export function AccountPage() {
 
         <Link
           to={`/profile/${username}`}
-          className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-surface-card hover:bg-surface-subtle border border-ink-200/90 text-xs font-semibold font-ui-round text-ink-800 shadow-xs transition-colors self-start sm:self-auto"
+          className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-surface-card hover:bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 text-xs font-semibold font-ui-round text-ink-800 shadow-xs transition-colors self-start sm:self-auto"
         >
           Lihat Profil Publik
         </Link>
@@ -248,8 +248,8 @@ export function AccountPage() {
       {activeTab === 'profile' && (
         <Card padding="lg" className="space-y-6">
           {/* Avatar Section */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-ink-200/75">
-            <div className="w-20 h-20 rounded-full bg-pastel-sky border border-pastel-sky-border ring-4 ring-surface-cream flex items-center justify-center text-pastel-sky-ink font-display text-2xl font-bold overflow-hidden shrink-0 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b-2 border-ink-200">
+            <div className="w-20 h-20 rounded-full bg-pastel-sky ring-4 ring-surface-cream flex items-center justify-center text-pastel-sky-ink font-display text-2xl font-bold overflow-hidden shrink-0 shadow-xs">
               {profile?.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -352,7 +352,7 @@ export function AccountPage() {
                       <Card
                         key={poi.id}
                         padding="none"
-                        className="overflow-hidden flex flex-col rounded-3xl bg-surface-card border-ink-200/80"
+                        className="overflow-hidden flex flex-col rounded-3xl"
                       >
                         <Link to={`/explore?poi=${poi.id}`} className="block group">
                           <div className="aspect-[16/10] w-full bg-surface-subtle overflow-hidden">
@@ -391,7 +391,7 @@ export function AccountPage() {
                             disabled={unsaveMutation.isPending}
                             onClick={() => unsaveMutation.mutate(poi.id)}
                             leftIcon={<Trash2 size={13} strokeWidth={1.75} />}
-                            className="shrink-0 hover:bg-pastel-blush hover:border-pastel-blush-border hover:text-pastel-blush-ink"
+                            className="shrink-0 hover:bg-pastel-blush hover:border-pastel-blush hover:text-pastel-blush-ink"
                             aria-label={`Hapus ${poi.name} dari simpanan`}
                           >
                             Hapus
@@ -421,7 +421,7 @@ export function AccountPage() {
                         <Card
                           key={entry.id}
                           padding="none"
-                          className="overflow-hidden flex flex-col rounded-3xl bg-surface-card border-ink-200/80"
+                          className="overflow-hidden flex flex-col rounded-3xl"
                         >
                           <div className="aspect-[16/10] w-full bg-surface-subtle overflow-hidden">
                             <img
@@ -464,7 +464,7 @@ export function AccountPage() {
                               disabled={unsaveListingMutation.isPending}
                               onClick={() => unsaveListingMutation.mutate(listing.id)}
                               leftIcon={<Trash2 size={13} strokeWidth={1.75} />}
-                              className="shrink-0 hover:bg-pastel-blush hover:border-pastel-blush-border hover:text-pastel-blush-ink"
+                              className="shrink-0 hover:bg-pastel-blush hover:border-pastel-blush hover:text-pastel-blush-ink"
                               aria-label={`Hapus ${listing.name} dari simpanan`}
                             >
                               Hapus
@@ -516,7 +516,7 @@ export function AccountPage() {
             {profile?.category === 'lc' && (
               <Link
                 to="/dashboard-lc"
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-pastel-sage hover:bg-pastel-sage/80 border border-pastel-sage-border text-pastel-sage-ink text-xs sm:text-sm font-semibold font-ui-round transition-colors"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-pastel-sage hover:brightness-[0.97] text-pastel-sage-ink text-xs sm:text-sm font-semibold font-ui-round transition-all"
               >
                 <Store size={15} strokeWidth={1.75} />
                 <span>Buka Dashboard Mitra Lokal</span>
@@ -526,7 +526,7 @@ export function AccountPage() {
             {profile?.category === 'lg' && (
               <Link
                 to="/dashboard-lg"
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-pastel-lavender hover:bg-pastel-lavender/80 border border-pastel-lavender-border text-pastel-lavender-ink text-xs sm:text-sm font-semibold font-ui-round transition-colors"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-pastel-lavender hover:brightness-[0.97] text-pastel-lavender-ink text-xs sm:text-sm font-semibold font-ui-round transition-all"
               >
                 <Building2 size={15} strokeWidth={1.75} />
                 <span>Buka Dashboard Pemerintah Daerah</span>
@@ -576,10 +576,10 @@ export function AccountPage() {
                         setRequestedCategory('lc')
                         setRoleFormError(null)
                       }}
-                      className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                      className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                         requestedCategory === 'lc'
-                          ? 'bg-pastel-sage/85 border-pastel-sage-border text-pastel-sage-ink shadow-xs'
-                          : 'bg-surface-card border-ink-200/80 text-ink-700 hover:bg-surface-subtle'
+                          ? 'bg-pastel-sage border-pastel-sage text-pastel-sage-ink shadow-xs'
+                          : 'bg-surface-card border-ink-200 hover:border-ink-300 text-ink-700 hover:bg-surface-subtle'
                       }`}
                     >
                       <Store
@@ -599,10 +599,10 @@ export function AccountPage() {
                         setRequestedCategory('lg')
                         setRoleFormError(null)
                       }}
-                      className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                      className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                         requestedCategory === 'lg'
-                          ? 'bg-pastel-lavender/85 border-pastel-lavender-border text-pastel-lavender-ink shadow-xs'
-                          : 'bg-surface-card border-ink-200/80 text-ink-700 hover:bg-surface-subtle'
+                          ? 'bg-pastel-lavender border-pastel-lavender text-pastel-lavender-ink shadow-xs'
+                          : 'bg-surface-card border-ink-200 hover:border-ink-300 text-ink-700 hover:bg-surface-subtle'
                       }`}
                     >
                       <Building2
@@ -706,14 +706,14 @@ export function AccountPage() {
                           ? 'Instagram, Google Maps, atau deskripsi singkat usaha...'
                           : 'Jabatan pelapor atau tautan portal resmi instansi...'
                       }
-                      className="w-full rounded-2xl bg-surface-card border border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
+                      className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
                     />
                   </div>
 
                   {roleFormError && (
                     <div
                       role="alert"
-                      className="rounded-2xl bg-pastel-blush border border-pastel-blush-border px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
+                      className="rounded-2xl bg-pastel-blush px-3.5 py-2.5 text-xs font-medium text-pastel-blush-ink"
                     >
                       {roleFormError}
                     </div>
@@ -761,7 +761,7 @@ export function AccountPage() {
                   return (
                     <div
                       key={req.id}
-                      className="p-4 rounded-2xl bg-surface-subtle/70 border border-ink-200/75 space-y-2"
+                      className="p-4 rounded-2xl bg-surface-subtle space-y-2"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -799,7 +799,7 @@ export function AccountPage() {
                       </div>
 
                       {reviewNote && (
-                        <p className="text-xs text-ink-700 bg-surface-card rounded-xl border border-ink-200/75 px-3 py-2">
+                        <p className="text-xs text-ink-700 bg-surface-card rounded-xl border-2 border-ink-200 px-3 py-2">
                           <span className="font-semibold">Catatan peninjau:</span> {reviewNote}
                         </p>
                       )}
@@ -912,7 +912,7 @@ function ProfileSettingsForm({
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           placeholder="Ceritakan sedikit tentang gaya perjalanan Anda..."
-          className="w-full rounded-2xl bg-surface-card border border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
+          className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none transition-all duration-150"
         />
       </div>
 

@@ -253,7 +253,7 @@ export function ModerationQueuePanel() {
                         </p>
 
                         {(city || contact || catatan) && (
-                          <div className="text-xs text-ink-600 bg-surface-subtle/80 rounded-2xl border border-ink-200/75 p-3 space-y-1 mt-2">
+                          <div className="text-xs text-ink-600 bg-surface-subtle rounded-2xl p-3 space-y-1 mt-2">
                             {city && (
                               <p>
                                 <strong className="text-ink-800">Kota:</strong> {city}
@@ -321,7 +321,7 @@ export function ModerationQueuePanel() {
                               variant="outline"
                               size="sm"
                               pill
-                              className="flex-1 text-pastel-blush-ink border-pastel-blush-border hover:bg-pastel-blush"
+                              className="flex-1 text-pastel-blush-ink hover:bg-pastel-blush hover:border-pastel-blush"
                               leftIcon={<XCircle size={14} strokeWidth={1.75} />}
                               isLoading={reviewMutation.isPending}
                               onClick={() =>
@@ -394,7 +394,7 @@ export function ModerationQueuePanel() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="w-16 h-16 rounded-2xl bg-surface-subtle overflow-hidden shrink-0 border border-ink-200/70">
+                    <div className="w-16 h-16 rounded-2xl bg-surface-subtle overflow-hidden shrink-0 border-2 border-ink-200">
                       <img
                         src={listing.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                         alt={listing.name}

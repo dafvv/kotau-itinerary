@@ -108,7 +108,7 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
             onChange={(e) => setCommentBody(e.target.value)}
             placeholder="Tulis komentar..."
             aria-label="Tulis komentar"
-            className="flex-1 h-10 rounded-full bg-surface-subtle/70 border border-ink-200 px-4 text-sm text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-surface-card focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+            className="flex-1 h-10 rounded-full bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 px-4 text-sm text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-surface-card focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
           />
           <Button
             type="submit"
@@ -122,7 +122,7 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
           </Button>
         </form>
       ) : (
-        <div className="p-3.5 rounded-2xl bg-pastel-sky/50 border border-pastel-sky-border flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-pastel-sky flex items-center justify-between gap-3">
           <p className="text-xs text-ink-700">
             Masuk untuk ikut berkomentar di diskusi ini.
           </p>
@@ -144,7 +144,7 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
               comment.author?.full_name || `@${comment.author?.username || 'traveler'}`
             return (
               <div key={comment.id} className="space-y-2.5">
-                <div className="p-4 rounded-2xl bg-surface-cream border border-ink-200/80 space-y-2">
+                <div className="p-4 rounded-2xl bg-surface-cream border-2 border-ink-200 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-xs font-semibold text-ink-900 truncate">
@@ -166,7 +166,7 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
                             setReplyToId(replyToId === comment.id ? null : comment.id)
                           }
                           aria-expanded={replyToId === comment.id}
-                          className="h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-xs font-medium font-ui-round text-ink-600 hover:text-pastel-sky-ink hover:bg-pastel-sky/60 transition-colors cursor-pointer"
+                          className="h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-xs font-medium font-ui-round text-ink-600 hover:text-pastel-sky-ink hover:bg-pastel-sky transition-colors cursor-pointer"
                         >
                           <Reply size={13} strokeWidth={1.85} />
                           <span>Balas</span>
@@ -196,7 +196,7 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
                       return (
                         <div
                           key={reply.id}
-                          className="p-3.5 rounded-2xl bg-surface-subtle/60 border border-ink-200/75 space-y-1"
+                          className="p-3.5 rounded-2xl bg-surface-subtle space-y-1"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-semibold text-ink-900">
@@ -236,7 +236,7 @@ export function CommentThread({ postId, commentCount }: CommentThreadProps) {
                       onChange={(e) => setReplyBody(e.target.value)}
                       placeholder={`Balas ${authorName}...`}
                       aria-label={`Balas ${authorName}`}
-                      className="flex-1 h-9 rounded-full bg-surface-card border border-ink-200 px-3.5 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/12"
+                      className="flex-1 h-9 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
                       autoFocus
                     />
                     <Button
