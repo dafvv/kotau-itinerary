@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities'
 
 interface SortableItemProps {
   id: string
+  dayId?: string
   disabled?: boolean
   children: (
     listeners: DraggableSyntheticListeners,
@@ -12,17 +13,19 @@ interface SortableItemProps {
   ) => ReactNode
 }
 
-export function SortableItem({ id, disabled = false, children }: SortableItemProps) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
+export function SortableItem({ id, dayId, disabled = false, children }: SortableItemProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
     disabled,
+    data: { type: 'item', dayId },
   })
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    zIndex: transform ? 40 : 'auto',
-    position: transform ? ('relative' as const) : ('static' as const),
+    zIndex: isDragging ? 40 : 'auto',
+    position: isDragging ? ('relative' as const) : ('static' as const),
+    opacity: isDragging ? 0.4 : 1,
   }
 
   return (

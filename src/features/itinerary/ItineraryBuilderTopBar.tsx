@@ -17,6 +17,7 @@ interface ItineraryBuilderTopBarProps {
   title: string
   visibility: ItineraryVisibility
   isReadOnly: boolean
+  isOwner?: boolean
   isSaving: boolean
   hasUnsavedChanges: boolean
   onUpdateTitle: (newTitle: string) => void
@@ -30,6 +31,7 @@ export function ItineraryBuilderTopBar({
   title,
   visibility,
   isReadOnly,
+  isOwner = true,
   isSaving,
   hasUnsavedChanges,
   onUpdateTitle,
@@ -39,6 +41,7 @@ export function ItineraryBuilderTopBar({
   onSave,
 }: ItineraryBuilderTopBarProps) {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
+  const canEditMetadata = isOwner && !isReadOnly
 
   return (
     <header className="px-4 sm:px-5 py-3.5 bg-surface-card border-b border-stone-200 flex items-center justify-between gap-3 shrink-0">
@@ -54,7 +57,7 @@ export function ItineraryBuilderTopBar({
         </Link>
 
         <div className="min-w-0 flex-1">
-          {isEditingTitle && !isReadOnly ? (
+          {isEditingTitle && canEditMetadata ? (
             <input
               type="text"
               value={title}
@@ -68,7 +71,7 @@ export function ItineraryBuilderTopBar({
             />
           ) : (
             <div className="flex items-center gap-2 min-w-0">
-              {isReadOnly ? (
+              {!canEditMetadata ? (
                 <h1 className="text-base sm:text-lg font-bold text-stone-900 truncate">
                   {title || 'Itinerary Tanpa Judul'}
                 </h1>
@@ -140,15 +143,17 @@ export function ItineraryBuilderTopBar({
 
         {!isReadOnly && (
           <>
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="w-9 h-9 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 flex items-center justify-center transition-colors cursor-pointer"
-              title="Pengaturan itinerary"
-              aria-label="Pengaturan itinerary"
-            >
-              <Settings size={16} strokeWidth={1.75} />
-            </button>
+            {canEditMetadata && (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="w-9 h-9 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 flex items-center justify-center transition-colors cursor-pointer"
+                title="Pengaturan itinerary"
+                aria-label="Pengaturan itinerary"
+              >
+                <Settings size={16} strokeWidth={1.75} />
+              </button>
+            )}
 
             <Button
               variant="primary"

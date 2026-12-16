@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Calendar,
   MapPin,
+  Pencil,
   Plus,
   Route,
   Share2,
@@ -46,6 +47,8 @@ export function TripsPage() {
   const [daysCount, setDaysCount] = useState(2)
   const [visibility, setVisibility] = useState<ItineraryVisibility>('private')
   const [tripToDelete, setTripToDelete] = useState<Itinerary | null>(null)
+  const [tripToRename, setTripToRename] = useState<Itinerary | null>(null)
+  const [renameTitle, setRenameTitle] = useState('')
 
   const {
     data: itineraries = [],
@@ -115,6 +118,25 @@ export function TripsPage() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : 'Gagal menghapus itinerary.'
+      toast.error(msg)
+    },
+  })
+
+  const renameMutation = useMutation({
+    mutationFn: async () => {
+      if (!tripToRename) throw new Error('Itinerary tidak ditemukan.')
+      const clean = renameTitle.trim()
+      if (!clean) throw new Error('Judul itinerary tidak boleh kosong.')
+      return saveItinerary({ ...tripToRename, title: clean })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['itineraries'] })
+      setTripToRename(null)
+      setRenameTitle('')
+      toast.success('Judul itinerary berhasil diperbarui.')
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof Error ? err.message : 'Gagal mengubah judul itinerary.'
       toast.error(msg)
     },
   })
@@ -252,6 +274,18 @@ export function TripsPage() {
                   </Link>
 
                   <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTripToRename(trip)
+                        setRenameTitle(trip.title)
+                      }}
+                      className="w-9 h-9 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 flex items-center justify-center transition-colors cursor-pointer"
+                      title="Ubah judul itinerary"
+                      aria-label="Ubah judul itinerary"
+                    >
+                      <Pencil size={15} strokeWidth={1.75} />
+                    </button>
                     {trip.visibility !== 'private' && (
                       <button
                         type="button"
@@ -370,6 +404,50 @@ export function TripsPage() {
               disabled={!title.trim()}
             >
               Buat & Buka
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Rename Itinerary Modal */}
+      <Modal
+        isOpen={!!tripToRename}
+        onClose={() => setTripToRename(null)}
+        title="Ubah Judul Itinerary"
+        description="Perbarui nama rencana perjalananmu."
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            renameMutation.mutate()
+          }}
+          className="space-y-4"
+        >
+          <Input
+            id="rename-trip-title"
+            label="Judul baru"
+            value={renameTitle}
+            onChange={(e) => setRenameTitle(e.target.value)}
+            placeholder="cth: Jelajah Kuliner Yogyakarta"
+            required
+          />
+          <div className="flex gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setTripToRename(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              className="flex-1"
+              isLoading={renameMutation.isPending}
+              disabled={!renameTitle.trim()}
+            >
+              Simpan Judul
             </Button>
           </div>
         </form>

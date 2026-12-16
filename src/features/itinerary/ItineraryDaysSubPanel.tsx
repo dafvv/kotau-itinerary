@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Bike,
   Bus,
@@ -15,12 +15,15 @@ import {
 } from 'lucide-react'
 import {
   DndContext,
-  closestCenter,
+  DragOverlay,
+  closestCorners,
   KeyboardSensor,
   PointerSensor,
+  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragStartEvent,
 } from '@dnd-kit/core'
 import {
   SortableContext,
@@ -39,9 +42,41 @@ interface ItineraryDaysSubPanelProps {
   onOpenAddPOIModal: (dayId: string) => void
   onRemoveItem: (dayId: string, itemId: string) => void
   onMoveItem: (dayId: string, itemId: string, direction: 'up' | 'down') => void
-  onReorderItem?: (dayId: string, activeId: string, overId: string) => void
+  onDragMoveItem?: (
+    itemId: string,
+    fromDayId: string,
+    toDayId: string,
+    targetIndex: number
+  ) => void
   onUpdateItemDetails?: (dayId: string, itemId: string, updates: Partial<ItineraryItem>) => void
   onCycleTransitMode: (dayId: string, itemId: string) => void
+}
+
+function DroppableDayContainer({
+  dayId,
+  disabled,
+  children,
+}: {
+  dayId: string
+  disabled: boolean
+  children: ReactNode
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `day-drop-${dayId}`,
+    disabled,
+    data: { type: 'day', dayId },
+  })
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`p-3.5 space-y-3 transition-colors rounded-b-2xl ${
+        isOver ? 'bg-primary-50/40 ring-2 ring-inset ring-primary-300' : ''
+      }`}
+    >
+      {children}
+    </div>
+  )
 }
 
 const TRANSIT_META: Record<MobilityMode, { label: string; icon: typeof Car }> = {
@@ -65,7 +100,7 @@ export function ItineraryDaysSubPanel({
   onOpenAddPOIModal,
   onRemoveItem,
   onMoveItem,
-  onReorderItem,
+  onDragMoveItem,
   onUpdateItemDetails,
   onCycleTransitMode,
 }: ItineraryDaysSubPanelProps) {
@@ -74,13 +109,71 @@ export function ItineraryDaysSubPanel({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
 
-  const [expandedDayId, setExpandedDayId] = useState<string>(
-    itinerary.days?.[0]?.id || ''
-  )
+  const [collapsedDayIds, setCollapsedDayIds] = useState<Set<string>>(() => new Set())
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
+  const [activeDragItem, setActiveDragItem] = useState<ItineraryItem | null>(null)
 
   const toggleExpand = (dayId: string) => {
-    setExpandedDayId((prev) => (prev === dayId ? '' : dayId))
+    setCollapsedDayIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(dayId)) {
+        next.delete(dayId)
+      } else {
+        next.add(dayId)
+      }
+      return next
+    })
+  }
+
+  const handleDragStart = (event: DragStartEvent) => {
+    const activeId = event.active.id.toString()
+    for (const day of itinerary.days ?? []) {
+      const found = day.items.find((item) => item.id === activeId)
+      if (found) {
+        setActiveDragItem(found)
+        break
+      }
+    }
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    setActiveDragItem(null)
+    const { active, over } = event
+    if (!over || active.id === over.id || !onDragMoveItem) return
+
+    const activeId = active.id.toString()
+    const overId = over.id.toString()
+
+    const sourceDay = itinerary.days?.find((d) => d.items.some((i) => i.id === activeId))
+    if (!sourceDay) return
+
+    const overData = over.data.current as { type?: string; dayId?: string } | undefined
+    let toDayId = overData?.dayId
+    if (!toDayId && overId.startsWith('day-drop-')) {
+      toDayId = overId.slice('day-drop-'.length)
+    }
+    if (!toDayId) {
+      toDayId = itinerary.days?.find((d) => d.items.some((i) => i.id === overId))?.id
+    }
+    if (!toDayId) return
+
+    const targetDay = itinerary.days?.find((d) => d.id === toDayId)
+    if (!targetDay) return
+
+    let targetIndex: number
+    if (overId.startsWith('day-drop-') || overData?.type === 'day') {
+      targetIndex = targetDay.items.length
+    } else {
+      const overIdx = targetDay.items.findIndex((i) => i.id === overId)
+      targetIndex = overIdx >= 0 ? overIdx : targetDay.items.length
+    }
+
+    if (sourceDay.id === toDayId) {
+      const fromIndex = sourceDay.items.findIndex((i) => i.id === activeId)
+      if (fromIndex === targetIndex) return
+    }
+
+    onDragMoveItem(activeId, sourceDay.id, toDayId, targetIndex)
   }
 
   const totalStops =
@@ -109,65 +202,61 @@ export function ItineraryDaysSubPanel({
         )}
       </div>
 
-      {/* Days Accordion */}
-      <div className="space-y-3">
-        {itinerary.days?.map((day: ItineraryDay) => {
-          const isExpanded = expandedDayId === day.id
+      {/* Days Accordion wrapped in a single cross-day DndContext */}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="space-y-3">
+          {itinerary.days?.map((day: ItineraryDay) => {
+            const isExpanded = !collapsedDayIds.has(day.id)
 
-          return (
-            <div
-              key={day.id}
-              className="bg-surface-card border border-stone-200 rounded-2xl shadow-xs overflow-hidden"
-            >
-              <button
-                type="button"
-                onClick={() => toggleExpand(day.id)}
-                className={`w-full px-4 py-3.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                  isExpanded
-                    ? 'bg-primary-50/70 border-b border-stone-200 text-stone-900'
-                    : 'bg-surface-card text-stone-900 hover:bg-stone-50'
-                }`}
+            return (
+              <div
+                key={day.id}
+                className="bg-surface-card border border-stone-200 rounded-2xl shadow-xs overflow-hidden"
               >
-                <div className="min-w-0 pr-3">
-                  <span className="text-sm font-semibold text-stone-900 truncate block">
-                    Hari {day.day_number} — {day.title || `Rencana Hari ${day.day_number}`}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-stone-500 shrink-0">
-                  <span>{day.items.length} Tempat</span>
-                  {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                </div>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => toggleExpand(day.id)}
+                  className={`w-full px-4 py-3.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
+                    isExpanded
+                      ? 'bg-primary-50/70 border-b border-stone-200 text-stone-900'
+                      : 'bg-surface-card text-stone-900 hover:bg-stone-50'
+                  }`}
+                >
+                  <div className="min-w-0 pr-3">
+                    <span className="text-sm font-semibold text-stone-900 truncate block">
+                      Hari {day.day_number} — {day.title || `Rencana Hari ${day.day_number}`}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-stone-500 shrink-0">
+                    <span>{day.items.length} Tempat</span>
+                    {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  </div>
+                </button>
 
-              {isExpanded && (
-                <div className="p-3.5 space-y-3">
-                  {day.items.length === 0 ? (
-                    <div className="p-6 text-center rounded-xl border border-dashed border-stone-300 bg-surface">
-                      <p className="text-xs text-stone-500 mb-3">
-                        Belum ada destinasi di hari ini.
-                      </p>
-                      {!isReadOnly && (
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          leftIcon={<Plus size={14} strokeWidth={2} />}
-                          onClick={() => onOpenAddPOIModal(day.id)}
-                        >
-                          Tambah Tempat
-                        </Button>
-                      )}
-                    </div>
-                  ) : (
-                    <DndContext
-                      sensors={sensors}
-                      collisionDetection={closestCenter}
-                      onDragEnd={(event: DragEndEvent) => {
-                        const { active, over } = event
-                        if (over && active.id !== over.id) {
-                          onReorderItem?.(day.id, active.id.toString(), over.id.toString())
-                        }
-                      }}
-                    >
+                {isExpanded && (
+                  <DroppableDayContainer dayId={day.id} disabled={isReadOnly}>
+                    {day.items.length === 0 ? (
+                      <div className="p-6 text-center rounded-xl border border-dashed border-stone-300 bg-surface">
+                        <p className="text-xs text-stone-500 mb-3">
+                          Belum ada destinasi di hari ini. Seret tempat ke sini atau tambahkan baru.
+                        </p>
+                        {!isReadOnly && (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            leftIcon={<Plus size={14} strokeWidth={2} />}
+                            onClick={() => onOpenAddPOIModal(day.id)}
+                          >
+                            Tambah Tempat
+                          </Button>
+                        )}
+                      </div>
+                    ) : (
                       <SortableContext
                         items={day.items.map((i) => i.id)}
                         strategy={verticalListSortingStrategy}
@@ -181,7 +270,12 @@ export function ItineraryDaysSubPanel({
                           const isEditingItem = editingItemId === item.id
 
                           return (
-                            <SortableItem key={item.id} id={item.id} disabled={isReadOnly}>
+                            <SortableItem
+                              key={item.id}
+                              id={item.id}
+                              dayId={day.id}
+                              disabled={isReadOnly}
+                            >
                               {(listeners, attributes) => (
                                 <div className="relative">
                                   {/* Stop Card */}
@@ -391,26 +485,42 @@ export function ItineraryDaysSubPanel({
                           )
                         })}
                       </SortableContext>
-                    </DndContext>
-                  )}
+                    )}
 
-                  {!isReadOnly && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                      leftIcon={<Plus size={14} strokeWidth={2} />}
-                      onClick={() => onOpenAddPOIModal(day.id)}
-                    >
-                      Tambah Tempat ke Hari {day.day_number}
-                    </Button>
-                  )}
-                </div>
-              )}
+                    {!isReadOnly && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        leftIcon={<Plus size={14} strokeWidth={2} />}
+                        onClick={() => onOpenAddPOIModal(day.id)}
+                      >
+                        Tambah Tempat ke Hari {day.day_number}
+                      </Button>
+                    )}
+                  </DroppableDayContainer>
+                )}
+              </div>
+            )
+          })}
+        </div>
+
+        <DragOverlay>
+          {activeDragItem ? (
+            <div className="bg-surface-card border border-primary-300 rounded-xl p-3 shadow-lg flex items-center gap-3 w-72 opacity-95">
+              <GripVertical size={15} className="text-primary-600 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-stone-900 truncate">
+                  {activeDragItem.title}
+                </p>
+                <p className="text-xs text-stone-500">
+                  {activeDragItem.duration_minutes ?? 60} mnt
+                </p>
+              </div>
             </div>
-          )
-        })}
-      </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
     </div>
   )
 }

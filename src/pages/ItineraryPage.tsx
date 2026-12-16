@@ -4,7 +4,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { List, Map as MapIcon, Route } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
 import { useMapContext } from '@/contexts/useMapContext'
-import { fetchItineraryById, saveItinerary } from '@/lib/api/itinerary'
+import {
+  fetchItineraryById,
+  getMidpointPosition,
+  isValidUuid,
+  needsRebalance,
+  rebalanceDayItems,
+  rebalancePositions,
+  reorderItineraryItem,
+  saveItinerary,
+} from '@/lib/api/itinerary'
 import { useItinerary } from '@/features/itinerary/useItinerary'
 import { parsePostGISPoint } from '@/types/geo'
 import type { POIMarker } from '@/types/poi'
@@ -20,7 +29,7 @@ type WorkspaceTab = 'days' | 'budget' | 'info'
 
 export function ItineraryPage() {
   const { id } = useParams<{ id: string }>()
-  const { isAuthenticated, profile } = useAuth()
+  const { isAuthenticated, user, profile } = useAuth()
   const queryClient = useQueryClient()
   const { toast } = useToast()
 
@@ -53,8 +62,7 @@ export function ItineraryPage() {
     addDay,
     addItemToDay,
     removeItemFromDay,
-    moveItem,
-    reorderItem,
+    moveItemToDay,
     updateItemDetails,
     cycleTransitMode,
   } = useItinerary(null)
@@ -179,7 +187,8 @@ export function ItineraryPage() {
     )
   }
 
-  const isOwner = Boolean(profile && itinerary.creator_id === profile.id)
+  const currentUserId = user?.id ?? profile?.id
+  const isOwner = Boolean(currentUserId && itinerary.creator_id === currentUserId)
   const isReadOnly =
     !isAuthenticated || (!isOwner && itinerary.visibility === 'view_only')
 
@@ -196,6 +205,73 @@ export function ItineraryPage() {
     if (!isReadOnly) setHasUnsavedChanges(true)
   }
 
+  const handleDragMoveItem = async (
+    itemId: string,
+    fromDayId: string,
+    toDayId: string,
+    targetIndex: number
+  ) => {
+    const previousSnapshot = itinerary
+    const sourceDay = itinerary.days.find((d) => d.id === fromDayId)
+    const targetDay = itinerary.days.find((d) => d.id === toDayId)
+    const movedItem = sourceDay?.items.find((i) => i.id === itemId)
+    if (!sourceDay || !targetDay || !movedItem) return
+
+    const baseTargetItems =
+      fromDayId === toDayId
+        ? targetDay.items.filter((i) => i.id !== itemId)
+        : [...targetDay.items]
+
+    const clampedIndex = Math.max(0, Math.min(targetIndex, baseTargetItems.length))
+    const prevPos = clampedIndex > 0 ? baseTargetItems[clampedIndex - 1].position : null
+    const nextPos =
+      clampedIndex < baseTargetItems.length ? baseTargetItems[clampedIndex].position : null
+    const newPosition = getMidpointPosition(prevPos, nextPos)
+
+    const simulatedTarget = [...baseTargetItems]
+    simulatedTarget.splice(clampedIndex, 0, {
+      ...movedItem,
+      day_id: toDayId,
+      position: newPosition,
+    })
+    const requiresRebalance = needsRebalance(simulatedTarget)
+
+    moveItemToDay(itemId, fromDayId, toDayId, targetIndex)
+
+    if (isValidUuid(itemId) && isValidUuid(toDayId)) {
+      try {
+        if (requiresRebalance) {
+          const rebalanced = rebalancePositions(simulatedTarget)
+          await rebalanceDayItems(
+            toDayId,
+            rebalanced.map((item) => item.id)
+          )
+        } else {
+          await reorderItineraryItem(itemId, toDayId, newPosition)
+        }
+        queryClient.invalidateQueries({ queryKey: ['itineraries'] })
+      } catch (err: unknown) {
+        setItinerary(previousSnapshot)
+        toast.error(err instanceof Error ? err.message : 'Gagal memperbarui urutan destinasi.')
+      }
+    } else {
+      markDirty()
+    }
+  }
+
+  const handleArrowMoveItem = (dayId: string, itemId: string, dir: 'up' | 'down') => {
+    const day = itinerary.days.find((d) => d.id === dayId)
+    if (!day) return
+    const currentIdx = day.items.findIndex((i) => i.id === itemId)
+    if (currentIdx < 0) return
+    const targetIdx =
+      dir === 'up'
+        ? Math.max(0, currentIdx - 1)
+        : Math.min(day.items.length - 1, currentIdx + 1)
+    if (targetIdx === currentIdx) return
+    void handleDragMoveItem(itemId, dayId, dayId, targetIdx)
+  }
+
   return (
     <div className="relative w-full h-full flex pointer-events-none">
       {/* Left Workspace Panel */}
@@ -208,6 +284,7 @@ export function ItineraryPage() {
           title={itinerary.title}
           visibility={itinerary.visibility}
           isReadOnly={isReadOnly}
+          isOwner={isOwner}
           isSaving={saveMutation.isPending}
           hasUnsavedChanges={hasUnsavedChanges}
           onUpdateTitle={(t) => {
@@ -261,13 +338,9 @@ export function ItineraryPage() {
               removeItemFromDay(dayId, itemId)
               markDirty()
             }}
-            onMoveItem={(dayId, itemId, dir) => {
-              moveItem(dayId, itemId, dir)
-              markDirty()
-            }}
-            onReorderItem={(dayId, activeId, overId) => {
-              reorderItem(dayId, activeId, overId)
-              markDirty()
+            onMoveItem={handleArrowMoveItem}
+            onDragMoveItem={(itemId, fromDayId, toDayId, targetIndex) => {
+              void handleDragMoveItem(itemId, fromDayId, toDayId, targetIndex)
             }}
             onUpdateItemDetails={(dayId, itemId, updates) => {
               updateItemDetails(dayId, itemId, updates)
