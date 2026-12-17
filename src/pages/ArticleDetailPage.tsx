@@ -43,7 +43,7 @@ function renderContentBlock(block: ContentBlock) {
         return (
           <h2
             key={block.id}
-            className="font-display text-2xl font-bold text-ink-900 mt-10 mb-3 tracking-tight"
+            className="font-display text-2xl sm:text-3xl font-black text-ink-900 mt-12 mb-4 tracking-tight"
             dangerouslySetInnerHTML={{ __html: cleanHtml }}
           />
         )
@@ -51,7 +51,7 @@ function renderContentBlock(block: ContentBlock) {
       return (
         <h3
           key={block.id}
-          className="font-display text-xl font-semibold text-ink-900 mt-7 mb-2"
+          className="font-display text-xl sm:text-2xl font-black text-ink-900 mt-8 mb-3"
           dangerouslySetInnerHTML={{ __html: cleanHtml }}
         />
       )
@@ -64,7 +64,7 @@ function renderContentBlock(block: ContentBlock) {
       return (
         <div
           key={block.id}
-          className="text-base sm:text-[17px] text-ink-700 leading-[1.78] space-y-4 max-w-[68ch]"
+          className="text-[17px] sm:text-[18px] text-ink-600 leading-[1.72] space-y-4 max-w-[68ch]"
           dangerouslySetInnerHTML={{ __html: cleanHtml }}
         />
       )
@@ -75,7 +75,7 @@ function renderContentBlock(block: ContentBlock) {
       return (
         <blockquote
           key={block.id}
-          className="my-7 bg-pastel-sky rounded-2xl p-5 italic text-ink-800 leading-relaxed max-w-[68ch]"
+          className="my-8 bg-field rounded-[22px] p-6 sm:p-7 text-[17px] sm:text-[18px] italic text-ink-800 leading-[1.65] max-w-[68ch]"
           dangerouslySetInnerHTML={{ __html: cleanHtml }}
         />
       )
@@ -84,16 +84,16 @@ function renderContentBlock(block: ContentBlock) {
     case 'image':
       if (!block.image_url) return null
       return (
-        <figure key={block.id} className="my-8 space-y-2.5">
+        <figure key={block.id} className="my-9 space-y-3">
           <img
             src={block.image_url}
             alt={block.image_alt || block.caption || 'Foto panduan'}
             referrerPolicy="no-referrer"
             onError={handleImageError}
-            className="w-full rounded-3xl border-2 border-ink-200 object-cover max-h-[480px] shadow-xs"
+            className="w-full rounded-[26px] crest-hairline object-cover max-h-[520px] shadow-xs"
           />
           {block.caption && (
-            <figcaption className="text-xs text-ink-500 text-center">
+            <figcaption className="text-[13px] text-ink-400 text-center">
               {block.caption}
             </figcaption>
           )}
@@ -116,16 +116,16 @@ function renderContentBlock(block: ContentBlock) {
       return (
         <div
           key={block.id}
-          className="my-7 p-4 rounded-2xl bg-surface-cream border-2 border-ink-200 flex items-center justify-between gap-3"
+          className="my-8 p-5 rounded-[22px] bg-paper crest-hairline flex items-center justify-between gap-3"
         >
-          <span className="text-sm font-medium text-ink-700 truncate">
+          <span className="text-[15px] font-medium text-ink-700 truncate">
             Tautan video: {validUrl}
           </span>
           <a
             href={validUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-8 px-3.5 rounded-full bg-pastel-sky text-pastel-sky-ink text-xs font-semibold font-ui-round inline-flex items-center shrink-0 hover:bg-primary-200 transition-colors"
+            className="h-9 px-4 rounded-[12px] bg-pastel-sky text-pastel-sky-ink text-[13px] font-extrabold font-display inline-flex items-center shrink-0 hover:bg-primary-200 transition-colors"
           >
             Buka Video
           </a>
@@ -134,7 +134,7 @@ function renderContentBlock(block: ContentBlock) {
     }
 
     case 'divider':
-      return <hr key={block.id} className="my-9 border-t-2 border-ink-200" />
+      return <hr key={block.id} className="my-10 border-t border-hairline" />
 
     default:
       return null
@@ -233,7 +233,7 @@ export function ArticleDetailPage() {
 
   if (isError) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-[820px] mx-auto px-4 sm:px-8 py-14">
         <ErrorState
           title="Gagal memuat panduan"
           message="Terjadi kendala saat mengambil isi panduan perjalanan."
@@ -245,7 +245,7 @@ export function ArticleDetailPage() {
 
   if (!article) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-[820px] mx-auto px-4 sm:px-8 py-14">
         <EmptyState
           icon={<BookOpen size={22} strokeWidth={1.75} />}
           title="Panduan tidak ditemukan"
@@ -253,7 +253,7 @@ export function ArticleDetailPage() {
           action={
             <Link
               to="/guides"
-              className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-xs transition-colors"
+              className="inline-flex items-center justify-center h-11 px-5.5 rounded-[16px] bg-primary-600 hover:bg-primary-700 text-white text-[15px] font-extrabold font-display shadow-xs transition-colors"
             >
               Kembali ke Panduan
             </Link>
@@ -264,18 +264,18 @@ export function ArticleDetailPage() {
   }
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-9">
+    <article className="max-w-[820px] mx-auto px-4 sm:px-8 py-10 sm:py-16 space-y-10">
       {/* Back link */}
       <Link
         to="/guides"
-        className="inline-flex items-center gap-1.5 text-sm font-medium font-ui-round text-ink-600 hover:text-ink-900 transition-colors"
+        className="inline-flex items-center gap-2 text-[14px] font-bold font-display text-ink-600 hover:text-ink-900 transition-colors"
       >
-        <ArrowLeft size={16} strokeWidth={1.85} />
+        <ArrowLeft size={16} strokeWidth={2} />
         <span>Semua Panduan</span>
       </Link>
 
       {/* Editorial Header */}
-      <header className="space-y-5">
+      <header className="space-y-6">
         <div className="flex flex-wrap items-center gap-2">
           {article.city && (
             <Badge variant="sky">
@@ -290,20 +290,20 @@ export function ArticleDetailPage() {
           ))}
         </div>
 
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink-900 leading-[1.18]">
+        <h1 className="font-display font-extrabold text-[clamp(36px,5.2vw,68px)] leading-[0.96] tracking-[-0.015em] text-ink-900">
           {article.title}
         </h1>
 
         {article.excerpt && (
-          <p className="text-base sm:text-lg text-ink-600 leading-relaxed max-w-[68ch]">
+          <p className="text-[20px] sm:text-[22px] font-medium text-ink-600 leading-[1.55] max-w-[68ch]">
             {article.excerpt}
           </p>
         )}
 
         {/* Author Pill Card */}
-        <div className="bg-surface-cream border-2 border-ink-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center font-semibold text-sm overflow-hidden shrink-0">
+        <div className="bg-paper crest-hairline rounded-[26px] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center font-display font-bold text-base overflow-hidden shrink-0">
               {article.author_avatar ? (
                 <img
                   src={article.author_avatar}
@@ -315,10 +315,10 @@ export function ArticleDetailPage() {
               )}
             </div>
             <div>
-              <p className="text-sm font-semibold text-ink-900">
+              <p className="font-display text-[15px] font-black text-ink-900">
                 {article.author_name || 'Traveler KotaU'}
               </p>
-              <p className="text-xs text-ink-500 flex flex-wrap items-center gap-2">
+              <p className="text-[13px] text-ink-400 flex flex-wrap items-center gap-2 mt-0.5">
                 <span>
                   {new Date(article.published_at || article.created_at).toLocaleDateString(
                     'id-ID',
@@ -327,27 +327,27 @@ export function ArticleDetailPage() {
                 </span>
                 <span>•</span>
                 <span className="inline-flex items-center gap-1 tabular-nums">
-                  <Clock size={12} strokeWidth={1.85} />
+                  <Clock size={13} strokeWidth={1.85} />
                   <span>{article.read_time_minutes ?? 3} menit baca</span>
                 </span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={handleLikeClick}
               disabled={likeMutation.isPending}
               aria-pressed={isLiked}
-              className={`h-9 px-3.5 rounded-full text-xs font-semibold font-ui-round inline-flex items-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer tabular-nums ${
+              className={`h-10 px-4 rounded-[14px] text-[13px] font-extrabold font-display inline-flex items-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer tabular-nums ${
                 isLiked
                   ? 'bg-pastel-blush text-pastel-blush-ink'
-                  : 'bg-surface-subtle hover:bg-surface-hover text-ink-800'
+                  : 'bg-field hover:bg-surface-hover text-ink-800'
               }`}
             >
               <Heart
-                size={14}
+                size={15}
                 strokeWidth={1.9}
                 className={isLiked ? 'fill-current' : ''}
                 aria-hidden="true"
@@ -358,9 +358,9 @@ export function ArticleDetailPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="h-9 px-3.5 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-800 text-xs font-semibold font-ui-round inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-10 px-4 rounded-[14px] bg-field hover:bg-surface-hover text-ink-800 text-[13px] font-extrabold font-display inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Share2 size={14} strokeWidth={1.85} />
+              <Share2 size={15} strokeWidth={1.85} />
               <span>Bagikan</span>
             </button>
           </div>
@@ -369,7 +369,7 @@ export function ArticleDetailPage() {
 
       {/* Cover Image */}
       {article.cover_image_url && (
-        <div className="aspect-[16/9] w-full rounded-3xl overflow-hidden border-2 border-ink-200 shadow-sm bg-surface-subtle">
+        <div className="aspect-[16/9] w-full rounded-[28px] overflow-hidden crest-hairline shadow-sm bg-field">
           <img
             src={article.cover_image_url || DEFAULT_IMAGE_FALLBACK}
             alt={article.title}
@@ -385,16 +385,16 @@ export function ArticleDetailPage() {
         {article.content.length > 0 ? (
           article.content.map((block) => renderContentBlock(block))
         ) : (
-          <p className="text-sm text-ink-500 italic">
+          <p className="text-[15px] text-ink-500 italic">
             Panduan ini belum memiliki konten tambahan.
           </p>
         )}
       </div>
 
       {/* Comments Section */}
-      <section className="pt-8 border-t-2 border-ink-200 space-y-5">
-        <h2 className="font-display text-lg font-bold text-ink-900 flex items-center gap-2">
-          <MessageCircle size={18} strokeWidth={1.85} className="text-primary-600" />
+      <section className="pt-10 border-t border-hairline space-y-6">
+        <h2 className="font-display text-2xl font-black text-ink-900 flex items-center gap-2.5">
+          <MessageCircle size={20} strokeWidth={1.85} className="text-primary-600" />
           <span className="tabular-nums">Komentar ({comments.length})</span>
         </h2>
 
@@ -405,7 +405,7 @@ export function ArticleDetailPage() {
               if (!commentBody.trim()) return
               commentMutation.mutate(commentBody)
             }}
-            className="flex gap-2.5"
+            className="flex flex-col sm:flex-row gap-3"
           >
             <input
               type="text"
@@ -413,47 +413,48 @@ export function ArticleDetailPage() {
               onChange={(e) => setCommentBody(e.target.value)}
               placeholder="Tulis tanggapan atau pertanyaanmu..."
               aria-label="Tulis komentar"
-              className="flex-1 h-10 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 text-sm text-ink-900 placeholder:text-ink-400 shadow-xs transition-all focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
+              className="flex-1 h-12 rounded-[18px] bg-field crest-hairline px-4 text-[15px] text-ink-900 placeholder:text-ink-400 transition-all focus:outline-none focus:bg-paper focus:ring-2 focus:ring-primary-600"
             />
             <Button
               type="submit"
-              pill
               variant="primary"
+              size="md"
+              className="h-12"
               isLoading={commentMutation.isPending}
               disabled={!commentBody.trim()}
-              leftIcon={<Send size={14} strokeWidth={1.85} />}
+              leftIcon={<Send size={15} strokeWidth={1.85} />}
             >
               Kirim
             </Button>
           </form>
         ) : (
-          <Card tone="sky" padding="sm" className="flex items-center justify-between gap-3">
-            <p className="text-xs text-ink-700">
+          <Card tone="sky" padding="md" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-[15px] font-medium text-ink-900">
               Masuk ke akunmu untuk ikut berdiskusi di panduan ini.
             </p>
             <Link
               to={`/auth?redirect=${encodeURIComponent(`/guides/${article.slug}`)}`}
-              className="h-8 px-3.5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold font-ui-round inline-flex items-center shrink-0 transition-colors"
+              className="h-10 px-5 rounded-[14px] bg-primary-600 hover:bg-primary-700 text-white text-[13px] font-extrabold font-display inline-flex items-center justify-center shrink-0 transition-colors self-start sm:self-auto"
             >
               Masuk
             </Link>
           </Card>
         )}
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {comments.length === 0 ? (
-            <p className="text-sm text-ink-500">
+            <p className="text-[15px] text-ink-500">
               Belum ada komentar. Jadilah yang pertama memberi tanggapan.
             </p>
           ) : (
             comments.map((comment) => (
               <div
                 key={comment.id}
-                className="p-4 rounded-2xl bg-surface-cream border-2 border-ink-200 space-y-2"
+                className="p-6 sm:p-7 rounded-[24px] bg-paper crest-hairline space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-full bg-pastel-sky text-pastel-sky-ink text-xs font-semibold flex items-center justify-center overflow-hidden shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-pastel-sky text-pastel-sky-ink text-xs font-display font-bold flex items-center justify-center overflow-hidden shrink-0">
                       {comment.author_avatar ? (
                         <img
                           src={comment.author_avatar}
@@ -464,10 +465,10 @@ export function ArticleDetailPage() {
                         comment.author_name.charAt(0).toUpperCase()
                       )}
                     </div>
-                    <span className="text-xs font-semibold text-ink-900 truncate">
+                    <span className="font-display text-[14px] font-black text-ink-900 truncate">
                       {comment.author_name}
                     </span>
-                    <span className="text-xs text-ink-400 shrink-0">
+                    <span className="text-[13px] text-ink-400 shrink-0">
                       {new Date(comment.created_at).toLocaleDateString('id-ID', {
                         day: 'numeric',
                         month: 'short',
@@ -479,15 +480,15 @@ export function ArticleDetailPage() {
                     <button
                       type="button"
                       onClick={() => deleteCommentMutation.mutate(comment.id)}
-                      className="p-1.5 rounded-full text-ink-400 hover:text-error hover:bg-pastel-blush cursor-pointer transition-colors shrink-0"
+                      className="p-2 rounded-[12px] text-ink-400 hover:text-error hover:bg-pastel-blush cursor-pointer transition-colors shrink-0"
                       aria-label="Hapus komentar"
                     >
-                      <Trash2 size={14} strokeWidth={1.85} />
+                      <Trash2 size={15} strokeWidth={1.85} />
                     </button>
                   )}
                 </div>
 
-                <p className="text-sm text-ink-700 leading-relaxed pl-9.5">{comment.body}</p>
+                <p className="text-[15px] text-ink-700 leading-relaxed pl-11">{comment.body}</p>
               </div>
             ))
           )}

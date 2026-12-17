@@ -59,11 +59,11 @@ export function FeedPostCard({
   }
 
   return (
-    <Card padding="md" className="space-y-4 shadow-xs">
+    <Card padding="none" className="rounded-[28px] p-6 sm:p-7 space-y-5 shadow-xs">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
-        <Link to={`/profile/${authorUsername}`} className="flex items-center gap-3 min-w-0 group">
-          <div className="w-10 h-10 rounded-full bg-pastel-sky text-pastel-sky-ink font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+        <Link to={`/profile/${authorUsername}`} className="flex items-center gap-3.5 min-w-0 group">
+          <div className="w-11 h-11 rounded-full bg-pastel-sky text-pastel-sky-ink font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
             {post.author?.avatar_url ? (
               <img
                 src={post.author.avatar_url}
@@ -77,14 +77,14 @@ export function FeedPostCard({
 
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-semibold text-ink-900 truncate group-hover:text-primary-700 transition-colors">
+              <span className="font-display text-[17px] font-black text-ink-900 truncate group-hover:text-primary-700 transition-colors">
                 {authorName}
               </span>
               {post.author?.is_verified && (
-                <CheckCircle2 size={14} className="text-primary-600 shrink-0" />
+                <CheckCircle2 size={15} className="text-primary-600 shrink-0" />
               )}
             </div>
-            <p className="text-xs text-ink-500 truncate">
+            <p className="text-[13px] text-ink-400 truncate">
               @{authorUsername} • {formatRelativeTime(post.created_at)}
             </p>
           </div>
@@ -95,10 +95,10 @@ export function FeedPostCard({
             <button
               type="button"
               onClick={() => onDeletePost(post.id)}
-              className="text-ink-400 hover:text-error p-2 rounded-full hover:bg-pastel-blush transition-colors cursor-pointer shrink-0"
+              className="text-ink-400 hover:text-error p-2 rounded-[12px] hover:bg-pastel-blush transition-colors cursor-pointer shrink-0"
               aria-label="Hapus postingan"
             >
-              <Trash2 size={15} strokeWidth={1.85} />
+              <Trash2 size={16} strokeWidth={1.85} />
             </button>
           ) : post.author?.id ? (
             <FollowButton
@@ -111,7 +111,7 @@ export function FeedPostCard({
       </div>
 
       {/* Caption */}
-      <p className="text-[15px] text-ink-800 leading-relaxed whitespace-pre-line">
+      <p className="text-[16px] sm:text-[17px] text-ink-800 leading-[1.6] whitespace-pre-line">
         {post.content}
       </p>
 
@@ -139,14 +139,14 @@ export function FeedPostCard({
       {post.image_urls.length > 0 && (
         <Link
           to={`/feed/${post.id}`}
-          className={`grid gap-2.5 overflow-hidden rounded-2xl ${
+          className={`grid gap-3 overflow-hidden rounded-[22px] ${
             post.image_urls.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
           }`}
         >
           {post.image_urls.slice(0, 4).map((url, idx) => (
             <div
               key={`${post.id}-img-${idx}`}
-              className="aspect-[16/10] bg-surface-subtle overflow-hidden rounded-2xl border-2 border-ink-200"
+              className="aspect-[16/10] bg-field overflow-hidden rounded-[20px] crest-hairline"
             >
               <img
                 src={url}
@@ -165,29 +165,29 @@ export function FeedPostCard({
       {post.itinerary && (
         <Link
           to={`/itinerary/${post.itinerary.id}`}
-          className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-pastel-sky hover:bg-primary-200 transition-colors group"
+          className="flex items-center justify-between gap-3 p-4 rounded-[20px] bg-field hover:bg-pastel-sky/50 transition-colors group"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-surface-card text-pastel-sky-ink flex items-center justify-center shrink-0">
-              <Route size={16} strokeWidth={1.85} />
+            <div className="w-10 h-10 rounded-[14px] bg-paper text-primary-600 crest-hairline flex items-center justify-center shrink-0">
+              <Route size={17} strokeWidth={1.85} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold font-ui-round text-pastel-sky-ink">
+              <p className="text-[12px] font-bold font-display text-primary-700">
                 Rute Perjalanan
               </p>
-              <p className="text-sm font-semibold text-ink-900 truncate group-hover:text-primary-700 transition-colors">
+              <p className="font-display text-[15px] font-black text-ink-900 truncate group-hover:text-primary-700 transition-colors">
                 {post.itinerary.title}
               </p>
             </div>
           </div>
-          <span className="h-8 px-3 rounded-full bg-surface-card inline-flex items-center text-xs font-semibold font-ui-round text-pastel-sky-ink shrink-0">
+          <span className="h-9 px-4 rounded-[12px] bg-paper crest-hairline inline-flex items-center text-[13px] font-extrabold font-display text-primary-700 shrink-0">
             Lihat Rute →
           </span>
         </Link>
       )}
 
       {/* Actions Bar */}
-      <div className="pt-3 border-t-2 border-ink-200 flex items-center gap-2 text-xs font-medium text-ink-600">
+      <div className="pt-4 border-t border-divider flex items-center gap-2.5 text-[13px] font-medium text-ink-600">
         <LikeButton
           liked={post.is_liked}
           count={post.like_count}
@@ -196,18 +196,18 @@ export function FeedPostCard({
 
         <Link
           to={`/feed/${post.id}`}
-          className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-surface-hover inline-flex items-center gap-1.5 text-xs font-semibold font-ui-round text-ink-700 hover:text-ink-900 transition-colors tabular-nums"
+          className="h-9 px-3.5 rounded-[14px] bg-field hover:bg-surface-hover inline-flex items-center gap-1.5 text-[13px] font-extrabold font-display text-ink-700 hover:text-ink-900 transition-colors tabular-nums"
         >
-          <MessageCircle size={14} strokeWidth={1.85} />
+          <MessageCircle size={15} strokeWidth={1.85} />
           <span>{post.comment_count} Komentar</span>
         </Link>
 
         <button
           type="button"
           onClick={handleShare}
-          className="h-8 px-3 rounded-full hover:bg-surface-subtle inline-flex items-center gap-1.5 text-xs font-semibold font-ui-round text-ink-500 hover:text-ink-900 transition-colors cursor-pointer ml-auto"
+          className="h-9 px-3.5 rounded-[14px] hover:bg-field inline-flex items-center gap-1.5 text-[13px] font-extrabold font-display text-ink-500 hover:text-ink-900 transition-colors cursor-pointer ml-auto"
         >
-          <Share2 size={14} strokeWidth={1.85} />
+          <Share2 size={15} strokeWidth={1.85} />
           <span>Bagikan</span>
         </button>
       </div>
