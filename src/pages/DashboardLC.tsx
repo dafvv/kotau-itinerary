@@ -129,9 +129,9 @@ export function DashboardLC() {
         </p>
         <Link
           to="/account"
-          className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-semibold font-ui-round text-ink-800 transition-colors"
+          className="mt-5 inline-flex items-center gap-2 h-11 px-5 rounded-[16px] bg-field hover:bg-surface-hover text-sm font-extrabold font-display text-ink-800 transition-colors"
         >
-          <ArrowLeft size={14} strokeWidth={1.75} />
+          <ArrowLeft size={15} strokeWidth={1.75} />
           <span>Kembali ke Akun</span>
         </Link>
       </div>
@@ -139,76 +139,81 @@ export function DashboardLC() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
-      {/* Header */}
-      <Card
-        padding="lg"
-        tone="cream"
-        className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
-      >
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-8">
+      {/* Crest Dark Slate Hero Header Band */}
+      <section className="crest-sheet-slate rounded-[32px] sm:rounded-[40px] p-7 sm:p-10 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="min-w-0">
           <Link
             to="/account"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs font-medium font-ui-round text-ink-800 transition-colors mb-3"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-[14px] bg-white/12 hover:bg-white/20 text-sm font-extrabold font-display text-cream transition-colors mb-5"
           >
-            <ArrowLeft size={13} strokeWidth={1.75} />
+            <ArrowLeft size={15} strokeWidth={2} />
             <span>Kembali ke Akun</span>
           </Link>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-2xl bg-pastel-sage text-pastel-sage-ink flex items-center justify-center shrink-0">
-                <Store size={19} strokeWidth={1.85} />
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-cream tracking-tight leading-[1.02] flex items-center gap-3">
+              <span className="w-11 h-11 rounded-[16px] bg-white/12 text-crest-sage flex items-center justify-center shrink-0">
+                <Store size={22} strokeWidth={1.85} />
               </span>
               <span>Dashboard Mitra Lokal</span>
             </h1>
             {profile?.is_verified && (
               <Badge variant="sage">
-                <CheckCircle2 size={12} />
+                <CheckCircle2 size={13} />
                 <span>Mitra Terverifikasi</span>
               </Badge>
             )}
           </div>
-          <p className="text-ink-500 text-sm mt-1.5">
+          <p className="text-crest-on-dark text-base mt-2.5 leading-relaxed">
             Kelola daftar usaha lokal Anda agar tampil di detail destinasi KotaU.
           </p>
         </div>
 
         <Button
           variant="primary"
-          pill
-          leftIcon={<Plus size={16} strokeWidth={2} />}
+          size="lg"
+          leftIcon={<Plus size={18} strokeWidth={2} />}
           onClick={() => {
             setEditingListing(null)
             setIsFormOpen(true)
           }}
+          className="shrink-0 bg-paper hover:bg-field text-ink-900"
         >
           Tambah Usaha
         </Button>
-      </Card>
+      </section>
 
-      {/* KPI Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <Card padding="md" tone="sky">
-          <p className="text-xs font-medium text-pastel-sky-ink">Total Usaha</p>
-          <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-sky-ink mt-1 tabular-nums">
+      {/* Bold Pigment KPI Summary */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <Card padding="md" tone="sky" className="rounded-[26px]">
+          <p className="text-sm font-extrabold font-display uppercase tracking-wider text-ink-900/75">
+            Total Usaha
+          </p>
+          <p className="font-display text-4xl sm:text-5xl font-black text-ink-900 mt-2 tabular-nums leading-none">
             {listings.length}
           </p>
         </Card>
-        <Card padding="md" tone="sage">
-          <p className="text-xs font-medium text-pastel-sage-ink">Aktif Tayang</p>
-          <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-sage-ink mt-1 tabular-nums">
+        <Card padding="md" tone="sage" className="rounded-[26px]">
+          <p className="text-sm font-extrabold font-display uppercase tracking-wider text-ink-900/75">
+            Aktif Tayang
+          </p>
+          <p className="font-display text-4xl sm:text-5xl font-black text-ink-900 mt-2 tabular-nums leading-none">
             {activeCount}
           </p>
         </Card>
-        <Card padding="md" tone="butter">
-          <p className="text-xs font-medium text-pastel-butter-ink">Simpanan Wisatawan</p>
-          <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-butter-ink mt-1 tabular-nums">
+        <Card padding="md" tone="butter" className="rounded-[26px]">
+          <p className="text-sm font-extrabold font-display uppercase tracking-wider text-ink-900/75">
+            Simpanan Wisatawan
+          </p>
+          <p className="font-display text-4xl sm:text-5xl font-black text-ink-900 mt-2 tabular-nums leading-none">
             {totalSaves}
           </p>
         </Card>
-        <Card padding="md" tone="lavender">
-          <p className="text-xs font-medium text-pastel-lavender-ink">Terverifikasi</p>
-          <p className="font-display text-2xl sm:text-3xl font-bold text-pastel-lavender-ink mt-1 tabular-nums">
+        <Card padding="md" tone="coral" className="rounded-[26px]">
+          <p className="text-sm font-extrabold font-display uppercase tracking-wider text-ink-900/75">
+            Terverifikasi
+          </p>
+          <p className="font-display text-4xl sm:text-5xl font-black text-ink-900 mt-2 tabular-nums leading-none">
             {verifiedCount}
           </p>
         </Card>
@@ -216,23 +221,23 @@ export function DashboardLC() {
 
       {/* Filters */}
       <Card
-        padding="md"
-        className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3"
+        padding="none"
+        className="rounded-[26px] p-5 sm:p-6 flex flex-col lg:flex-row items-stretch lg:items-center gap-3.5"
       >
-        <div className="flex-1 min-w-0 flex items-center h-11 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all duration-150">
-          <Search size={15} strokeWidth={1.75} className="text-ink-400 mr-2.5 shrink-0" />
+        <div className="flex-1 min-w-0 flex items-center h-12 rounded-[16px] bg-field px-4 focus-within:ring-2 focus-within:ring-primary-600 focus-within:bg-white transition-all duration-150">
+          <Search size={16} strokeWidth={1.75} className="text-ink-400 mr-2.5 shrink-0" />
           <input
             type="search"
             aria-label="Cari nama usaha, kota, atau alamat"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama usaha, kota, atau alamat..."
-            className="flex-1 min-w-0 bg-transparent text-sm text-ink-900 placeholder:text-ink-400 outline-none"
+            className="flex-1 min-w-0 bg-transparent text-[15px] text-ink-900 placeholder:text-ink-400 outline-none"
           />
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
             {(
               [
                 { id: 'all', label: 'Semua', tone: 'ink' },
@@ -256,7 +261,7 @@ export function DashboardLC() {
               aria-label="Filter kategori usaha"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as ListingType | 'all')}
-              className="!rounded-full !text-xs !font-medium"
+              className="!rounded-[16px] !text-sm !font-bold"
             >
               <option value="all">Semua Kategori</option>
               {Object.entries(LISTING_TYPE_LABELS).map(([k, v]) => (
@@ -329,34 +334,34 @@ export function DashboardLC() {
                 </div>
               </div>
 
-              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-                <div className="space-y-1.5">
+              <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold font-ui-round text-primary-700 uppercase tracking-wide">
+                    <span className="text-[13px] font-extrabold font-display text-primary-700 uppercase tracking-wide">
                       {LISTING_TYPE_LABELS[listing.type]}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-ink-500 tabular-nums">
-                      <Bookmark size={12} strokeWidth={1.75} />
+                    <span className="inline-flex items-center gap-1 text-[13px] text-ink-500 tabular-nums">
+                      <Bookmark size={13} strokeWidth={1.75} />
                       <span>{listing.save_count}</span>
                     </span>
                   </div>
 
-                  <h3 className="font-display text-base font-semibold text-ink-900 line-clamp-1">
+                  <h3 className="font-display text-lg font-extrabold text-ink-900 line-clamp-1">
                     {listing.name}
                   </h3>
 
-                  <p className="inline-flex items-start gap-1 text-xs text-ink-500 line-clamp-2">
-                    <MapPin size={13} strokeWidth={1.75} className="shrink-0 mt-0.5" />
+                  <p className="inline-flex items-start gap-1.5 text-[13px] text-ink-600 line-clamp-2">
+                    <MapPin size={14} strokeWidth={1.75} className="shrink-0 mt-0.5" />
                     <span>
                       {listing.address}, {listing.city}
                     </span>
                   </p>
                 </div>
 
-                <div className="pt-3 border-t-2 border-ink-200 space-y-3">
-                  <div className="flex items-center justify-between text-xs gap-2">
+                <div className="pt-4 border-t border-divider space-y-3.5">
+                  <div className="flex items-center justify-between text-[13px] gap-2">
                     <span className="text-ink-500">Harga mulai</span>
-                    <span className="font-semibold text-ink-900 tabular-nums text-right">
+                    <span className="font-extrabold text-ink-900 tabular-nums text-right">
                       {listing.price_from !== null
                         ? `Rp ${listing.price_from.toLocaleString('id-ID')}${
                             listing.price_unit ? ` / ${listing.price_unit}` : ''
@@ -370,7 +375,6 @@ export function DashboardLC() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      pill
                       className="flex-1 min-w-[84px]"
                       leftIcon={<Pencil size={13} strokeWidth={1.75} />}
                       aria-label={`Edit ${listing.name}`}
@@ -385,7 +389,6 @@ export function DashboardLC() {
                       type="button"
                       variant="pastel"
                       size="sm"
-                      pill
                       isLoading={toggleActiveMutation.isPending}
                       aria-label={
                         listing.is_active
@@ -411,10 +414,10 @@ export function DashboardLC() {
                     <button
                       type="button"
                       onClick={() => setDeletingListing(listing)}
-                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:bg-pastel-blush hover:border-pastel-blush text-ink-400 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      className="w-10 h-10 rounded-[14px] bg-field hover:bg-pastel-blush text-ink-500 hover:text-pastel-blush-ink flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                       aria-label={`Hapus ${listing.name}`}
                     >
-                      <Trash2 size={14} strokeWidth={1.75} />
+                      <Trash2 size={15} strokeWidth={1.75} />
                     </button>
                   </div>
                 </div>

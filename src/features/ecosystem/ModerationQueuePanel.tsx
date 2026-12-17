@@ -394,7 +394,7 @@ export function ModerationQueuePanel() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="w-16 h-16 rounded-2xl bg-surface-subtle overflow-hidden shrink-0 border-2 border-ink-200">
+                    <div className="w-16 h-16 rounded-[16px] bg-field overflow-hidden shrink-0 crest-hairline">
                       <img
                         src={listing.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                         alt={listing.name}
