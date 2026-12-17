@@ -94,7 +94,7 @@ export function FeedPage() {
               </div>
               <Link
                 to="/auth?redirect=/feed"
-                className="shrink-0 inline-flex items-center justify-center h-10 px-5 rounded-[14px] bg-primary-600 hover:bg-primary-700 text-white text-[13px] font-extrabold font-display shadow-xs transition-colors self-start sm:self-auto"
+                className="shrink-0 inline-flex items-center justify-center h-10 px-5 rounded-[14px] bg-white hover:bg-primary-50 text-primary-600 hover:text-primary-700 text-[13px] font-extrabold font-display shadow-sm transition-colors self-start sm:self-auto"
               >
                 Masuk
               </Link>

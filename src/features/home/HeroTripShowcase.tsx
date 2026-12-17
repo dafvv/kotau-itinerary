@@ -187,7 +187,7 @@ export function HeroTripShowcase({ pois = [] }: HeroTripShowcaseProps) {
 
   return (
     <div className="max-w-[1160px] w-full mx-auto mt-10 sm:mt-14 px-0 sm:px-4">
-      <div className="rounded-[28px] sm:rounded-[34px] overflow-hidden shadow-[var(--shadow-window)] bg-ink-900 text-left grid grid-cols-1 lg:grid-cols-[340px_1fr]">
+      <div className="rounded-[28px] sm:rounded-[34px] overflow-hidden shadow-[var(--shadow-window)] bg-ink-900 text-left grid grid-cols-1 lg:grid-cols-[360px_1fr]">
         {/* Left Dark Rail: City Tabs, Curated Stops & Daily Budget */}
         <aside className="bg-gradient-to-b from-[#172238] to-[#233252] p-5 sm:p-6 flex flex-col justify-between gap-6">
           <div className="space-y-5">
@@ -204,7 +204,7 @@ export function HeroTripShowcase({ pois = [] }: HeroTripShowcaseProps) {
             <div
               role="tablist"
               aria-label="Pilih kota contoh itinerary"
-              className="grid grid-cols-3 gap-2"
+              className="flex items-center gap-1.5"
             >
               {SHOWCASE_CITIES.map((city) => {
                 const isSelected = city.id === activeCity.id
@@ -215,7 +215,7 @@ export function HeroTripShowcase({ pois = [] }: HeroTripShowcaseProps) {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setActiveCityId(city.id)}
-                    className={`h-10 px-2.5 rounded-[12px] font-display font-extrabold text-[13px] sm:text-[14px] transition-all duration-200 cursor-pointer truncate ${
+                    className={`h-10 whitespace-nowrap px-3 py-2 rounded-[12px] font-display font-extrabold text-[13px] transition-all duration-200 cursor-pointer ${
                       isSelected
                         ? 'bg-crest-butter text-ink-900 shadow-sm'
                         : 'bg-white/10 text-cream/85 hover:bg-white/18 hover:text-cream'
@@ -269,7 +269,7 @@ export function HeroTripShowcase({ pois = [] }: HeroTripShowcaseProps) {
               <Wallet size={15} strokeWidth={2} className="text-crest-butter" aria-hidden="true" />
               Estimasi Anggaran
             </span>
-            <span className="font-display text-[15px] font-black text-cream tabular-nums">
+            <span className="font-display text-[15px] font-black text-cream tabular-nums whitespace-nowrap shrink-0">
               {activeCity.budget}
             </span>
           </div>
