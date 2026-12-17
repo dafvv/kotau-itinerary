@@ -46,13 +46,13 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       {error && (
         <div
           role="alert"
-          className="p-3.5 mb-4 rounded-2xl bg-pastel-blush text-pastel-blush-ink text-xs font-medium"
+          className="p-4 mb-5 rounded-[16px] bg-pastel-blush text-pastel-blush-ink text-sm font-medium"
         >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <Input
           id="login-email"
           label="Email"
@@ -89,7 +89,6 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
           type="submit"
           variant="primary"
           size="lg"
-          pill
           className="w-full mt-2"
           isLoading={isLoading}
           disabled={!email.trim() || !password}
@@ -99,12 +98,12 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       </form>
 
       {onSwitchToRegister && (
-        <p className="mt-5 text-center text-xs text-ink-500">
+        <p className="mt-6 text-center text-[15px] text-ink-600">
           Belum punya akun?{' '}
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="font-semibold text-primary-600 hover:text-primary-700 hover:underline cursor-pointer"
+            className="font-extrabold font-display text-primary-600 hover:text-primary-700 hover:underline cursor-pointer"
           >
             Daftar di sini
           </button>

@@ -55,16 +55,16 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
 
   if (confirmationEmail) {
     return (
-      <div className="w-full space-y-4">
+      <div className="w-full space-y-5">
         <div
           role="status"
-          className="p-4 rounded-2xl bg-pastel-sky text-ink-800 space-y-2"
+          className="p-5 rounded-[20px] bg-pastel-sky text-ink-800 space-y-2.5"
         >
-          <div className="flex items-center gap-2 text-pastel-sky-ink font-semibold text-sm">
+          <div className="flex items-center gap-2 text-pastel-sky-ink font-extrabold font-display text-base">
             <MailCheck size={18} strokeWidth={1.75} aria-hidden="true" />
             <h2>Cek kotak masuk email Anda</h2>
           </div>
-          <p className="text-xs leading-relaxed text-ink-600">
+          <p className="text-sm leading-relaxed text-ink-700">
             Kami telah mengirimkan tautan konfirmasi ke{' '}
             <strong className="text-ink-900">{confirmationEmail}</strong>. Silakan buka email
             tersebut untuk mengaktifkan akun sebelum masuk.
@@ -76,7 +76,6 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
             type="button"
             variant="outline"
             size="lg"
-            pill
             className="w-full"
             onClick={onSwitchToLogin}
           >
@@ -92,13 +91,13 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
       {error && (
         <div
           role="alert"
-          className="p-3.5 mb-4 rounded-2xl bg-pastel-blush text-pastel-blush-ink text-xs font-medium"
+          className="p-4 mb-5 rounded-[16px] bg-pastel-blush text-pastel-blush-ink text-sm font-medium"
         >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <Input
           id="reg-username"
           label="Username"
@@ -147,7 +146,6 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
           type="submit"
           variant="primary"
           size="lg"
-          pill
           className="w-full mt-2"
           isLoading={isLoading}
           disabled={!email.trim() || !username.trim() || !password}
@@ -157,12 +155,12 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
       </form>
 
       {onSwitchToLogin && (
-        <p className="mt-5 text-center text-xs text-ink-500">
+        <p className="mt-6 text-center text-[15px] text-ink-600">
           Sudah punya akun?{' '}
           <button
             type="button"
             onClick={onSwitchToLogin}
-            className="font-semibold text-primary-600 hover:text-primary-700 hover:underline cursor-pointer"
+            className="font-extrabold font-display text-primary-600 hover:text-primary-700 hover:underline cursor-pointer"
           >
             Masuk di sini
           </button>

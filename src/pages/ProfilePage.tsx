@@ -152,7 +152,7 @@ export function ProfilePage() {
           action={
             <Link
               to="/feed"
-              className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-sm transition-colors"
+              className="inline-flex items-center justify-center h-11 px-5 rounded-[16px] bg-primary-600 hover:bg-primary-700 text-white text-sm font-extrabold font-display transition-colors"
             >
               Jelajahi Komunitas
             </Link>
@@ -166,118 +166,109 @@ export function ProfilePage() {
   const displayName = profile.full_name || `@${profile.username}`
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
-      {/* Profile Header Banner */}
-      <section className="rounded-[32px] bg-surface-card border-2 border-ink-200 shadow-sm overflow-hidden">
-        <div
-          className="h-24 sm:h-28 bg-pastel-sky relative"
-          aria-hidden="true"
-        />
-
-        <div className="px-5 sm:px-8 pb-6 sm:pb-8">
-          <div className="-mt-10 sm:-mt-12 relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-pastel-sky ring-4 ring-white shadow-sm flex items-center justify-center text-pastel-sky-ink font-display text-2xl sm:text-3xl font-bold overflow-hidden shrink-0">
-              {profile.avatar_url ? (
-                <img
-                  src={profile.avatar_url}
-                  alt={displayName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                displayName.charAt(0).toUpperCase()
-              )}
-            </div>
-
-            <div className="shrink-0 self-start sm:self-end">
-              {isOwnProfile ? (
-                <Link
-                  to="/account"
-                  className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-surface-card hover:bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 text-xs sm:text-sm font-semibold font-ui-round text-ink-900 shadow-xs transition-colors"
-                >
-                  Edit Profil
-                </Link>
-              ) : (
-                <div className="[&_button]:rounded-full">
-                  <FollowButton
-                    targetUserId={profile.id}
-                    targetUsername={profile.username}
-                    size="md"
-                    redirectPath={`/profile/${username}`}
-                  />
-                </div>
-              )}
-            </div>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      {/* Crest Dark Slate Profile Hero Banner */}
+      <section className="crest-sheet-slate rounded-[32px] sm:rounded-[40px] px-6 sm:px-10 py-10 sm:py-12 shadow-md overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-crest-sky ring-4 ring-paper shadow-md flex items-center justify-center text-ink-900 font-display text-3xl sm:text-4xl font-extrabold overflow-hidden shrink-0">
+            {profile.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={displayName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              displayName.charAt(0).toUpperCase()
+            )}
           </div>
 
-          <div className="mt-4 space-y-2.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight">
-                {displayName}
-              </h1>
-              {profile.category === 'lc' ? (
-                <Badge variant="sage">
-                  <Store size={12} strokeWidth={1.75} />
-                  <span>Mitra Lokal</span>
-                  {profile.is_verified && <CheckCircle2 size={12} />}
-                </Badge>
-              ) : profile.category === 'lg' ? (
-                <Badge variant="lavender">
-                  <Building2 size={12} strokeWidth={1.75} />
-                  <span>Pemda Terverifikasi</span>
-                  {profile.is_verified && <CheckCircle2 size={12} />}
-                </Badge>
-              ) : (
-                <Badge variant="sky">
-                  <Compass size={12} strokeWidth={1.75} />
-                  <span>Traveler</span>
-                </Badge>
-              )}
-            </div>
-
-            <p className="text-sm text-ink-500">@{profile.username}</p>
-
-            {profile.bio && (
-              <p className="text-sm text-ink-700 leading-relaxed max-w-2xl">
-                {profile.bio}
-              </p>
+          <div className="shrink-0 self-start sm:self-center">
+            {isOwnProfile ? (
+              <Link
+                to="/account"
+                className="inline-flex items-center justify-center h-11 px-5 rounded-[14px] bg-paper hover:bg-field text-sm font-extrabold font-display text-ink-900 shadow-xs transition-colors"
+              >
+                Edit Profil
+              </Link>
+            ) : (
+              <FollowButton
+                targetUserId={profile.id}
+                targetUsername={profile.username}
+                size="md"
+                redirectPath={`/profile/${username}`}
+              />
             )}
+          </div>
+        </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-500 pt-1.5">
-              {profile.location && (
-                <span className="inline-flex items-center gap-1.5 text-ink-600">
-                  <MapPin size={13} strokeWidth={1.75} className="text-primary-600 shrink-0" />
-                  <span>{profile.location}</span>
-                </span>
-              )}
-              {profile.website && (
-                <a
-                  href={
-                    profile.website.startsWith('http')
-                      ? profile.website
-                      : `https://${profile.website}`
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-primary-600 hover:text-primary-700 hover:underline"
-                >
-                  <Globe size={13} strokeWidth={1.75} className="shrink-0" />
-                  <span className="truncate max-w-[220px] sm:max-w-xs">{profile.website}</span>
-                </a>
-              )}
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle text-ink-700">
-                  <strong className="font-semibold text-ink-900 tabular-nums">
-                    {followCounts.followers}
-                  </strong>
-                  <span>Pengikut</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle text-ink-700">
-                  <strong className="font-semibold text-ink-900 tabular-nums">
-                    {followCounts.following}
-                  </strong>
-                  <span>Mengikuti</span>
-                </span>
-              </div>
+        <div className="mt-6 space-y-3 min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-cream tracking-tight leading-[1.02]">
+              {displayName}
+            </h1>
+            {profile.category === 'lc' ? (
+              <Badge variant="sage">
+                <Store size={13} strokeWidth={1.75} />
+                <span>Mitra Lokal</span>
+                {profile.is_verified && <CheckCircle2 size={13} />}
+              </Badge>
+            ) : profile.category === 'lg' ? (
+              <Badge variant="lavender">
+                <Building2 size={13} strokeWidth={1.75} />
+                <span>Pemda Terverifikasi</span>
+                {profile.is_verified && <CheckCircle2 size={13} />}
+              </Badge>
+            ) : (
+              <Badge variant="sky">
+                <Compass size={13} strokeWidth={1.75} />
+                <span>Traveler</span>
+              </Badge>
+            )}
+          </div>
+
+          <p className="text-[15px] font-medium text-crest-on-dark">@{profile.username}</p>
+
+          {profile.bio && (
+            <p className="text-base text-crest-on-dark leading-relaxed max-w-2xl">
+              {profile.bio}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-crest-on-dark pt-2">
+            {profile.location && (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin size={15} strokeWidth={1.75} className="text-crest-sky shrink-0" />
+                <span>{profile.location}</span>
+              </span>
+            )}
+            {profile.website && (
+              <a
+                href={
+                  profile.website.startsWith('http')
+                    ? profile.website
+                    : `https://${profile.website}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-crest-sky-hi hover:text-cream hover:underline"
+              >
+                <Globe size={15} strokeWidth={1.75} className="shrink-0" />
+                <span className="truncate max-w-[220px] sm:max-w-xs">{profile.website}</span>
+              </a>
+            )}
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="inline-flex items-center gap-2 bg-white/12 text-cream rounded-[14px] px-4 py-2 text-sm">
+                <strong className="font-extrabold font-display tabular-nums">
+                  {followCounts.followers}
+                </strong>
+                <span className="text-crest-on-dark">Pengikut</span>
+              </span>
+              <span className="inline-flex items-center gap-2 bg-white/12 text-cream rounded-[14px] px-4 py-2 text-sm">
+                <strong className="font-extrabold font-display tabular-nums">
+                  {followCounts.following}
+                </strong>
+                <span className="text-crest-on-dark">Mengikuti</span>
+              </span>
             </div>
           </div>
         </div>
@@ -336,7 +327,7 @@ export function ProfilePage() {
                       <p className="text-sm text-ink-800 line-clamp-3 leading-relaxed">
                         {post.content}
                       </p>
-                      <div className="flex items-center justify-between text-xs text-ink-500 pt-2.5 border-t-2 border-ink-200 tabular-nums">
+                      <div className="flex items-center justify-between text-[13px] text-ink-500 pt-3 border-t border-divider tabular-nums">
                         <span>{post.city || 'Indonesia'}</span>
                         <span>
                           {post.like_count} suka • {post.comment_count} komentar
@@ -392,7 +383,7 @@ export function ProfilePage() {
                       <h3 className="font-display text-base font-semibold text-ink-900 group-hover:text-primary-700 transition-colors line-clamp-1">
                         {trip.title}
                       </h3>
-                      <p className="text-xs text-ink-500 mt-1 tabular-nums">
+                      <p className="text-[13px] text-ink-500 mt-1.5 tabular-nums">
                         {trip.city} • {trip.duration_days || 1} Hari
                       </p>
                     </div>
@@ -445,7 +436,7 @@ export function ProfilePage() {
                       <h3 className="font-display text-base font-semibold text-ink-900 group-hover:text-primary-700 transition-colors line-clamp-2">
                         {guide.title}
                       </h3>
-                      <p className="text-xs text-ink-500 mt-1 tabular-nums">
+                      <p className="text-[13px] text-ink-500 mt-1.5 tabular-nums">
                         {guide.city || 'Indonesia'} • {guide.read_time_minutes ?? 3} mnt baca
                       </p>
                     </div>
