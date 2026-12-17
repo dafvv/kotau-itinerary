@@ -3,79 +3,51 @@ import { BrandLogo } from './BrandLogo'
 
 export function Footer() {
   return (
-    <footer className="w-full bg-surface-cream border-t-2 border-ink-200 text-ink-600 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
-        {/* Brand */}
-        <div className="space-y-3 md:col-span-2">
-          <Link to="/" className="group inline-flex items-center">
-            <BrandLogo size="md" />
+    <footer className="w-full bg-cream px-4 sm:px-8 pt-16 pb-12 sm:pt-24 sm:pb-14">
+      <div className="max-w-[1200px] mx-auto pt-8 border-t border-hairline flex flex-col gap-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+            <Link to="/" className="group inline-flex items-center shrink-0">
+              <BrandLogo size="sm" />
+            </Link>
+            <p className="text-[15px] text-ink-500 font-medium max-w-xl leading-relaxed">
+              Platform eksplorasi kota, perencana itinerary harian, dan panduan komunitas Indonesia.
+            </p>
+          </div>
+          <p className="text-[14px] text-ink-400 font-medium shrink-0">
+            © 2026 KotaU
+          </p>
+        </div>
+
+        <nav
+          aria-label="Navigasi Footer"
+          className="flex flex-wrap gap-x-6 gap-y-2.5 text-[15px] font-semibold text-ink-500"
+        >
+          <Link to="/explore" className="hover:text-primary-600 transition-colors">
+            Eksplorasi Peta
           </Link>
-          <p className="text-sm leading-relaxed max-w-sm text-ink-500">
-            Platform eksplorasi kota, perencana itinerary harian, dan panduan komunitas
-            untuk menjelajahi destinasi di seluruh Indonesia.
-          </p>
-          <p className="text-xs text-ink-400 pt-1">
-            © 2026 KotaU. Hak cipta dilindungi.
-          </p>
-        </div>
-
-        {/* Navigation */}
-        <div className="space-y-3">
-          <h4 className="font-display font-semibold text-sm text-ink-900">
-            Jelajahi
-          </h4>
-          <ul className="space-y-2 text-sm">
-            <li>
-              <Link to="/explore" className="hover:text-primary-600 transition-colors">
-                Eksplorasi Peta
-              </Link>
-            </li>
-            <li>
-              <Link to="/trips" className="hover:text-primary-600 transition-colors">
-                Rencana Perjalanan
-              </Link>
-            </li>
-            <li>
-              <Link to="/guides" className="hover:text-primary-600 transition-colors">
-                Panduan Travel
-              </Link>
-            </li>
-            <li>
-              <Link to="/feed" className="hover:text-primary-600 transition-colors">
-                Feed Komunitas
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Account & Ecosystem */}
-        <div className="space-y-3">
-          <h4 className="font-display font-semibold text-sm text-ink-900">
-            Akun & Ekosistem
-          </h4>
-          <ul className="space-y-2 text-sm">
-            <li>
-              <Link to="/account" className="hover:text-primary-600 transition-colors">
-                Pengaturan Akun
-              </Link>
-            </li>
-            <li>
-              <Link to="/write-guide" className="hover:text-primary-600 transition-colors">
-                Tulis Panduan
-              </Link>
-            </li>
-            <li>
-              <Link to="/dashboard-lc" className="hover:text-primary-600 transition-colors">
-                Mitra Lokal (LC)
-              </Link>
-            </li>
-            <li>
-              <Link to="/dashboard-lg" className="hover:text-primary-600 transition-colors">
-                Pemerintah Daerah (LG)
-              </Link>
-            </li>
-          </ul>
-        </div>
+          <Link to="/trips" className="hover:text-primary-600 transition-colors">
+            Rencana Perjalanan
+          </Link>
+          <Link to="/guides" className="hover:text-primary-600 transition-colors">
+            Panduan Travel
+          </Link>
+          <Link to="/feed" className="hover:text-primary-600 transition-colors">
+            Feed Komunitas
+          </Link>
+          <Link to="/write-guide" className="hover:text-primary-600 transition-colors">
+            Tulis Panduan
+          </Link>
+          <Link to="/account" className="hover:text-primary-600 transition-colors">
+            Pengaturan Akun
+          </Link>
+          <Link to="/dashboard-lc" className="hover:text-primary-600 transition-colors">
+            Mitra Lokal
+          </Link>
+          <Link to="/dashboard-lg" className="hover:text-primary-600 transition-colors">
+            Pemerintah Daerah
+          </Link>
+        </nav>
       </div>
     </footer>
   )

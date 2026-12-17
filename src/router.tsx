@@ -93,43 +93,45 @@ function LegacyDashboardRedirect() {
 
 function NotFoundPage() {
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
-      <div className="w-16 h-16 rounded-3xl bg-pastel-sky text-primary-600 flex items-center justify-center mb-5 shadow-xs">
-        <Compass size={28} strokeWidth={1.75} aria-hidden="true" />
+    <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4 py-12">
+      <div className="max-w-md w-full bg-paper crest-hairline rounded-[32px] p-9 shadow-md flex flex-col items-center">
+        <div className="w-16 h-16 rounded-[20px] bg-crest-sky/25 text-ink-900 flex items-center justify-center mb-5">
+          <Compass size={28} strokeWidth={1.75} aria-hidden="true" />
+        </div>
+        <h1 className="font-display round-display text-3xl sm:text-4xl font-black text-ink-900 tracking-tight">
+          Halaman tidak ditemukan
+        </h1>
+        <p className="text-base text-ink-600 mt-3 mb-7 leading-relaxed">
+          Maaf, halaman yang kamu cari tidak tersedia atau telah dipindahkan.
+        </p>
+        <Link
+          to="/"
+          className="inline-flex items-center justify-center h-12 px-7 rounded-[16px] bg-primary-600 hover:bg-primary-700 active:translate-y-[1px] text-white text-base font-display round-display font-extrabold transition-all"
+        >
+          Kembali ke Beranda
+        </Link>
       </div>
-      <h1 className="font-display text-3xl font-bold text-ink-900 tracking-tight">
-        Halaman tidak ditemukan
-      </h1>
-      <p className="text-sm text-ink-500 mt-2 mb-6 max-w-sm leading-relaxed">
-        Maaf, halaman yang kamu cari tidak tersedia atau telah dipindahkan.
-      </p>
-      <Link
-        to="/"
-        className="inline-flex items-center justify-center h-10 px-6 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-xs transition-colors"
-      >
-        Kembali ke Beranda
-      </Link>
     </div>
   )
 }
 
 function RootErrorBoundary() {
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 bg-surface">
-      <div className="max-w-md w-full p-7 bg-surface-card border-2 border-ink-200 rounded-3xl shadow-sm space-y-4">
-        <div className="w-14 h-14 rounded-3xl bg-pastel-blush text-pastel-blush-ink flex items-center justify-center mx-auto">
+    <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 py-12 bg-cream">
+      <div className="max-w-md w-full p-9 bg-paper crest-hairline rounded-[32px] shadow-md space-y-5">
+        <div className="w-14 h-14 rounded-[18px] bg-pastel-blush text-pastel-blush-ink flex items-center justify-center mx-auto">
           <AlertTriangle size={24} strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <h1 className="font-display text-xl font-bold text-ink-900">
+        <h1 className="font-display round-display text-2xl sm:text-3xl font-black text-ink-900 tracking-tight">
           Terjadi kesalahan aplikasi
         </h1>
-        <p className="text-sm text-ink-600 leading-relaxed">
+        <p className="text-base text-ink-600 leading-relaxed">
           Maaf, terjadi kendala saat memuat halaman ini. Silakan muat ulang.
         </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="inline-flex items-center justify-center h-10 px-6 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center h-12 px-7 rounded-[16px] bg-primary-600 hover:bg-primary-700 active:translate-y-[1px] text-white text-base font-display round-display font-extrabold transition-all cursor-pointer"
         >
           Muat Ulang Halaman
         </button>
