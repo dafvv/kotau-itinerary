@@ -37,10 +37,10 @@ export function LikeButton({
       onClick={handleClick}
       disabled={disabled}
       aria-pressed={liked}
-      className={`h-8 px-3 rounded-full text-xs font-semibold font-ui-round inline-flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-60 tabular-nums ${
+      className={`h-9 px-3.5 rounded-[14px] text-[13px] font-extrabold font-display inline-flex items-center gap-1.5 transition-all duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-60 tabular-nums ${
         liked
           ? 'bg-pastel-blush text-pastel-blush-ink'
-          : 'bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-pastel-blush-ink'
+          : 'bg-field hover:bg-pastel-blush/60 text-ink-700 hover:text-pastel-blush-ink'
       }`}
     >
       <Heart

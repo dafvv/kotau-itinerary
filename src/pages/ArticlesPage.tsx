@@ -14,6 +14,8 @@ import {
   FilterChip,
 } from '@/components/ui'
 
+const RIBBON_CYCLE = ['sky', 'butter', 'coral', 'sage'] as const
+
 export function ArticlesPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedTagSlug, setSelectedTagSlug] = useState<string>('')
@@ -42,14 +44,14 @@ export function ArticlesPage() {
   })
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-10">
       {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-ink-200">
-        <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink-900 tracking-tight">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-divider">
+        <div className="space-y-3">
+          <h1 className="font-display font-extrabold text-[clamp(40px,6vw,72px)] leading-[0.94] tracking-[-0.015em] text-ink-900">
             Panduan Perjalanan
           </h1>
-          <p className="text-sm text-ink-500 mt-1.5 max-w-2xl leading-relaxed">
+          <p className="text-[19px] text-ink-600 max-w-2xl leading-relaxed">
             Kisah rute kota, rekomendasi kuliner lokal, dan tips transportasi langsung dari
             traveler dan komunitas setempat.
           </p>
@@ -57,55 +59,62 @@ export function ArticlesPage() {
 
         <Link
           to="/write-guide"
-          className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-sm transition-colors self-start sm:self-auto shrink-0"
+          className="inline-flex items-center justify-center gap-2.5 h-12 px-6 rounded-[16px] bg-primary-600 hover:bg-primary-700 text-white text-[15px] font-extrabold font-display shadow-sm transition-colors self-start sm:self-auto shrink-0"
         >
-          <Pencil size={15} strokeWidth={1.85} />
+          <Pencil size={16} strokeWidth={2} />
           <span>Tulis Panduan</span>
         </Link>
       </div>
 
-      {/* Search & Tag Filter Bar */}
-      <div className="space-y-3.5">
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div className="flex items-center h-11 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 flex-1 max-w-md shadow-xs transition-all focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12">
-            <Search size={16} strokeWidth={1.85} className="text-ink-400 mr-2.5 shrink-0" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari judul panduan..."
-              aria-label="Cari judul panduan"
-              className="flex-1 bg-transparent text-sm text-ink-900 placeholder:text-ink-400 outline-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="text-ink-400 hover:text-ink-700 p-1 rounded-full cursor-pointer"
-                aria-label="Hapus pencarian"
-              >
-                <X size={14} strokeWidth={1.85} />
-              </button>
-            )}
-          </div>
+      {/* Signature Crest Dark Ink Search Block & Topic Filter Bar */}
+      <div className="space-y-5">
+        <div className="bg-ink-900 text-cream rounded-[28px] p-6 sm:p-8 shadow-md space-y-4">
+          <label
+            htmlFor="guides-search-input"
+            className="block font-display text-2xl font-black text-cream"
+          >
+            Cari panduan & kota tujuan
+          </label>
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div className="flex items-center flex-1 h-12 rounded-[16px] bg-white/10 px-4 transition-all focus-within:ring-2 focus-within:ring-crest-sky">
+              <Search size={18} strokeWidth={2} className="text-crest-on-dark/80 mr-3 shrink-0" />
+              <input
+                id="guides-search-input"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari judul panduan, rute, atau kuliner..."
+                aria-label="Cari judul panduan"
+                className="flex-1 bg-transparent text-[15px] text-cream placeholder:text-crest-on-dark/70 outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-crest-on-dark/70 hover:text-cream p-1.5 rounded-[10px] cursor-pointer transition-colors"
+                  aria-label="Hapus pencarian"
+                >
+                  <X size={15} strokeWidth={2} />
+                </button>
+              )}
+            </div>
 
-          <div className="flex items-center gap-2.5">
-            <label htmlFor="guides-city-filter" className="text-xs font-medium font-ui-round text-ink-500">
-              Kota:
-            </label>
-            <input
-              id="guides-city-filter"
-              type="text"
-              value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              placeholder="Semua kota"
-              className="h-10 w-44 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-4 text-xs text-ink-900 placeholder:text-ink-400 shadow-xs transition-all focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
-            />
+            <div className="flex items-center gap-2.5 sm:w-64">
+              <input
+                id="guides-city-filter"
+                type="text"
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                placeholder="Filter kota (cth: Yogyakarta)"
+                aria-label="Filter kota"
+                className="w-full h-12 rounded-[16px] bg-white/10 px-4 text-[15px] text-cream placeholder:text-crest-on-dark/70 transition-all focus:outline-none focus:ring-2 focus:ring-crest-sky"
+              />
+            </div>
           </div>
         </div>
 
         {tags.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
             <FilterChip
               tone="ink"
               active={selectedTagSlug === ''}
@@ -153,23 +162,24 @@ export function ArticlesPage() {
           action={
             <Link
               to="/write-guide"
-              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-xs transition-colors"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5.5 rounded-[16px] bg-primary-600 hover:bg-primary-700 text-white text-[15px] font-extrabold font-display shadow-xs transition-colors"
             >
-              <Pencil size={15} strokeWidth={1.85} />
+              <Pencil size={15} strokeWidth={2} />
               <span>Tulis Panduan</span>
             </Link>
           }
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {articles.map((article) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+          {articles.map((article, idx) => (
             <Link key={article.id} to={`/guides/${article.slug}`} className="group block">
               <Card
                 padding="none"
                 hoverable
-                className="overflow-hidden h-full flex flex-col shadow-xs"
+                ribbon={RIBBON_CYCLE[idx % RIBBON_CYCLE.length]}
+                className="rounded-[28px] overflow-hidden h-full flex flex-col shadow-xs"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-field">
                   <img
                     src={article.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                     alt={article.title}
@@ -180,8 +190,8 @@ export function ArticlesPage() {
                   />
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-2.5">
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
+                  <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {article.city && (
                         <Badge variant="sky">
@@ -194,20 +204,20 @@ export function ArticlesPage() {
                       ) : null}
                     </div>
 
-                    <h2 className="font-display text-lg font-bold text-ink-900 leading-snug line-clamp-2 group-hover:text-primary-700 transition-colors">
+                    <h2 className="font-display text-[22px] font-black text-ink-900 leading-[1.15] line-clamp-2 group-hover:text-primary-700 transition-colors">
                       {article.title}
                     </h2>
 
                     {article.excerpt && (
-                      <p className="text-sm text-ink-600 line-clamp-2 leading-relaxed">
+                      <p className="text-[15px] text-ink-600 line-clamp-2 leading-relaxed">
                         {article.excerpt}
                       </p>
                     )}
                   </div>
 
-                  <div className="pt-3.5 border-t-2 border-ink-200 flex items-center justify-between text-xs text-ink-500">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center font-semibold text-[11px] shrink-0 overflow-hidden">
+                  <div className="pt-4 border-t border-divider flex items-center justify-between text-[13px] text-ink-400">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-7 h-7 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center font-display font-bold text-xs shrink-0 overflow-hidden">
                         {article.author_avatar ? (
                           <img
                             src={article.author_avatar}
@@ -228,7 +238,7 @@ export function ArticlesPage() {
                         <Clock size={13} strokeWidth={1.85} />
                         <span>{article.read_time_minutes ?? 3} mnt</span>
                       </span>
-                      <span className="inline-flex items-center gap-1 text-pastel-blush-ink font-medium">
+                      <span className="inline-flex items-center gap-1 text-pastel-blush-ink font-semibold">
                         <Heart size={13} strokeWidth={1.85} className="text-accent-500" />
                         <span>{article.like_count}</span>
                       </span>
