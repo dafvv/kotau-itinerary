@@ -26,7 +26,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({
   variant = 'primary',
   size = 'md',
-  pill = false,
+  pill: _pill = false,
   isLoading = false,
   leftIcon,
   rightIcon,
@@ -36,30 +36,32 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonProps) {
+  void _pill
   const isDisabled = disabled || isLoading
 
   const base =
-    'inline-flex items-center justify-center gap-2 font-sans font-ui-round font-semibold ' +
-    'cursor-pointer select-none transition-all duration-150 active:scale-[0.98] ' +
-    'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20 ' +
-    'disabled:opacity-50 disabled:pointer-events-none ' +
-    (pill ? 'rounded-full' : 'rounded-2xl')
+    'inline-flex items-center justify-center gap-2.5 font-display font-extrabold leading-none whitespace-nowrap ' +
+    'cursor-pointer select-none transition-all duration-150 active:translate-y-[1px] ' +
+    'focus-visible:outline-[3px] focus-visible:outline-primary-600 focus-visible:outline-offset-[3px] ' +
+    'disabled:opacity-50 disabled:pointer-events-none'
 
   const sizes: Record<ButtonSize, string> = {
-    sm: 'h-9 px-3.5 text-xs',
-    md: 'h-10 px-4.5 text-sm',
-    lg: 'h-11.5 px-6 text-sm',
+    sm: 'h-10 px-4.5 text-sm rounded-[14px]',
+    md: 'h-11 px-5.5 text-[15px] rounded-[16px]',
+    lg: 'h-14 px-7.5 text-[18px] rounded-[18px]',
   }
 
   const variants: Record<ButtonVariant, string> = {
-    primary: 'bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white shadow-sm',
-    secondary: 'bg-pastel-sky hover:bg-primary-200 text-pastel-sky-ink',
-    accent: 'bg-accent-500 hover:bg-accent-600 active:bg-accent-700 text-white shadow-sm',
-    ink: 'bg-ink-900 hover:bg-ink-800 text-white shadow-sm',
-    pastel: 'bg-surface-subtle hover:bg-surface-hover text-ink-900',
-    outline: 'bg-surface-card hover:bg-surface-subtle text-ink-900 border-2 border-ink-200 hover:border-ink-300 shadow-xs',
-    ghost: 'bg-transparent hover:bg-surface-subtle text-ink-700 hover:text-ink-900',
-    destructive: 'bg-error hover:opacity-92 text-white shadow-sm',
+    primary: 'bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white',
+    secondary:
+      'bg-white hover:bg-primary-50 active:bg-primary-100 text-primary-600 hover:text-primary-700 ' +
+      'shadow-[inset_0_0_0_2px_var(--color-primary-600)] hover:shadow-[inset_0_0_0_2px_var(--color-primary-700)]',
+    accent: 'bg-crest-coral hover:bg-crest-coral-lo text-ink-900',
+    ink: 'bg-ink-900 hover:bg-crest-slate text-cream',
+    pastel: 'bg-field hover:bg-surface-hover text-ink-900',
+    outline: 'bg-paper hover:bg-field text-ink-900 crest-hairline',
+    ghost: 'bg-transparent hover:bg-field text-ink-700 hover:text-ink-900',
+    destructive: 'bg-error hover:opacity-92 text-white',
   }
 
   return (

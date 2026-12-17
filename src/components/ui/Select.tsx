@@ -38,7 +38,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
+            className="text-sm font-extrabold font-display text-ink-900 mb-2 block"
           >
             {label}
             {props.required && (
@@ -56,13 +56,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-describedby={ariaDescribedBy}
             aria-invalid={error ? 'true' : consumerInvalid}
             className={`
-              w-full h-11 appearance-none rounded-2xl bg-surface-card border-2 pl-3.5 pr-10
-              text-sm text-ink-900 transition-all duration-150 outline-none cursor-pointer
+              w-full h-12 appearance-none rounded-[16px] bg-paper crest-hairline pl-4 pr-10
+              text-base text-ink-900 transition-all duration-150 outline-none cursor-pointer
               disabled:cursor-not-allowed disabled:opacity-50
               ${
                 error
-                  ? 'border-error focus:border-error focus:ring-4 focus:ring-error/15'
-                  : 'border-ink-200 hover:border-ink-300 focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12'
+                  ? 'ring-2 ring-error bg-pastel-blush/35'
+                  : 'hover:bg-white focus:ring-2 focus:ring-primary-600 focus:bg-white'
               }
               ${className}
             `}
@@ -72,19 +72,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           </select>
           <ChevronDown
             size={16}
-            strokeWidth={1.9}
+            strokeWidth={2}
             aria-hidden="true"
             className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-500"
           />
         </div>
 
         {error && (
-          <p id={errorId} className="text-xs text-error mt-1.5" role="alert">
+          <p id={errorId} className="text-[13px] font-semibold text-error mt-1.5" role="alert">
             {error}
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="text-xs text-ink-500 mt-1.5">
+          <p id={hintId} className="text-[13px] text-ink-500 mt-1.5">
             {hint}
           </p>
         )}

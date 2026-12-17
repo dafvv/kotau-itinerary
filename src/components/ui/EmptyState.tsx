@@ -17,16 +17,16 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`bg-surface-cream border-2 border-ink-200 rounded-3xl p-8 text-center flex flex-col items-center justify-center ${className}`}
+      className={`bg-paper crest-hairline rounded-[28px] p-10 text-center flex flex-col items-center justify-center ${className}`}
     >
       <div
-        className="w-13 h-13 rounded-2xl bg-pastel-sky text-pastel-sky-ink flex items-center justify-center mb-4"
+        className="w-14 h-14 rounded-[18px] bg-crest-sky/25 text-ink-900 flex items-center justify-center mb-4"
         aria-hidden="true"
       >
         {icon}
       </div>
-      <h3 className="font-display text-base font-semibold text-ink-900">{title}</h3>
-      <p className="text-sm text-ink-500 mt-1 max-w-sm">{description}</p>
+      <h3 className="font-display text-xl font-black text-ink-900">{title}</h3>
+      <p className="text-[15px] text-ink-600 mt-2 max-w-md">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   )

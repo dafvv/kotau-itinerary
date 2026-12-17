@@ -70,24 +70,24 @@ export function Tabs<T extends string = string>({
   }
 
   const listClasses: Record<TabsVariant, string> = {
-    pill: 'inline-flex flex-wrap items-center gap-1.5',
-    segmented: 'inline-flex items-center gap-1 p-1 rounded-2xl bg-surface-subtle',
-    underline: 'flex items-center gap-5 border-b-2 border-ink-200',
+    pill: 'inline-flex flex-wrap items-center gap-2',
+    segmented: 'inline-flex items-center gap-1 p-1.5 rounded-[18px] bg-field',
+    underline: 'flex items-center gap-6 border-b border-hairline',
   }
 
   const getTabClasses = (isSelected: boolean, isDisabled?: boolean) => {
     const common =
-      'inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium font-ui-round ' +
-      'transition-all duration-150 select-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20 ' +
+      'inline-flex items-center justify-center gap-2 text-sm sm:text-[15px] font-extrabold font-display ' +
+      'transition-all duration-150 select-none focus-visible:outline-[3px] focus-visible:outline-primary-600 focus-visible:outline-offset-[3px] ' +
       (fullWidth ? 'flex-1 ' : '') +
-      (isDisabled ? 'opacity-45 cursor-not-allowed ' : 'cursor-pointer active:scale-[0.98] ')
+      (isDisabled ? 'opacity-45 cursor-not-allowed ' : 'cursor-pointer active:translate-y-[1px] ')
 
     if (variant === 'segmented') {
       return (
         common +
-        'px-3.5 py-2 rounded-xl ' +
+        'px-4 py-2.5 rounded-[13px] ' +
         (isSelected
-          ? 'bg-surface-card text-ink-900 shadow-xs'
+          ? 'bg-paper text-ink-900 shadow-xs'
           : 'text-ink-600 hover:text-ink-900')
       )
     }
@@ -95,19 +95,19 @@ export function Tabs<T extends string = string>({
     if (variant === 'underline') {
       return (
         common +
-        'px-1 pb-2.5 -mb-0.5 border-b-2 rounded-t-lg ' +
+        'px-1 pb-3 -mb-px border-b-[3px] ' +
         (isSelected
-          ? 'text-primary-700 border-primary-600 font-semibold'
+          ? 'text-primary-600 border-primary-600'
           : 'text-ink-500 border-transparent hover:text-ink-900 hover:border-ink-300')
       )
     }
 
     return (
       common +
-      'px-3.5 py-2 rounded-full border-2 ' +
+      'px-4 py-2.5 rounded-[14px] ' +
       (isSelected
-        ? 'bg-ink-900 border-ink-900 text-white shadow-xs'
-        : 'bg-surface-card border-ink-200 text-ink-700 hover:bg-surface-subtle hover:border-ink-300 hover:text-ink-900')
+        ? 'bg-ink-900 text-cream'
+        : 'bg-paper text-ink-700 crest-hairline hover:bg-field hover:text-ink-900')
     )
   }
 
@@ -147,12 +147,12 @@ export function Tabs<T extends string = string>({
             <span>{tab.label}</span>
             {tab.badge !== undefined && (
               <span
-                className={`inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${
+                className={`inline-flex items-center justify-center rounded-[8px] px-1.5 py-0.5 text-xs font-extrabold leading-none ${
                   isSelected && variant === 'pill'
-                    ? 'bg-white/20 text-white'
+                    ? 'bg-white/20 text-cream'
                     : isSelected && variant === 'underline'
                       ? 'bg-pastel-sky text-pastel-sky-ink'
-                      : 'bg-surface-subtle text-ink-600'
+                      : 'bg-field text-ink-700'
                 }`}
               >
                 {tab.badge}

@@ -17,24 +17,23 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={`bg-pastel-blush border-0 rounded-3xl p-6 flex flex-col items-center text-center ${className}`}
+      className={`bg-pastel-blush rounded-[28px] p-8 flex flex-col items-center text-center ${className}`}
     >
       <div
-        className="w-11 h-11 rounded-2xl bg-surface-card text-error shadow-xs flex items-center justify-center mb-3"
+        className="w-13 h-13 rounded-[16px] bg-paper text-error shadow-xs flex items-center justify-center mb-3"
         aria-hidden="true"
       >
-        <AlertCircle size={20} strokeWidth={1.9} />
+        <AlertCircle size={22} strokeWidth={2} />
       </div>
-      <h3 className="font-display text-sm font-semibold text-ink-900">{title}</h3>
-      <p className="text-xs text-ink-600 mt-1 max-w-sm">{message}</p>
+      <h3 className="font-display text-lg font-black text-ink-900">{title}</h3>
+      <p className="text-[15px] text-ink-700 mt-1.5 max-w-md">{message}</p>
       {onRetry && (
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
-          pill
           onClick={onRetry}
-          leftIcon={<RefreshCw size={14} strokeWidth={1.75} />}
-          className="mt-4"
+          leftIcon={<RefreshCw size={14} strokeWidth={2} />}
+          className="mt-5"
         >
           Coba Lagi
         </Button>
