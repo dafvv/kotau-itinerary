@@ -40,7 +40,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
+            className="text-sm font-extrabold font-display text-ink-900 mb-2 block"
           >
             {label}
             {props.required && (
@@ -53,11 +53,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div
           className={`
-            flex items-center h-11 rounded-2xl bg-surface-card border-2 transition-all duration-150
+            flex items-center h-12 rounded-[16px] bg-paper crest-hairline transition-all duration-150
             ${
               error
-                ? 'border-error focus-within:border-error focus-within:ring-4 focus-within:ring-error/15'
-                : 'border-ink-200 hover:border-ink-300 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12'
+                ? 'ring-2 ring-error bg-pastel-blush/35'
+                : 'hover:bg-white focus-within:ring-2 focus-within:ring-primary-600 focus-within:bg-white'
             }
           `}
         >
@@ -70,7 +70,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={ariaDescribedBy}
             aria-invalid={error ? 'true' : consumerInvalid}
             className={`
-              flex-1 min-w-0 bg-transparent px-3.5 py-2 text-sm text-ink-900
+              flex-1 min-w-0 bg-transparent px-4 py-2.5 text-base text-ink-900
               placeholder:text-ink-400 outline-none
               disabled:cursor-not-allowed disabled:opacity-50
               ${leftAddon ? 'pl-2' : ''}
@@ -85,12 +85,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error && (
-          <p id={errorId} className="text-xs text-error mt-1.5" role="alert">
+          <p id={errorId} className="text-[13px] font-semibold text-error mt-1.5" role="alert">
             {error}
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="text-xs text-ink-500 mt-1.5">
+          <p id={hintId} className="text-[13px] text-ink-500 mt-1.5">
             {hint}
           </p>
         )}

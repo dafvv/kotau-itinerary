@@ -43,9 +43,9 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
   const remaining = targetBudget - totalExpenses
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-surface">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-cream">
       <div>
-        <h2 className="font-display text-base font-semibold text-ink-900">Estimasi Anggaran</h2>
+        <h2 className="font-display text-lg font-black text-ink-900">Estimasi Anggaran</h2>
         <p className="text-xs text-ink-500 mt-0.5">
           Perkiraan biaya tiket masuk, kuliner, dan mobilitas dari daftar destinasi.
         </p>
@@ -53,21 +53,21 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
 
       {/* Category Summary Pastel Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-3xl bg-pastel-sky p-4 space-y-2">
+        <div className="rounded-[22px] bg-pastel-sky p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-ui-round font-medium text-pastel-sky-ink">
+            <span className="text-xs font-display font-bold text-pastel-sky-ink">
               Tiket Destinasi
             </span>
             <Ticket size={16} strokeWidth={1.85} className="text-pastel-sky-ink shrink-0" aria-hidden="true" />
           </div>
-          <p className="font-display text-base font-bold text-ink-900 tabular-nums">
+          <p className="font-display text-lg font-black text-ink-900 tabular-nums">
             Rp {ticketExpenses.toLocaleString('id-ID')}
           </p>
         </div>
 
-        <div className="rounded-3xl bg-pastel-butter p-4 space-y-2">
+        <div className="rounded-[22px] bg-pastel-butter p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-ui-round font-medium text-pastel-butter-ink">
+            <span className="text-xs font-display font-bold text-pastel-butter-ink">
               Estimasi Kuliner
             </span>
             <UtensilsCrossed
@@ -77,47 +77,47 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
               aria-hidden="true"
             />
           </div>
-          <p className="font-display text-base font-bold text-ink-900 tabular-nums">
+          <p className="font-display text-lg font-black text-ink-900 tabular-nums">
             Rp {culinaryExpenses.toLocaleString('id-ID')}
           </p>
         </div>
 
-        <div className="rounded-3xl bg-pastel-sage p-4 space-y-2">
+        <div className="rounded-[22px] bg-pastel-sage p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-ui-round font-medium text-pastel-sage-ink">
+            <span className="text-xs font-display font-bold text-pastel-sage-ink">
               Transportasi
             </span>
             <Car size={16} strokeWidth={1.85} className="text-pastel-sage-ink shrink-0" aria-hidden="true" />
           </div>
-          <p className="font-display text-base font-bold text-ink-900 tabular-nums">
+          <p className="font-display text-lg font-black text-ink-900 tabular-nums">
             Rp {transportExpenses.toLocaleString('id-ID')}
           </p>
         </div>
       </div>
 
       {/* Target & Progress Card */}
-      <Card tone="cream" padding="md" className="space-y-4">
+      <Card tone="default" padding="md" className="space-y-4">
         <div>
           <label
             htmlFor="target-budget-input"
-            className="text-xs font-medium font-ui-round text-ink-700 mb-1.5 block"
+            className="text-xs font-bold font-display text-ink-700 mb-1.5 block"
           >
             Target Anggaran (IDR)
           </label>
-          <div className="flex items-center h-11 rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-500/12 transition-all">
-            <span className="text-sm font-semibold text-ink-500 mr-2">Rp</span>
+          <div className="flex items-center h-11 rounded-[15px] bg-field px-3.5 focus-within:bg-paper focus-within:ring-2 focus-within:ring-primary-600 transition-all">
+            <span className="text-sm font-bold text-ink-500 mr-2">Rp</span>
             <input
               id="target-budget-input"
               type="number"
               value={targetBudget}
               onChange={(e) => setTargetBudget(Math.max(0, Number(e.target.value) || 0))}
-              className="w-full bg-transparent text-sm font-semibold text-ink-900 outline-none tabular-nums"
+              className="w-full bg-transparent text-sm font-bold text-ink-900 outline-none tabular-nums"
               step={50000}
             />
           </div>
         </div>
 
-        <div className="space-y-2.5 pt-1 border-t-2 border-ink-200">
+        <div className="space-y-2.5 pt-3 border-t border-divider">
           <div>
             <p className="text-xs font-medium text-ink-500">Total Estimasi Terencana</p>
             <div className="flex flex-wrap items-baseline gap-2 mt-1">
@@ -158,11 +158,11 @@ export function ItineraryBudgetSubPanel({ itinerary }: ItineraryBudgetSubPanelPr
       {/* Per-Day Breakdown */}
       {days.length > 0 && (
         <Card padding="md" className="space-y-2.5">
-          <h3 className="font-display text-sm font-semibold text-ink-900">
+          <h3 className="font-display text-base font-black text-ink-900">
             Rincian Per Hari
           </h3>
 
-          <div className="divide-y divide-ink-200">
+          <div className="divide-y divide-divider">
             {days.map((day) => {
               const dayTotal = getDayExpense(day)
               return (

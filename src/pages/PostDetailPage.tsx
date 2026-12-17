@@ -58,7 +58,7 @@ export function PostDetailPage() {
 
   if (isError) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-[760px] mx-auto px-4 sm:px-8 py-14">
         <ErrorState
           title="Gagal memuat postingan"
           message="Terjadi kendala saat mengambil detail postingan."
@@ -70,7 +70,7 @@ export function PostDetailPage() {
 
   if (!post) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-[760px] mx-auto px-4 sm:px-8 py-14">
         <EmptyState
           icon={<MessageCircle size={22} strokeWidth={1.75} />}
           title="Postingan tidak ditemukan"
@@ -78,7 +78,7 @@ export function PostDetailPage() {
           action={
             <Link
               to="/feed"
-              className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold font-ui-round shadow-xs transition-colors"
+              className="inline-flex items-center justify-center h-11 px-5.5 rounded-[16px] bg-primary-600 hover:bg-primary-700 text-white text-[15px] font-extrabold font-display shadow-xs transition-colors"
             >
               Kembali ke Komunitas
             </Link>
@@ -89,12 +89,12 @@ export function PostDetailPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <div className="max-w-[760px] mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-6">
       <Link
         to="/feed"
-        className="inline-flex items-center gap-1.5 text-sm font-medium font-ui-round text-ink-600 hover:text-ink-900 transition-colors"
+        className="inline-flex items-center gap-2 text-[14px] font-bold font-display text-ink-600 hover:text-ink-900 transition-colors"
       >
-        <ArrowLeft size={16} strokeWidth={1.85} />
+        <ArrowLeft size={16} strokeWidth={2} />
         <span>Kembali ke Feed</span>
       </Link>
 

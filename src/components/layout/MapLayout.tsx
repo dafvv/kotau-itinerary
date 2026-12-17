@@ -55,47 +55,47 @@ function MapLayoutShell() {
   }
 
   return (
-    <div className="h-dvh overflow-hidden bg-surface text-ink-900 flex flex-col font-sans">
-      <TopNavbar />
+    <div className="h-dvh overflow-hidden bg-cream text-ink-900 flex flex-col font-sans">
+      <TopNavbar compact />
 
       <div className="relative flex-1 min-h-0 flex flex-row overflow-hidden">
         {/* Desktop Left Panel / Mobile & Tablet Bottom Sheet */}
         <div
-          className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 lg:static lg:inset-auto lg:w-auto lg:h-full z-20 flex flex-col ${SNAP_HEIGHT_CLASS[sheetSnap]} bg-surface-card rounded-t-[28px] border-t-2 border-x-2 border-ink-200 shadow-lg overflow-hidden transition-[height] duration-300 ease-[var(--ease-soft)] lg:rounded-none lg:border-0 lg:shadow-none lg:bg-transparent lg:overflow-visible`}
+          className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 lg:static lg:inset-auto lg:w-auto lg:h-full z-20 flex flex-col ${SNAP_HEIGHT_CLASS[sheetSnap]} bg-paper rounded-t-[32px] shadow-[0_-16px_44px_rgba(23,34,56,0.16)] overflow-hidden transition-[height] duration-300 ease-[var(--ease-soft)] lg:rounded-none lg:shadow-none lg:bg-transparent lg:overflow-visible`}
         >
           {/* Mobile & Tablet Sheet Handle Bar */}
           <div
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
-            className="lg:hidden shrink-0 px-4 pt-2.5 pb-2 border-b-2 border-ink-200 bg-surface-card touch-none select-none"
+            className="lg:hidden shrink-0 px-4 pt-2.5 pb-2 border-b border-divider bg-paper touch-none select-none"
           >
             <div className="flex justify-center mb-1.5">
               <span
                 aria-hidden="true"
-                className="w-10 h-1.5 rounded-full bg-ink-200"
+                className="w-11 h-1.5 rounded-full bg-hairline"
               />
             </div>
 
             <div className="flex items-center justify-between gap-2 h-8">
               {sheetSnap === 'peek' ? (
                 <>
-                  <span className="font-display font-semibold text-sm text-ink-900 truncate">
+                  <span className="font-display round-display font-bold text-sm text-ink-900 truncate">
                     {sheetTitle || 'Daftar & Rute'}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSheetSnap('half')}
                     aria-label="Buka panel daftar dan rute"
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pastel-sky text-pastel-sky-ink text-xs font-ui-round font-semibold cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-[12px] bg-crest-sky text-ink-900 text-xs font-display round-display font-extrabold cursor-pointer shrink-0"
                   >
-                    <ChevronUp size={14} strokeWidth={2} aria-hidden="true" />
+                    <ChevronUp size={14} strokeWidth={2.25} aria-hidden="true" />
                     <span>Buka</span>
                   </button>
                 </>
               ) : (
                 <>
-                  <span className="text-xs font-ui-round font-semibold text-ink-500 truncate">
+                  <span className="text-xs font-display round-display font-bold text-ink-500 truncate">
                     {sheetTitle || 'Daftar & Rute'}
                   </span>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -103,9 +103,9 @@ function MapLayoutShell() {
                       type="button"
                       onClick={() => setSheetSnap('peek')}
                       aria-label="Tampilkan peta penuh"
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-800 text-xs font-ui-round font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-[12px] bg-field hover:bg-surface-hover text-ink-900 text-xs font-display round-display font-extrabold transition-colors cursor-pointer"
                     >
-                      <MapIcon size={13} strokeWidth={2} aria-hidden="true" />
+                      <MapIcon size={13} strokeWidth={2.25} aria-hidden="true" />
                       <span>Peta</span>
                     </button>
                     <button
@@ -118,12 +118,12 @@ function MapLayoutShell() {
                           ? 'Perkecil panel ke setengah layar'
                           : 'Perluas panel penuh'
                       }
-                      className="w-7 h-7 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-800 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-[12px] bg-field hover:bg-surface-hover text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
                     >
                       {sheetSnap === 'full' ? (
-                        <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />
+                        <ChevronDown size={15} strokeWidth={2.25} aria-hidden="true" />
                       ) : (
-                        <ChevronUp size={15} strokeWidth={2} aria-hidden="true" />
+                        <ChevronUp size={15} strokeWidth={2.25} aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -142,7 +142,7 @@ function MapLayoutShell() {
           >
             <Suspense
               fallback={
-                <div className="w-full lg:w-[430px] h-full bg-surface-card border-r-2 border-ink-200 flex items-center justify-center">
+                <div className="w-full lg:w-[430px] h-full bg-paper lg:shadow-[inset_-1px_0_0_var(--color-hairline)] flex items-center justify-center">
                   <PageLoading />
                 </div>
               }

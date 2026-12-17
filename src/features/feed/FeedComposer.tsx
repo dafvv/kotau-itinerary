@@ -101,17 +101,17 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
   }, [pois, poiSearch])
 
   return (
-    <Card padding="md" className="shadow-sm">
+    <Card padding="none" className="rounded-[28px] p-6 sm:p-7 shadow-sm">
       <form
         onSubmit={(e) => {
           e.preventDefault()
           if (!content.trim()) return
           createMutation.mutate()
         }}
-        className="space-y-3.5"
+        className="space-y-4"
       >
-        <div className="flex gap-3 items-start">
-          <div className="w-10 h-10 rounded-full bg-pastel-sky text-pastel-sky-ink font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+        <div className="flex gap-3.5 items-start">
+          <div className="w-11 h-11 rounded-full bg-pastel-sky text-pastel-sky-ink font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
             {profile?.avatar_url ? (
               <img
                 src={profile.avatar_url}
@@ -128,26 +128,26 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
             onChange={(e) => setContent(e.target.value)}
             placeholder="Bagikan cerita perjalanan, foto kota, atau rute favoritmu..."
             rows={3}
-            className="flex-1 rounded-2xl bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 p-3.5 text-sm text-ink-900 placeholder:text-ink-400 transition-all duration-150 focus:outline-none focus:bg-surface-card focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 resize-none"
+            className="flex-1 rounded-[18px] bg-field crest-hairline p-4 text-[16px] text-ink-900 placeholder:text-ink-400 transition-all duration-150 focus:outline-none focus:bg-paper focus:ring-2 focus:ring-primary-600 resize-none leading-relaxed"
           />
         </div>
 
         {/* Uploaded Image Previews */}
         {imageUrls.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:pl-13">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:pl-14">
             {imageUrls.map((url, idx) => (
               <div
                 key={url}
-                className="relative aspect-square rounded-2xl overflow-hidden border-2 border-ink-200 bg-surface-subtle"
+                className="relative aspect-square rounded-[18px] overflow-hidden crest-hairline bg-field"
               >
                 <img src={url} alt={`Lampiran ${idx + 1}`} className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => setImageUrls((prev) => prev.filter((u) => u !== url))}
-                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-ink-900/75 hover:bg-ink-900 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute top-2 right-2 w-7 h-7 rounded-[10px] bg-ink-900/80 hover:bg-ink-900 text-white flex items-center justify-center transition-colors cursor-pointer"
                   aria-label="Hapus foto"
                 >
-                  <X size={12} strokeWidth={2.2} />
+                  <X size={13} strokeWidth={2.2} />
                 </button>
               </div>
             ))}
@@ -156,10 +156,10 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
 
         {/* Attached Tags */}
         {(selectedItinerary || selectedPoi) && (
-          <div className="flex flex-wrap gap-2 sm:pl-13">
+          <div className="flex flex-wrap gap-2 sm:pl-14">
             {selectedItinerary && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-sky text-xs font-medium font-ui-round text-pastel-sky-ink">
-                <Route size={12} strokeWidth={1.9} />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[12px] bg-pastel-sky text-[13px] font-bold font-display text-pastel-sky-ink">
+                <Route size={13} strokeWidth={1.9} />
                 <span>{selectedItinerary.title}</span>
                 <button
                   type="button"
@@ -167,13 +167,13 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
                   className="hover:opacity-75 cursor-pointer"
                   aria-label="Hapus tautan rute"
                 >
-                  <X size={12} />
+                  <X size={13} />
                 </button>
               </span>
             )}
             {selectedPoi && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-peach text-xs font-medium font-ui-round text-pastel-peach-ink">
-                <MapPin size={12} strokeWidth={1.9} />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[12px] bg-pastel-peach text-[13px] font-bold font-display text-pastel-peach-ink">
+                <MapPin size={13} strokeWidth={1.9} />
                 <span>{selectedPoi.name}</span>
                 <button
                   type="button"
@@ -181,7 +181,7 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
                   className="hover:opacity-75 cursor-pointer"
                   aria-label="Hapus lokasi"
                 >
-                  <X size={12} />
+                  <X size={13} />
                 </button>
               </span>
             )}
@@ -190,10 +190,10 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
 
         {/* Pickers */}
         {showItinPicker && (
-          <div className="sm:ml-13 p-3.5 rounded-2xl bg-surface-cream border-2 border-ink-200 space-y-2">
-            <p className="text-xs font-semibold font-ui-round text-ink-700">Pilih Itinerary:</p>
+          <div className="sm:ml-14 p-4 rounded-[20px] bg-field crest-hairline space-y-2.5">
+            <p className="text-[13px] font-extrabold font-display text-ink-800">Pilih Itinerary:</p>
             {userItineraries.length === 0 ? (
-              <p className="text-xs text-ink-500">Belum ada itinerary tersimpan.</p>
+              <p className="text-[13px] text-ink-500">Belum ada itinerary tersimpan.</p>
             ) : (
               <div className="max-h-36 overflow-y-auto space-y-1">
                 {userItineraries.map((trip) => (
@@ -204,7 +204,7 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
                       setSelectedItineraryId(trip.id)
                       setShowItinPicker(false)
                     }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs text-ink-800 hover:bg-pastel-sky hover:text-pastel-sky-ink transition-colors cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 rounded-[12px] text-[13px] font-medium text-ink-800 hover:bg-pastel-sky hover:text-pastel-sky-ink transition-colors cursor-pointer"
                   >
                     {trip.title} ({trip.city})
                   </button>
@@ -215,20 +215,20 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
         )}
 
         {showPoiPicker && (
-          <div className="sm:ml-13 p-3.5 rounded-2xl bg-surface-cream border-2 border-ink-200 space-y-2">
+          <div className="sm:ml-14 p-4 rounded-[20px] bg-field crest-hairline space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold font-ui-round text-ink-700">Tandai Lokasi:</p>
+              <p className="text-[13px] font-extrabold font-display text-ink-800">Tandai Lokasi:</p>
               <input
                 type="search"
                 value={poiSearch}
                 onChange={(e) => setPoiSearch(e.target.value)}
                 placeholder="Cari tempat..."
-                className="h-8 w-44 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3 text-xs text-ink-800 placeholder:text-ink-400 focus:outline-none focus:border-primary-600"
+                className="h-9 w-48 rounded-[12px] bg-paper crest-hairline px-3 text-[13px] text-ink-800 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-primary-600"
               />
             </div>
             <div className="max-h-36 overflow-y-auto space-y-1">
               {filteredPois.length === 0 ? (
-                <p className="text-xs text-ink-500 py-1">Lokasi tidak ditemukan.</p>
+                <p className="text-[13px] text-ink-500 py-1">Lokasi tidak ditemukan.</p>
               ) : (
                 filteredPois.map((poi) => (
                   <button
@@ -239,7 +239,7 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
                       if (!city && poi.city) setCity(poi.city)
                       setShowPoiPicker(false)
                     }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs text-ink-800 hover:bg-pastel-peach hover:text-pastel-peach-ink transition-colors cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 rounded-[12px] text-[13px] font-medium text-ink-800 hover:bg-pastel-peach hover:text-pastel-peach-ink transition-colors cursor-pointer"
                   >
                     {poi.name} {poi.city ? `• ${poi.city}` : ''}
                   </button>
@@ -250,8 +250,8 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
         )}
 
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t-2 border-ink-200 sm:pl-13">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-divider sm:pl-14">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInputRef}
               type="file"
@@ -263,7 +263,7 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
               type="button"
               disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
-              className="h-8 px-3 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-800 text-xs font-medium font-ui-round inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="h-9 px-3.5 rounded-[14px] bg-field hover:bg-surface-hover text-ink-800 text-[13px] font-extrabold font-display inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
               <Image size={14} strokeWidth={1.85} />
               <span>{isUploading ? 'Mengunggah...' : 'Foto'}</span>
@@ -275,10 +275,10 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
                 setShowItinPicker((v) => !v)
                 setShowPoiPicker(false)
               }}
-              className={`h-8 px-3 rounded-full text-xs font-medium font-ui-round inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`h-9 px-3.5 rounded-[14px] text-[13px] font-extrabold font-display inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 showItinPicker
                   ? 'bg-pastel-sky text-pastel-sky-ink'
-                  : 'bg-surface-subtle hover:bg-surface-hover text-ink-800'
+                  : 'bg-field hover:bg-surface-hover text-ink-800'
               }`}
             >
               <Route size={14} strokeWidth={1.85} />
@@ -291,10 +291,10 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
                 setShowPoiPicker((v) => !v)
                 setShowItinPicker(false)
               }}
-              className={`h-8 px-3 rounded-full text-xs font-medium font-ui-round inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`h-9 px-3.5 rounded-[14px] text-[13px] font-extrabold font-display inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 showPoiPicker
                   ? 'bg-pastel-peach text-pastel-peach-ink'
-                  : 'bg-surface-subtle hover:bg-surface-hover text-ink-800'
+                  : 'bg-field hover:bg-surface-hover text-ink-800'
               }`}
             >
               <MapPin size={14} strokeWidth={1.85} />
@@ -307,13 +307,12 @@ export function FeedComposer({ onPostCreated }: FeedComposerProps) {
               onChange={(e) => setCity(e.target.value)}
               placeholder="Kota..."
               aria-label="Kota perjalanan"
-              className="h-8 w-28 rounded-full bg-surface-subtle border-2 border-ink-200 hover:border-ink-300 px-3 text-xs text-ink-800 placeholder:text-ink-400 transition-colors focus:outline-none focus:bg-surface-card focus:border-primary-600"
+              className="h-9 w-28 rounded-[14px] bg-field crest-hairline px-3 text-[13px] font-medium text-ink-800 placeholder:text-ink-400 transition-colors focus:outline-none focus:bg-paper focus:ring-2 focus:ring-primary-600"
             />
           </div>
 
           <Button
             type="submit"
-            pill
             variant="primary"
             size="sm"
             isLoading={createMutation.isPending}

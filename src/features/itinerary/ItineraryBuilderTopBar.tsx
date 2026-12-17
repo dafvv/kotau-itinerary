@@ -61,12 +61,12 @@ export function ItineraryBuilderTopBar({
         }
 
   return (
-    <header className="px-3 sm:px-5 py-3 bg-surface-card border-b-2 border-ink-200 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
-      {/* Left: Compact Back Pill + Editable Title + Status Dot */}
-      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+    <header className="px-4 sm:px-6 py-3.5 bg-paper border-b border-divider flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+      {/* Left: Compact Back Squircle + Editable Title + Status Badge */}
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         <Link
           to="/trips"
-          className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-ink-900 inline-flex items-center justify-center gap-1.5 text-xs font-ui-round font-semibold transition-colors shrink-0"
+          className="h-9 w-9 sm:w-auto sm:px-3.5 rounded-[12px] bg-field hover:bg-surface-hover text-ink-700 hover:text-ink-900 inline-flex items-center justify-center gap-1.5 text-xs font-display font-bold transition-colors shrink-0"
           title="Kembali ke Rencana Perjalanan"
           aria-label="Kembali ke Rencana Perjalanan"
         >
@@ -86,23 +86,23 @@ export function ItineraryBuilderTopBar({
               }}
               autoFocus
               aria-label="Ubah judul itinerary"
-              className="w-full max-w-sm h-9 rounded-2xl bg-surface-card border-2 border-primary-600 ring-4 ring-primary-500/12 px-3 font-display text-sm font-semibold text-ink-900 outline-none"
+              className="w-full max-w-sm h-10 rounded-[14px] bg-paper ring-2 ring-primary-600 px-3 font-display text-lg font-black text-ink-900 outline-none"
             />
           ) : (
             <div className="flex items-center gap-1.5 min-w-0">
               {!canEditMetadata ? (
-                <h1 className="font-display text-sm sm:text-base font-bold text-ink-900 truncate">
+                <h1 className="font-display text-lg font-black text-ink-900 truncate">
                   {title || 'Itinerary Tanpa Judul'}
                 </h1>
               ) : (
                 <button
                   type="button"
                   onClick={() => setIsEditingTitle(true)}
-                  className="group flex items-center gap-1.5 min-w-0 text-left cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30"
+                  className="group flex items-center gap-1.5 min-w-0 text-left cursor-pointer rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
                   title="Klik untuk ubah judul"
                   aria-label="Klik untuk ubah judul itinerary"
                 >
-                  <h1 className="font-display text-sm sm:text-base font-bold text-ink-900 truncate group-hover:text-primary-700 transition-colors">
+                  <h1 className="font-display text-lg font-black text-ink-900 truncate group-hover:text-primary-700 transition-colors">
                     {title || 'Itinerary Tanpa Judul'}
                   </h1>
                   <Pencil
@@ -115,8 +115,8 @@ export function ItineraryBuilderTopBar({
               )}
 
               {isReadOnly && (
-                <Badge variant="default" className="shrink-0 text-[11px] px-2 py-0">
-                  <Lock size={10} strokeWidth={2} aria-hidden="true" />
+                <Badge variant="default" className="shrink-0 text-xs px-2 py-0.5">
+                  <Lock size={11} strokeWidth={2} aria-hidden="true" />
                   <span className="hidden sm:inline">Hanya Lihat</span>
                 </Badge>
               )}
@@ -124,7 +124,7 @@ export function ItineraryBuilderTopBar({
           )}
 
           <span
-            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium mt-0.5 max-w-full ${statusMeta.pillClass}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] text-xs font-semibold mt-0.5 max-w-full ${statusMeta.pillClass}`}
           >
             <span
               className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusMeta.dotClass}`}
@@ -135,13 +135,13 @@ export function ItineraryBuilderTopBar({
         </div>
       </div>
 
-      {/* Right: Crisp Icon Buttons + Pill Save */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      {/* Right: Crisp Squircle Icon Buttons + Save */}
+      <div className="flex items-center gap-2 shrink-0">
         {visibility !== 'private' && (
           <button
             type="button"
             onClick={onShare}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-[12px] bg-field hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
             title="Salin tautan berbagi"
             aria-label="Salin tautan berbagi"
           >
@@ -152,7 +152,7 @@ export function ItineraryBuilderTopBar({
         <button
           type="button"
           onClick={onOpenExport}
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-[12px] bg-field hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
           title="Ekspor PDF, gambar, atau Google Maps"
           aria-label="Ekspor itinerary"
         >
@@ -165,7 +165,7 @@ export function ItineraryBuilderTopBar({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-subtle hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-[12px] bg-field hover:bg-surface-hover text-ink-700 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
                 title="Pengaturan itinerary"
                 aria-label="Pengaturan itinerary"
               >

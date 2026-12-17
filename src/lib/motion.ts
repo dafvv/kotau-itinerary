@@ -9,6 +9,8 @@ export const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 export const EASE_IN: [number, number, number, number] = [0.4, 0, 1, 1]
 
+export const EASE_CREST: [number, number, number, number] = [0.2, 0.8, 0.2, 1]
+
 /** Duration presets (seconds) */
 export const DUR = {
   fast:    0.18,

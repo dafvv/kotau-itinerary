@@ -89,10 +89,10 @@ export function TransitLegSelector({
           disabled={isReadOnly}
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
-          className={`h-7 px-3 rounded-full text-xs font-ui-round font-medium inline-flex items-center gap-1.5 transition-colors ${
+          className={`h-8 px-3 rounded-[12px] text-xs font-display font-bold inline-flex items-center gap-1.5 transition-colors ${
             activeRoute
               ? 'bg-pastel-sky text-pastel-sky-ink hover:bg-primary-100'
-              : 'bg-surface-subtle text-ink-700 hover:bg-surface-hover hover:text-ink-900'
+              : 'bg-field text-ink-700 hover:bg-surface-hover hover:text-ink-900'
           } ${isReadOnly ? 'cursor-default' : 'cursor-pointer'}`}
           title={
             isReadOnly
@@ -125,15 +125,15 @@ export function TransitLegSelector({
       </div>
 
       {isOpen && !isReadOnly && (
-        <div className="ml-2.5 p-3.5 rounded-2xl bg-surface-card border-2 border-ink-200 shadow-md space-y-3">
+        <div className="ml-2.5 p-4 rounded-[20px] bg-paper crest-hairline shadow-md space-y-3">
           <div className="flex items-center justify-between">
-            <span className="font-display text-xs font-semibold text-ink-900">
+            <span className="font-display text-sm font-extrabold text-ink-900">
               Moda & Durasi Perjalanan
             </span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="w-6 h-6 rounded-full flex items-center justify-center text-ink-400 hover:text-ink-900 hover:bg-surface-subtle transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-[10px] flex items-center justify-center text-ink-400 hover:text-ink-900 hover:bg-field transition-colors cursor-pointer"
               aria-label="Tutup panel transit"
             >
               <X size={14} />
@@ -150,10 +150,10 @@ export function TransitLegSelector({
                   key={mode}
                   type="button"
                   onClick={() => emitChange({ mode, transport_route_id: null })}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-ui-round font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] text-xs font-display font-bold transition-colors cursor-pointer ${
                     selected
-                      ? 'bg-ink-900 text-white shadow-xs'
-                      : 'bg-surface-subtle text-ink-700 hover:bg-surface-hover'
+                      ? 'bg-ink-900 text-cream shadow-xs'
+                      : 'bg-field text-ink-700 hover:bg-surface-hover'
                   }`}
                 >
                   <OptIcon size={12} strokeWidth={1.85} aria-hidden="true" />
@@ -165,7 +165,7 @@ export function TransitLegSelector({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="text-[11px] font-medium font-ui-round text-ink-600 block mb-1">
+              <label className="text-xs font-display font-bold text-ink-600 block mb-1">
                 Estimasi waktu (menit)
               </label>
               <input
@@ -178,12 +178,12 @@ export function TransitLegSelector({
                     duration_minutes: Math.max(5, Number(e.target.value) || 15),
                   })
                 }
-                className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-3 text-xs text-ink-900 tabular-nums focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
+                className="w-full h-9.5 rounded-[12px] bg-field crest-hairline px-3 text-xs text-ink-900 tabular-nums focus:bg-paper focus:outline-none focus:ring-2 focus:ring-primary-600"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-medium font-ui-round text-ink-600 block mb-1">
+              <label className="text-xs font-display font-bold text-ink-600 block mb-1">
                 Catatan transit (opsional)
               </label>
               <input
@@ -191,22 +191,22 @@ export function TransitLegSelector({
                 value={currentNotes}
                 onChange={(e) => emitChange({ notes: e.target.value || null })}
                 placeholder="cth: Turun di Halte Malioboro 1"
-                className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
+                className="w-full h-9.5 rounded-[12px] bg-field crest-hairline px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:bg-paper focus:outline-none focus:ring-2 focus:ring-primary-600"
               />
             </div>
           </div>
 
           {transportRoutes.length > 0 && (
-            <div className="space-y-1.5 pt-2.5 border-t-2 border-ink-200">
+            <div className="space-y-2 pt-3 border-t border-divider">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold font-ui-round text-ink-700">
+                <span className="text-xs font-display font-bold text-ink-700">
                   Rute Transportasi Resmi (Pemda)
                 </span>
                 {currentRouteId && (
                   <button
                     type="button"
                     onClick={() => emitChange({ transport_route_id: null })}
-                    className="text-[11px] font-semibold text-error hover:underline cursor-pointer"
+                    className="text-xs font-bold text-error hover:underline cursor-pointer"
                   >
                     Lepas Rute Resmi
                   </button>
@@ -226,21 +226,21 @@ export function TransitLegSelector({
                           transport_route_id: route.id,
                         })
                       }
-                      className={`w-full text-left p-2.5 rounded-xl transition-colors cursor-pointer space-y-0.5 ${
+                      className={`w-full text-left p-3 rounded-[14px] transition-colors cursor-pointer space-y-1 ${
                         selected
                           ? 'bg-pastel-sky text-pastel-sky-ink'
-                          : 'bg-surface-subtle hover:bg-surface-hover'
+                          : 'bg-field hover:bg-surface-hover'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-ink-900 truncate">
+                        <span className="text-xs font-bold text-ink-900 truncate">
                           {route.route_name}
                         </span>
-                        <Badge variant="sky" className="text-[10px] px-2 py-0">
+                        <Badge variant="sky" className="text-xs px-2 py-0">
                           Resmi
                         </Badge>
                       </div>
-                      <p className="text-[11px] text-ink-500 truncate tabular-nums">
+                      <p className="text-xs text-ink-500 truncate tabular-nums">
                         {route.city} •{' '}
                         {route.fare_from !== null
                           ? `Rp ${route.fare_from.toLocaleString('id-ID')}`
@@ -248,7 +248,7 @@ export function TransitLegSelector({
                         • Tiap {route.frequency_minutes ?? 15} mnt
                       </p>
                       {route.stops.length > 0 && (
-                        <p className="text-[10px] text-ink-400 truncate">
+                        <p className="text-xs text-ink-500 truncate">
                           {route.stops.map((s) => s.name).join(' → ')}
                         </p>
                       )}

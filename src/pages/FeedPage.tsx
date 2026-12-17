@@ -63,15 +63,15 @@ export function FeedPage() {
   })
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-      <div className="flex flex-col lg:flex-row items-start justify-center gap-8">
+    <div className="max-w-[1120px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+      <div className="flex flex-col lg:flex-row items-start justify-center gap-10">
         {/* Main Feed Column */}
-        <div className="w-full max-w-[600px] mx-auto lg:mx-0 space-y-5">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-ink-900 tracking-tight">
+        <div className="w-full max-w-[640px] mx-auto lg:mx-0 space-y-6">
+          <div className="space-y-2.5">
+            <h1 className="font-display font-extrabold text-[clamp(38px,5.5vw,64px)] leading-[0.95] tracking-[-0.015em] text-ink-900">
               Komunitas Traveler
             </h1>
-            <p className="text-sm text-ink-500 mt-1.5">
+            <p className="text-[18px] text-ink-600 leading-relaxed">
               Cerita perjalanan terbaru, ulasan destinasi, dan rute pilihan sesama pengguna.
             </p>
           </div>
@@ -82,19 +82,19 @@ export function FeedPage() {
             <Card
               tone="sky"
               padding="md"
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="rounded-[28px] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div>
-                <p className="text-sm font-semibold text-ink-900">
+                <p className="font-display text-base font-black text-ink-900">
                   Bagikan cerita perjalananmu
                 </p>
-                <p className="text-xs text-ink-600 mt-0.5 leading-relaxed">
+                <p className="text-[14px] text-ink-800 mt-0.5 leading-relaxed">
                   Masuk ke akun KotaU untuk membuat postingan, menyukai, dan berkomentar.
                 </p>
               </div>
               <Link
                 to="/auth?redirect=/feed"
-                className="shrink-0 inline-flex items-center justify-center h-9 px-4.5 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold font-ui-round shadow-xs transition-colors self-start sm:self-auto"
+                className="shrink-0 inline-flex items-center justify-center h-10 px-5 rounded-[14px] bg-white hover:bg-primary-50 text-primary-600 hover:text-primary-700 text-[13px] font-extrabold font-display shadow-sm transition-colors self-start sm:self-auto"
               >
                 Masuk
               </Link>
@@ -127,7 +127,7 @@ export function FeedPage() {
                 aria-label="Filter kota"
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value)}
-                className="h-9 appearance-none rounded-full bg-surface-card border-2 border-ink-200 pl-3.5 pr-9 text-xs font-medium font-ui-round text-ink-700 shadow-xs outline-none transition-colors hover:border-ink-300 focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 cursor-pointer"
+                className="h-10 appearance-none rounded-[14px] bg-paper crest-hairline pl-4 pr-10 text-[13px] font-extrabold font-display text-ink-800 shadow-xs outline-none transition-all hover:bg-field focus:ring-2 focus:ring-primary-600 cursor-pointer"
               >
                 <option value="">Semua Kota</option>
                 {FEATURED_CITIES.map((city) => (
@@ -137,17 +137,17 @@ export function FeedPage() {
                 ))}
               </select>
               <ChevronDown
-                size={14}
-                strokeWidth={1.9}
+                size={15}
+                strokeWidth={2}
                 aria-hidden="true"
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-500"
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-500"
               />
             </div>
           </div>
 
           {/* Virtualized Infinite Stream */}
           {isLoading ? (
-            <div className="space-y-4">
+            <div className="space-y-6">
               <CardSkeleton />
               <CardSkeleton />
             </div>
@@ -191,7 +191,7 @@ export function FeedPage() {
                         left: 0,
                         width: '100%',
                         transform: `translateY(${virtualRow.start - virtualizer.options.scrollMargin}px)`,
-                        paddingBottom: '16px',
+                        paddingBottom: '24px',
                       }}
                     >
                       <FeedPostCard
@@ -207,7 +207,7 @@ export function FeedPage() {
               <div ref={sentinelRef} className="h-4" />
 
               {isFetchingNextPage && (
-                <div className="py-4 flex items-center justify-center gap-2 text-xs text-ink-500">
+                <div className="py-4 flex items-center justify-center gap-2 text-[13px] font-medium text-ink-500">
                   <Loader2 size={16} className="animate-spin text-primary-600" />
                   <span>Memuat cerita lainnya...</span>
                 </div>
@@ -217,21 +217,22 @@ export function FeedPage() {
         </div>
 
         {/* Right Sticky Rail (Desktop only) */}
-        <aside className="hidden lg:block w-[280px] shrink-0 sticky top-24 space-y-5">
-          <Card tone="cream" padding="md" className="space-y-3.5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-              <Compass size={16} strokeWidth={1.85} className="text-primary-600" />
+        <aside className="hidden lg:block w-[300px] shrink-0 sticky top-24 space-y-6">
+          <Card ribbon="sky" padding="md" className="rounded-[28px] space-y-4">
+            <div className="flex items-center gap-2.5 font-display text-base font-black text-ink-900">
+              <span className="w-2.5 h-2.5 rounded-full bg-crest-sky shrink-0" aria-hidden="true" />
+              <Compass size={17} strokeWidth={1.85} className="text-primary-600" />
               <span>Pelajari Kota</span>
             </div>
-            <p className="text-xs text-ink-500 leading-relaxed">
+            <p className="text-[14px] text-ink-600 leading-relaxed">
               Lihat titik wisata dan kuliner pilihan di kota-kota favorit traveler.
             </p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {FEATURED_CITIES.map((city) => (
                 <Link
                   key={city}
                   to={`/explore?city=${encodeURIComponent(city)}`}
-                  className="px-3 py-1 rounded-full bg-surface-card hover:bg-pastel-sky hover:text-pastel-sky-ink hover:border-pastel-sky border-2 border-ink-200 text-xs font-medium font-ui-round text-ink-700 transition-colors"
+                  className="px-3.5 py-1.5 rounded-[12px] bg-field hover:bg-pastel-sky hover:text-pastel-sky-ink text-[13px] font-bold font-display text-ink-800 transition-colors"
                 >
                   {city}
                 </Link>
@@ -239,18 +240,19 @@ export function FeedPage() {
             </div>
           </Card>
 
-          <Card tone="butter" padding="md" className="space-y-3.5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-              <BookOpen size={16} strokeWidth={1.85} className="text-pastel-butter-ink" />
+          <Card ribbon="butter" padding="md" className="rounded-[28px] space-y-4">
+            <div className="flex items-center gap-2.5 font-display text-base font-black text-ink-900">
+              <span className="w-2.5 h-2.5 rounded-full bg-crest-butter shrink-0" aria-hidden="true" />
+              <BookOpen size={17} strokeWidth={1.85} className="text-crest-gold" />
               <span>Panduan Lengkap</span>
             </div>
-            <p className="text-xs text-ink-600 leading-relaxed">
+            <p className="text-[14px] text-ink-600 leading-relaxed">
               Butuh inspirasi rute harian yang terstruktur? Baca panduan perjalanan yang
               ditulis komunitas.
             </p>
             <Link
               to="/guides"
-              className="inline-flex items-center justify-center w-full h-9 rounded-full bg-surface-card hover:bg-surface-cream text-pastel-butter-ink text-xs font-semibold font-ui-round shadow-xs transition-colors"
+              className="inline-flex items-center justify-center w-full h-10 rounded-[14px] bg-field hover:bg-crest-butter/35 text-ink-900 text-[13px] font-extrabold font-display transition-colors"
             >
               Baca Panduan Travel
             </Link>

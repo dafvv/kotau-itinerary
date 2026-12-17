@@ -14,6 +14,9 @@ export type BadgeVariant =
   | 'blush'
   | 'lavender'
   | 'peach'
+  | 'coral'
+  | 'slate'
+  | 'ink'
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant
@@ -21,7 +24,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const BADGE_VARIANTS: Record<BadgeVariant, string> = {
-  default: 'bg-surface-subtle text-ink-800',
+  default: 'bg-field text-ink-800',
   primary: 'bg-pastel-sky text-pastel-sky-ink',
   accent: 'bg-pastel-blush text-pastel-blush-ink',
   success: 'bg-pastel-sage text-pastel-sage-ink',
@@ -34,6 +37,9 @@ const BADGE_VARIANTS: Record<BadgeVariant, string> = {
   blush: 'bg-pastel-blush text-pastel-blush-ink',
   lavender: 'bg-pastel-lavender text-pastel-lavender-ink',
   peach: 'bg-pastel-peach text-pastel-peach-ink',
+  coral: 'bg-crest-coral text-ink-900',
+  slate: 'bg-crest-slate text-cream',
+  ink: 'bg-ink-900 text-cream',
 }
 
 export function Badge({
@@ -44,7 +50,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border-0 px-2.5 py-0.5 text-xs font-medium font-ui-round ${BADGE_VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1 text-[13px] font-extrabold font-display leading-tight tracking-[-0.01em] ${BADGE_VARIANTS[variant]} ${className}`}
       {...props}
     >
       {children}

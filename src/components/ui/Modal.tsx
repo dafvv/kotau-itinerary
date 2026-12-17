@@ -125,7 +125,7 @@ export function Modal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`relative w-full ${maxWidthClass} bg-surface-card rounded-t-[28px] sm:rounded-3xl border-2 border-ink-200 shadow-lg p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto outline-none`}
+        className={`relative w-full ${maxWidthClass} bg-paper rounded-t-[32px] sm:rounded-[32px] shadow-lg crest-hairline p-6 sm:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-8 max-h-[90dvh] overflow-y-auto outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -134,15 +134,18 @@ export function Modal({
         />
 
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 pb-4 mb-4 border-b-2 border-ink-200">
+          <div className="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-divider">
             <div>
               {title && (
-                <h2 id={titleId} className="font-display text-lg font-semibold text-ink-900">
+                <h2
+                  id={titleId}
+                  className="font-display text-2xl font-black text-ink-900 tracking-[-0.012em]"
+                >
                   {title}
                 </h2>
               )}
               {description && (
-                <p id={descriptionId} className="text-xs text-ink-500 mt-1">
+                <p id={descriptionId} className="text-[15px] text-ink-600 mt-1.5">
                   {description}
                 </p>
               )}
@@ -150,10 +153,10 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-surface-subtle transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20"
+              className="w-10 h-10 rounded-[14px] flex items-center justify-center bg-field hover:bg-surface-hover text-ink-700 hover:text-ink-900 transition-colors cursor-pointer shrink-0 focus-visible:outline-[3px] focus-visible:outline-primary-600 focus-visible:outline-offset-[3px]"
               aria-label="Tutup"
             >
-              <X size={18} strokeWidth={1.75} />
+              <X size={18} strokeWidth={2} />
             </button>
           </div>
         )}
@@ -162,10 +165,10 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-surface-subtle transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-500/20"
+            className="absolute top-5 right-5 w-10 h-10 rounded-[14px] flex items-center justify-center bg-field hover:bg-surface-hover text-ink-700 hover:text-ink-900 transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-primary-600 focus-visible:outline-offset-[3px]"
             aria-label="Tutup"
           >
-            <X size={18} strokeWidth={1.75} />
+            <X size={18} strokeWidth={2} />
           </button>
         )}
 

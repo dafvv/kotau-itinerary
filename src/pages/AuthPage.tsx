@@ -4,7 +4,7 @@ import { ArrowLeft, Loader2 } from 'lucide-react'
 import { LoginForm } from '@/features/auth/LoginForm'
 import { RegisterForm } from '@/features/auth/RegisterForm'
 import { useAuth } from '@/features/auth/useAuth'
-import { BrandLogo } from '@/components/layout/BrandLogo'
+import { BrandLogo, KotaUCrestMark } from '@/components/layout/BrandLogo'
 import { Tabs, type TabOption } from '@/components/ui'
 
 type AuthTab = 'login' | 'register'
@@ -35,7 +35,7 @@ export function AuthPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface flex items-center justify-center">
+      <div className="min-h-screen bg-cream flex items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-primary-600" aria-label="Memuat..." />
       </div>
     )
@@ -46,9 +46,9 @@ export function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col justify-between font-sans text-ink-900">
+    <div className="min-h-screen bg-cream flex flex-col justify-between font-sans text-ink-900">
       {/* Minimal Sticky Header */}
-      <header className="sticky top-0 z-sticky w-full bg-surface/90 backdrop-blur-md border-b-2 border-ink-200 h-16">
+      <header className="sticky top-0 z-sticky w-full bg-cream/95 backdrop-blur-md h-20">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <Link to="/" className="group inline-flex items-center">
             <BrandLogo size="md" />
@@ -56,38 +56,30 @@ export function AuthPage() {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-subtle hover:bg-surface-hover text-xs sm:text-sm font-medium font-ui-round text-ink-800 hover:text-ink-900 transition-colors"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-[14px] bg-paper crest-hairline hover:bg-field text-sm font-extrabold font-display text-ink-800 hover:text-ink-900 transition-colors"
           >
-            <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
+            <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
             <span>Kembali ke Beranda</span>
           </Link>
         </div>
       </header>
 
-      {/* Main Centered Auth Card with Soft Pastel Halo Backdrop */}
-      <main className="relative flex-1 flex items-center justify-center overflow-hidden py-12 px-4 sm:px-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-[75%] w-[360px] h-[360px] rounded-full bg-pastel-sky blur-3xl opacity-80"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-1/2 translate-x-[-10%] w-[340px] h-[340px] rounded-full bg-pastel-butter blur-3xl opacity-80"
-        />
-
+      {/* Main Centered Auth Card */}
+      <main className="relative flex-1 flex items-center justify-center py-12 px-4 sm:px-6">
         <div className="relative w-full max-w-md">
-          <div className="text-center mb-6">
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink-900">
+          <div className="text-center mb-8">
+            <KotaUCrestMark className="w-16 h-16 mx-auto mb-5" />
+            <h1 className="font-display font-extrabold text-4xl sm:text-5xl leading-[0.95] tracking-[-0.015em] text-ink-900">
               {tab === 'login' ? 'Selamat datang kembali' : 'Mulai perjalananmu'}
             </h1>
-            <p className="text-sm text-ink-500 mt-2">
+            <p className="text-base text-ink-600 mt-3 leading-relaxed">
               {tab === 'login'
                 ? 'Masuk ke akun KotaU untuk menyusun rute dan menjelajah kota.'
                 : 'Daftar gratis untuk menyimpan destinasi, membuat itinerary, dan berbagi cerita.'}
             </p>
           </div>
 
-          <div className="rounded-[32px] bg-surface-card border-2 border-ink-200 shadow-md p-6 sm:p-8">
+          <div className="rounded-[32px] bg-paper crest-hairline shadow-md p-7 sm:p-10">
             <Tabs
               tabs={AUTH_TABS}
               value={tab}
@@ -95,7 +87,7 @@ export function AuthPage() {
               variant="segmented"
               fullWidth
               ariaLabel="Pilih metode autentikasi"
-              className="mb-6"
+              className="mb-7"
             />
 
             {tab === 'login' ? (
@@ -108,7 +100,7 @@ export function AuthPage() {
       </main>
 
       {/* Minimal Footer */}
-      <footer className="w-full py-5 text-center text-xs text-ink-500 border-t-2 border-ink-200 bg-surface-cream">
+      <footer className="w-full py-6 text-center text-[13px] text-ink-500 border-t border-hairline bg-cream">
         © 2026 KotaU — Perencana Perjalanan & Eksplorasi Kota Indonesia
       </footer>
     </div>

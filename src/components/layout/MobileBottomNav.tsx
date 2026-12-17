@@ -20,7 +20,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Navigasi Mobile"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-card border-t-2 border-ink-200 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/96 backdrop-blur-md shadow-[0_-8px_28px_rgba(23,34,56,0.08),inset_0_1px_0_var(--color-hairline)] pb-[env(safe-area-inset-bottom)]"
     >
       <div className="h-16 grid grid-cols-5 px-1.5">
         {items.map((item) => {
@@ -34,21 +34,21 @@ export function MobileBottomNav() {
               {({ isActive }) => (
                 <>
                   <span
-                    className={`px-3 py-1 rounded-full transition-colors ${
+                    className={`px-3 py-1.5 rounded-[12px] transition-colors ${
                       isActive
-                        ? 'bg-pastel-sky text-pastel-sky-ink'
+                        ? 'bg-crest-sky/30 text-ink-900'
                         : 'bg-transparent text-ink-500'
                     }`}
                   >
                     <Icon
                       size={18}
-                      strokeWidth={isActive ? 2 : 1.75}
+                      strokeWidth={isActive ? 2.25 : 1.75}
                       aria-hidden="true"
                     />
                   </span>
                   <span
-                    className={`text-[11px] font-ui-round leading-tight transition-colors ${
-                      isActive ? 'text-ink-900 font-semibold' : 'text-ink-500 font-medium'
+                    className={`text-xs font-display round-display font-extrabold leading-tight transition-colors ${
+                      isActive ? 'text-ink-900' : 'text-ink-500'
                     }`}
                   >
                     {item.label}

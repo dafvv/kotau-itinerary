@@ -22,7 +22,11 @@ const NAV_TABS = [
   { to: '/guides', label: 'Panduan', icon: BookOpen },
 ] as const
 
-export function TopNavbar() {
+interface TopNavbarProps {
+  compact?: boolean
+}
+
+export function TopNavbar({ compact = false }: TopNavbarProps) {
   const { isAuthenticated, profile, user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -60,16 +64,20 @@ export function TopNavbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 h-16 bg-surface border-b-2 border-ink-200 shrink-0">
-      <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-4">
+    <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-sm shrink-0">
+      <div
+        className={`max-w-[1280px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-4 sm:gap-6 ${
+          compact ? 'h-16' : 'h-[68px] sm:h-[84px]'
+        }`}
+      >
         {/* Left: Brand Emblem */}
         <Link to="/" className="group inline-flex items-center shrink-0">
           <BrandLogo size="md" />
         </Link>
 
-        {/* Center: 4 Primary Tabs (Desktop) */}
+        {/* Center/Right: 4 Primary Tabs (Desktop) — borderless, no pill tray */}
         <nav
-          className="hidden md:flex items-center bg-surface-subtle rounded-full p-1 gap-0.5"
+          className="hidden md:flex items-center gap-6 lg:gap-7"
           aria-label="Navigasi Utama"
         >
           {NAV_TABS.map((tab) => (
@@ -77,10 +85,10 @@ export function TopNavbar() {
               key={tab.to}
               to={tab.to}
               className={({ isActive }) =>
-                `font-ui-round rounded-full px-4 py-1.5 text-sm transition-all ${
+                `text-[16px] font-semibold transition-colors ${
                   isActive
-                    ? 'bg-surface-card text-ink-900 shadow-xs font-semibold'
-                    : 'text-ink-600 hover:text-ink-900 hover:bg-surface-card font-medium'
+                    ? 'text-primary-600'
+                    : 'text-ink-900 hover:text-primary-600'
                 }`
               }
             >
@@ -90,12 +98,12 @@ export function TopNavbar() {
         </nav>
 
         {/* Right: Primary CTA + User Menu / Masuk */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <Link
             to={isAuthenticated ? '/trips' : '/auth?redirect=/trips'}
-            className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors font-ui-round"
+            className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-4 sm:px-[22px] rounded-[14px] sm:rounded-[16px] bg-primary-600 hover:bg-primary-700 active:translate-y-[1px] text-white text-[15px] sm:text-[16px] font-display round-display font-extrabold leading-none transition-all"
           >
-            <Plus size={15} strokeWidth={2.25} aria-hidden="true" />
+            <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
             <span className="sm:hidden">Buat</span>
             <span className="hidden sm:inline">Buat Itinerary</span>
           </Link>
@@ -105,7 +113,7 @@ export function TopNavbar() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-pastel-sky text-pastel-sky-ink flex items-center justify-center text-sm font-semibold overflow-hidden transition-colors cursor-pointer"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-crest-sky text-ink-900 font-display round-display font-black text-base flex items-center justify-center overflow-hidden ring-2 ring-paper shadow-xs hover:ring-primary-600 transition-all cursor-pointer"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label="Menu akun"
@@ -125,10 +133,10 @@ export function TopNavbar() {
                 <div
                   role="menu"
                   aria-label="Menu akun pengguna"
-                  className="absolute right-0 mt-2.5 w-64 rounded-3xl bg-surface-card border-2 border-ink-200 shadow-float overflow-hidden z-50 animate-fade-in"
+                  className="absolute right-0 mt-2.5 w-64 rounded-[26px] bg-paper crest-hairline shadow-lg overflow-hidden z-50 animate-fade-in"
                 >
-                  <div className="px-4 py-3.5 bg-pastel-sky border-b-2 border-ink-200">
-                    <p className="text-sm font-semibold text-ink-900 truncate">
+                  <div className="px-4 py-3.5 bg-field">
+                    <p className="text-sm font-display round-display font-bold text-ink-900 truncate">
                       {displayName}
                     </p>
                     {username && (
@@ -136,13 +144,13 @@ export function TopNavbar() {
                     )}
                   </div>
 
-                  <div className="p-2 space-y-1 text-sm">
+                  <div className="p-2 space-y-1">
                     {username && (
                       <Link
                         to={`/profile/${username}`}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-2xl text-ink-700 hover:bg-surface-subtle hover:text-ink-900 transition-colors"
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-[15px] font-semibold text-ink-700 hover:bg-field hover:text-ink-900 transition-colors"
                       >
                         <User size={16} strokeWidth={1.75} aria-hidden="true" />
                         <span>Profil Saya</span>
@@ -153,7 +161,7 @@ export function TopNavbar() {
                       to="/account"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-2xl text-ink-700 hover:bg-surface-subtle hover:text-ink-900 transition-colors"
+                      className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-[15px] font-semibold text-ink-700 hover:bg-field hover:text-ink-900 transition-colors"
                     >
                       <Settings size={16} strokeWidth={1.75} aria-hidden="true" />
                       <span>Pengaturan Akun</span>
@@ -164,7 +172,7 @@ export function TopNavbar() {
                         to="/dashboard-lc"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-pastel-sage hover:bg-pastel-sage-border text-pastel-sage-ink transition-colors font-medium"
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-[15px] font-semibold bg-pastel-sage hover:bg-pastel-sage-border text-pastel-sage-ink transition-colors"
                       >
                         <Store size={16} strokeWidth={1.75} aria-hidden="true" />
                         <span>Dashboard Mitra</span>
@@ -176,20 +184,20 @@ export function TopNavbar() {
                         to="/dashboard-lg"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-pastel-lavender hover:bg-pastel-lavender-border text-pastel-lavender-ink transition-colors font-medium"
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-[15px] font-semibold bg-pastel-lavender hover:bg-pastel-lavender-border text-pastel-lavender-ink transition-colors"
                       >
                         <Building2 size={16} strokeWidth={1.75} aria-hidden="true" />
                         <span>Dashboard Pemda</span>
                       </Link>
                     )}
 
-                    <div className="my-1 border-t-2 border-ink-200" role="separator" />
+                    <div className="my-1 border-t border-divider" role="separator" />
 
                     <button
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-error hover:bg-pastel-blush hover:text-pastel-blush-ink transition-colors cursor-pointer text-left font-medium"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-[15px] font-semibold text-error hover:bg-pastel-blush hover:text-pastel-blush-ink transition-colors cursor-pointer text-left"
                     >
                       <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
                       <span>Keluar</span>
@@ -201,7 +209,7 @@ export function TopNavbar() {
           ) : (
             <Link
               to="/auth"
-              className="inline-flex items-center justify-center h-9 sm:h-10 px-4 rounded-full bg-surface-card hover:bg-surface-subtle text-ink-900 border-2 border-ink-200 hover:border-ink-300 text-xs sm:text-sm font-semibold font-ui-round shadow-xs transition-colors"
+              className="inline-flex items-center justify-center h-10 sm:h-11 px-4 rounded-[14px] sm:rounded-[16px] bg-field hover:bg-surface-hover text-ink-900 text-[15px] font-display round-display font-extrabold transition-colors"
             >
               Masuk
             </Link>

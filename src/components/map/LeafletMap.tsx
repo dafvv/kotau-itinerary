@@ -73,7 +73,7 @@ export function LeafletMap({
         <button
           type="button"
           onClick={() => setBasemap((prev) => (prev === 'osm' ? 'topo' : 'osm'))}
-          className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-full bg-surface-card border-2 border-ink-200 hover:border-ink-300 shadow-sm text-xs font-ui-round font-semibold text-ink-800 hover:bg-surface-subtle transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[14px] bg-paper crest-hairline hover:bg-field shadow-sm text-xs font-display font-bold text-ink-800 transition-colors cursor-pointer"
           title="Ganti gaya peta"
         >
           <Layers size={14} strokeWidth={1.9} className="text-primary-600" />

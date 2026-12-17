@@ -5,10 +5,10 @@ import { ToastContext, type ToastApi, type ToastItem, type ToastVariant } from '
 const TOAST_DURATION_MS = 4000
 
 const VARIANT_STYLES: Record<ToastVariant, string> = {
-  success: 'bg-pastel-sage text-pastel-sage-ink',
-  error: 'bg-pastel-blush text-pastel-blush-ink',
-  warning: 'bg-pastel-butter text-pastel-butter-ink',
-  info: 'bg-pastel-sky text-pastel-sky-ink',
+  success: 'bg-crest-sage text-ink-900',
+  error: 'bg-crest-coral text-ink-900',
+  warning: 'bg-crest-butter text-ink-900',
+  info: 'bg-ink-900 text-cream',
 }
 
 const VARIANT_ICONS: Record<ToastVariant, typeof Info> = {
@@ -77,17 +77,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border-0 px-4 py-3 text-sm font-medium font-ui-round shadow-float animate-fade-in ${VARIANT_STYLES[item.variant]}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-[18px] px-5 py-3.5 text-[15px] font-bold font-display shadow-lg animate-fade-in ${VARIANT_STYLES[item.variant]}`}
             >
-              <Icon size={18} strokeWidth={1.9} className="shrink-0 mt-0.5" aria-hidden="true" />
+              <Icon size={18} strokeWidth={2} className="shrink-0 mt-0.5" aria-hidden="true" />
               <p className="flex-1 leading-snug">{item.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="shrink-0 w-6 h-6 -mr-1 -mt-0.5 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-ink-900/5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30"
+                className={`shrink-0 w-7 h-7 -mr-1 -mt-0.5 rounded-[10px] flex items-center justify-center opacity-75 hover:opacity-100 transition-all cursor-pointer focus-visible:outline-[3px] focus-visible:outline-primary-600 focus-visible:outline-offset-[2px] ${
+                  item.variant === 'info' ? 'hover:bg-white/15' : 'hover:bg-ink-900/10'
+                }`}
                 aria-label="Tutup notifikasi"
               >
-                <X size={15} strokeWidth={1.9} />
+                <X size={15} strokeWidth={2} />
               </button>
             </div>
           )
