@@ -294,13 +294,13 @@ export function ExportModal({
     >
       <div className="space-y-3">
         {/* Google Maps Pastel Card */}
-        <div className="p-4 rounded-3xl bg-pastel-sky flex items-center justify-between gap-3">
+        <div className="p-4 rounded-[22px] bg-pastel-sky flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-surface-card text-pastel-sky-ink flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-[14px] bg-paper text-pastel-sky-ink flex items-center justify-center shrink-0 shadow-xs">
               <Map size={18} strokeWidth={1.85} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-display text-sm font-semibold text-ink-900">
+              <h3 className="font-display text-base font-extrabold text-ink-900">
                 Google Maps
               </h3>
               <p className="text-xs text-ink-600 mt-0.5">
@@ -321,13 +321,13 @@ export function ExportModal({
         </div>
 
         {/* PNG Image Pastel Card */}
-        <div className="p-4 rounded-3xl bg-pastel-lavender flex items-center justify-between gap-3">
+        <div className="p-4 rounded-[22px] bg-pastel-lavender flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-surface-card text-pastel-lavender-ink flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-[14px] bg-paper text-pastel-lavender-ink flex items-center justify-center shrink-0 shadow-xs">
               <ImageIcon size={18} strokeWidth={1.85} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-display text-sm font-semibold text-ink-900">
+              <h3 className="font-display text-base font-extrabold text-ink-900">
                 Gambar Ringkasan (PNG)
               </h3>
               <p className="text-xs text-ink-600 mt-0.5">
@@ -350,7 +350,7 @@ export function ExportModal({
 
         {/* PDF Pastel Card */}
         <div
-          className={`p-4 rounded-3xl flex items-center justify-between gap-3 transition-colors ${
+          className={`p-4 rounded-[22px] flex items-center justify-between gap-3 transition-colors ${
             exportSuccess
               ? 'bg-pastel-sage'
               : 'bg-pastel-butter'
@@ -358,10 +358,10 @@ export function ExportModal({
         >
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${
+              className={`w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 shadow-xs ${
                 exportSuccess
                   ? 'bg-success text-white'
-                  : 'bg-surface-card text-pastel-butter-ink'
+                  : 'bg-paper text-pastel-butter-ink'
               }`}
             >
               {exportSuccess ? (
@@ -371,7 +371,7 @@ export function ExportModal({
               )}
             </div>
             <div className="min-w-0">
-              <h3 className="font-display text-sm font-semibold text-ink-900">
+              <h3 className="font-display text-base font-extrabold text-ink-900">
                 {exportSuccess ? 'PDF Berhasil Diunduh' : 'Dokumen PDF'}
               </h3>
               <p className="text-xs text-ink-600 mt-0.5">

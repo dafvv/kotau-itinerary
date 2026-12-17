@@ -156,7 +156,7 @@ export function POISearchSidebar({
                 <div
                   key={poi.id}
                   onClick={() => onSelectPOI(poi)}
-                  className="bg-surface-cream border-2 border-ink-200 hover:border-ink-300 hover:bg-surface-card rounded-2xl p-2.5 transition-colors flex items-center gap-3 cursor-pointer group"
+                  className="bg-paper crest-hairline hover:shadow-sm rounded-[20px] p-3.5 transition-all flex items-center gap-3.5 cursor-pointer group"
                 >
                   {poi.cover_image_url ? (
                     <img
@@ -164,27 +164,27 @@ export function POISearchSidebar({
                       alt={poi.name}
                       referrerPolicy="no-referrer"
                       onError={handleImageError}
-                      className="w-14 h-14 object-cover rounded-xl shrink-0"
+                      className="w-14 h-14 object-cover rounded-[14px] shrink-0"
                     />
                   ) : (
-                    <div className="w-14 h-14 bg-surface-subtle rounded-xl flex items-center justify-center shrink-0 text-ink-400">
+                    <div className="w-14 h-14 bg-field rounded-[14px] flex items-center justify-center shrink-0 text-ink-400">
                       <ImageIcon size={20} strokeWidth={1.75} />
                     </div>
                   )}
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <Badge variant="default" className="text-[11px]">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Badge variant="default" className="text-xs">
                         {POI_CATEGORY_LABELS[poi.category]}
                       </Badge>
                       {poi.rating !== null && (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-700 tabular-nums">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-ink-700 tabular-nums">
                           <Star size={12} className="text-warning fill-warning" />
                           {poi.rating.toFixed(1)}
                         </span>
                       )}
                     </div>
-                    <h4 className="font-display text-sm font-semibold text-ink-900 truncate group-hover:text-primary-700">
+                    <h4 className="font-display text-base font-extrabold text-ink-900 truncate group-hover:text-primary-700">
                       {poi.name}
                     </h4>
                     {poi.city && (
@@ -198,7 +198,7 @@ export function POISearchSidebar({
                       e.stopPropagation()
                       onSelectPOI(poi)
                     }}
-                    className="w-8 h-8 rounded-full bg-pastel-sky hover:bg-primary-600 text-pastel-sky-ink hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-[12px] bg-pastel-sky hover:bg-primary-600 text-pastel-sky-ink hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                     aria-label={`Tambahkan ${poi.name}`}
                   >
                     <Plus size={16} strokeWidth={2.2} />
@@ -207,7 +207,7 @@ export function POISearchSidebar({
               ))}
 
               {(dedupedPhoton.length > 0 || isPhotonSearching) && (
-                <div className="pt-2.5 border-t-2 border-ink-200 space-y-2">
+                <div className="pt-3 border-t border-divider space-y-2.5">
                   <div className="flex items-center justify-between text-xs font-medium text-ink-500">
                     <span className="inline-flex items-center gap-1.5">
                       <Globe size={13} className="text-primary-600" aria-hidden="true" />
@@ -223,17 +223,17 @@ export function POISearchSidebar({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleSelectPhoton(candidate)}
-                        className="w-full text-left bg-surface-cream border-2 border-ink-200 hover:border-ink-300 hover:bg-surface-card rounded-2xl p-2.5 transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60"
+                        className="w-full text-left bg-paper crest-hairline hover:shadow-sm rounded-[20px] p-3.5 transition-all flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60"
                       >
                         <div className="min-w-0">
-                          <h4 className="font-display text-sm font-semibold text-ink-900 truncate">
+                          <h4 className="font-display text-base font-extrabold text-ink-900 truncate">
                             {candidate.name}
                           </h4>
                           <p className="text-xs text-ink-500 truncate">
                             {candidate.address || candidate.city}
                           </p>
                         </div>
-                        <span className="w-8 h-8 rounded-full bg-pastel-sky text-pastel-sky-ink flex items-center justify-center shrink-0">
+                        <span className="w-9 h-9 rounded-[12px] bg-pastel-sky text-pastel-sky-ink flex items-center justify-center shrink-0">
                           {isBusy ? (
                             <Loader2 size={14} className="animate-spin" />
                           ) : (

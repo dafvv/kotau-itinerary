@@ -36,7 +36,7 @@ export function POIPopup({ poi, onSelectDetail }: POIPopupProps) {
       <div className="p-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-ui-round font-semibold text-white shadow-xs"
+            className="inline-flex items-center gap-1 rounded-[10px] px-2.5 py-0.5 text-xs font-display font-extrabold text-white shadow-xs"
             style={{ backgroundColor: categoryColor }}
           >
             {categoryLabel}
@@ -51,7 +51,7 @@ export function POIPopup({ poi, onSelectDetail }: POIPopupProps) {
         </div>
 
         <div>
-          <h3 className="font-display font-bold text-sm text-ink-900 leading-snug line-clamp-2">
+          <h3 className="font-display font-black text-base text-ink-900 leading-snug line-clamp-2">
             {poi.name}
           </h3>
           {poi.city && (
@@ -63,7 +63,7 @@ export function POIPopup({ poi, onSelectDetail }: POIPopupProps) {
         </div>
 
         {poi.category === 'destination' && (
-          <p className="text-xs text-ink-500 pt-2 border-t-2 border-ink-200 flex items-center justify-between">
+          <p className="text-xs text-ink-500 pt-2 border-t border-divider flex items-center justify-between">
             <span>Tiket masuk</span>
             <span className="font-semibold tabular-nums text-primary-700">
               {poi.entrance_fee && poi.entrance_fee > 0
@@ -77,7 +77,7 @@ export function POIPopup({ poi, onSelectDetail }: POIPopupProps) {
           <button
             type="button"
             onClick={() => onSelectDetail(poi)}
-            className="w-full h-8.5 rounded-full bg-pastel-sky hover:bg-primary-200 text-pastel-sky-ink text-xs font-ui-round font-semibold transition-colors cursor-pointer"
+            className="w-full h-9 rounded-[12px] bg-pastel-sky hover:bg-primary-200 text-pastel-sky-ink text-xs font-display font-extrabold transition-colors cursor-pointer"
           >
             Lihat Detail
           </button>

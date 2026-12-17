@@ -197,11 +197,11 @@ export function ItineraryDaysSubPanel({
     itinerary.days?.reduce((acc, d) => acc + (d.items?.length ?? 0), 0) ?? 0
 
   return (
-    <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4 bg-surface">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-cream">
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-semibold text-ink-900">Rute Harian</h2>
+          <h2 className="font-display text-lg font-black text-ink-900">Rute Harian</h2>
           <p className="text-xs text-ink-500 mt-0.5 tabular-nums">
             {itinerary.days?.length || 0} Hari • {totalStops} Destinasi
           </p>
@@ -235,28 +235,28 @@ export function ItineraryDaysSubPanel({
             return (
               <div
                 key={day.id}
-                className="bg-surface-card border-2 border-ink-200 rounded-3xl shadow-xs overflow-hidden"
+                className="bg-paper crest-hairline rounded-[22px] shadow-xs overflow-hidden"
               >
                 {/* Day Header Strip */}
                 <div
-                  className={`px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 transition-colors ${theme.header}`}
+                  className={`px-4 py-3.5 flex items-center justify-between gap-2 transition-colors ${theme.header}`}
                 >
                   <button
                     type="button"
                     onClick={() => toggleExpand(day.id)}
                     aria-expanded={isExpanded}
-                    className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 rounded-xl"
+                    className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 rounded-[12px]"
                   >
                     <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-ui-round font-semibold shrink-0 tabular-nums ${theme.badge}`}
+                      className={`inline-flex items-center rounded-[12px] px-3 py-1 text-xs font-display font-extrabold shrink-0 tabular-nums ${theme.badge}`}
                     >
                       Hari {day.day_number}
                     </span>
                     <div className="min-w-0">
-                      <span className="font-display text-sm font-semibold text-ink-900 truncate block">
+                      <span className="font-display text-base font-extrabold text-ink-900 truncate block">
                         {day.title || `Rencana Hari ${day.day_number}`}
                       </span>
-                      <span className={`text-[11px] font-medium tabular-nums ${theme.count}`}>
+                      <span className={`text-xs font-semibold tabular-nums ${theme.count}`}>
                         {day.items.length} Tempat
                       </span>
                     </div>
@@ -267,7 +267,7 @@ export function ItineraryDaysSubPanel({
                       <button
                         type="button"
                         onClick={() => onOpenAddPOIModal(day.id)}
-                        className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-surface-card hover:bg-surface-cream text-ink-900 text-xs font-ui-round font-semibold shadow-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 h-9 px-3 rounded-[12px] bg-paper hover:bg-field text-ink-900 text-xs font-display font-bold shadow-xs transition-colors cursor-pointer"
                         aria-label={`Tambah tempat ke Hari ${day.day_number}`}
                       >
                         <Plus size={13} strokeWidth={2.2} aria-hidden="true" />
@@ -284,7 +284,7 @@ export function ItineraryDaysSubPanel({
                           ? `Lipat Hari ${day.day_number}`
                           : `Buka Hari ${day.day_number}`
                       }
-                      className="w-8 h-8 rounded-full bg-surface-card hover:bg-surface-cream text-ink-700 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                      className="w-9 h-9 rounded-[12px] bg-paper hover:bg-field text-ink-700 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                     >
                       {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </button>
@@ -294,7 +294,7 @@ export function ItineraryDaysSubPanel({
                 {isExpanded && (
                   <DroppableDayContainer dayId={day.id} disabled={isReadOnly}>
                     {day.items.length === 0 ? (
-                      <div className="p-6 text-center rounded-2xl border-2 border-dashed border-ink-200 bg-surface-cream">
+                      <div className="p-6 text-center rounded-[18px] border border-dashed border-border-strong bg-field">
                         <p className="text-xs text-ink-500 mb-3">
                           Belum ada destinasi di hari ini. Seret tempat ke sini atau tambahkan baru.
                         </p>
@@ -329,7 +329,7 @@ export function ItineraryDaysSubPanel({
                               {(listeners, attributes) => (
                                 <div className="relative">
                                   {/* Stop Card */}
-                                  <div className="bg-surface-card border-2 border-ink-200 rounded-2xl p-3 flex gap-2.5 sm:gap-3 shadow-xs hover:border-ink-300 transition-colors">
+                                  <div className="bg-paper crest-hairline rounded-[18px] p-4 flex gap-3 shadow-xs hover:shadow-sm transition-all">
                                     {/* Drag handle & Move buttons */}
                                     {!isReadOnly && (
                                       <div className="flex flex-col items-center justify-between shrink-0 py-0.5 text-ink-400">
@@ -378,7 +378,7 @@ export function ItineraryDaysSubPanel({
 
                                     {/* Main Details */}
                                     <div className="min-w-0 flex-1 space-y-1">
-                                      <h4 className="font-display text-sm font-semibold text-ink-900 truncate">
+                                      <h4 className="font-display text-lg sm:text-[19px] font-black text-ink-900 truncate">
                                         {item.title}
                                       </h4>
                                       <p className="text-xs text-ink-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
@@ -419,9 +419,9 @@ export function ItineraryDaysSubPanel({
                                       )}
 
                                       {isEditingItem && !isReadOnly && onUpdateItemDetails && (
-                                        <div className="mt-2 pt-2.5 border-t-2 border-ink-200 grid grid-cols-2 gap-2.5">
+                                        <div className="mt-2.5 pt-3 border-t border-divider grid grid-cols-2 gap-2.5">
                                           <div>
-                                            <label className="text-[11px] font-medium font-ui-round text-ink-600 block mb-1">
+                                            <label className="text-xs font-display font-bold text-ink-600 block mb-1">
                                               Jam Mulai
                                             </label>
                                             <input
@@ -432,11 +432,11 @@ export function ItineraryDaysSubPanel({
                                                   start_time: e.target.value,
                                                 })
                                               }
-                                              className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-2.5 text-xs text-ink-900 tabular-nums focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
+                                              className="w-full h-9.5 rounded-[12px] bg-field crest-hairline px-3 text-xs text-ink-900 tabular-nums focus:bg-paper focus:outline-none focus:ring-2 focus:ring-primary-600"
                                             />
                                           </div>
                                           <div>
-                                            <label className="text-[11px] font-medium font-ui-round text-ink-600 block mb-1">
+                                            <label className="text-xs font-display font-bold text-ink-600 block mb-1">
                                               Durasi (menit)
                                             </label>
                                             <input
@@ -452,11 +452,11 @@ export function ItineraryDaysSubPanel({
                                                   ),
                                                 })
                                               }
-                                              className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-2.5 text-xs text-ink-900 tabular-nums focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
+                                              className="w-full h-9.5 rounded-[12px] bg-field crest-hairline px-3 text-xs text-ink-900 tabular-nums focus:bg-paper focus:outline-none focus:ring-2 focus:ring-primary-600"
                                             />
                                           </div>
                                           <div className="col-span-2">
-                                            <label className="text-[11px] font-medium font-ui-round text-ink-600 block mb-1">
+                                            <label className="text-xs font-display font-bold text-ink-600 block mb-1">
                                               Catatan
                                             </label>
                                             <input
@@ -468,7 +468,7 @@ export function ItineraryDaysSubPanel({
                                                 })
                                               }
                                               placeholder="Catatan singkat kunjungan..."
-                                              className="w-full h-9 rounded-xl bg-surface-subtle border-2 border-ink-200 px-2.5 text-xs text-ink-900 placeholder:text-ink-400 focus:bg-surface-card focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12"
+                                              className="w-full h-9.5 rounded-[12px] bg-field crest-hairline px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:bg-paper focus:outline-none focus:ring-2 focus:ring-primary-600"
                                             />
                                           </div>
                                         </div>
@@ -477,7 +477,7 @@ export function ItineraryDaysSubPanel({
 
                                     {/* Thumbnail & Delete */}
                                     <div className="flex flex-col items-end justify-between shrink-0 gap-2">
-                                      <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-surface-subtle border-2 border-ink-200 overflow-hidden">
+                                      <div className="w-14 h-14 rounded-[14px] bg-field crest-hairline overflow-hidden">
                                         {coverUrl ? (
                                           <img
                                             src={coverUrl}
@@ -497,7 +497,7 @@ export function ItineraryDaysSubPanel({
                                         <button
                                           type="button"
                                           onClick={() => onRemoveItem(day.id, item.id)}
-                                          className="w-7 h-7 rounded-full flex items-center justify-center text-ink-400 hover:text-error hover:bg-pastel-blush cursor-pointer transition-colors"
+                                          className="w-8 h-8 rounded-[10px] flex items-center justify-center text-ink-400 hover:text-error hover:bg-pastel-blush cursor-pointer transition-colors"
                                           title={`Hapus ${item.title}`}
                                           aria-label={`Hapus ${item.title}`}
                                         >
@@ -550,7 +550,7 @@ export function ItineraryDaysSubPanel({
           <button
             type="button"
             onClick={onAddDay}
-            className="w-full rounded-3xl border-2 border-dashed border-ink-200 hover:border-primary-600 bg-surface-cream hover:bg-pastel-sky text-ink-700 hover:text-pastel-sky-ink py-3.5 px-4 flex items-center justify-center gap-2 text-xs sm:text-sm font-ui-round font-semibold transition-colors cursor-pointer"
+            className="w-full rounded-[22px] border border-dashed border-border-strong hover:border-primary-600 bg-field hover:bg-pastel-sky text-ink-700 hover:text-pastel-sky-ink py-4 px-4 flex items-center justify-center gap-2 text-sm font-display font-extrabold transition-colors cursor-pointer"
           >
             <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
             <span>Tambah Hari</span>
@@ -559,7 +559,7 @@ export function ItineraryDaysSubPanel({
 
         <DragOverlay>
           {activeDragItem ? (
-            <div className="bg-surface-card border-2 border-primary-600 rounded-2xl p-3 shadow-lg flex items-center gap-3 w-72 opacity-95">
+            <div className="bg-paper ring-2 ring-primary-600 rounded-[18px] p-3.5 shadow-lg flex items-center gap-3 w-72 opacity-95">
               <GripVertical size={15} className="text-primary-600 shrink-0" />
               <div className="min-w-0">
                 <p className="font-display text-sm font-semibold text-ink-900 truncate">

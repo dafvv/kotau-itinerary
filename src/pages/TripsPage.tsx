@@ -44,6 +44,12 @@ const VISIBILITY_LABELS: Record<
   collaborative: { label: 'Kolaboratif', variant: 'sage' },
 }
 
+const VISIBILITY_RIBBONS: Record<ItineraryVisibility, 'sage' | 'sky' | 'butter'> = {
+  collaborative: 'sage',
+  view_only: 'sky',
+  private: 'butter',
+}
+
 const VISIBILITY_OPTIONS: Array<{
   value: ItineraryVisibility
   title: string
@@ -56,23 +62,21 @@ const VISIBILITY_OPTIONS: Array<{
     title: 'Privat',
     description: 'Hanya kamu yang bisa melihat dan mengubah.',
     icon: Lock,
-    activeClass: 'bg-surface-subtle border-ink-400 text-ink-900 ring-2 ring-ink-900/10',
+    activeClass: 'bg-ink-900 text-cream',
   },
   {
     value: 'view_only',
     title: 'Publik',
     description: 'Siapa saja dengan tautan dapat melihat.',
     icon: Eye,
-    activeClass:
-      'bg-pastel-sky border-primary-600 text-pastel-sky-ink ring-2 ring-primary-500/15',
+    activeClass: 'bg-crest-sky text-ink-900',
   },
   {
     value: 'collaborative',
     title: 'Kolaboratif',
     description: 'Teman seperjalanan bisa ikut mengedit rute.',
     icon: Users,
-    activeClass:
-      'bg-pastel-sage border-success text-pastel-sage-ink ring-2 ring-success/15',
+    activeClass: 'bg-crest-sage text-ink-900',
   },
 ]
 
@@ -192,25 +196,24 @@ export function TripsPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-ink-200">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+      {/* Crest Dark Slate Hero Band */}
+      <div className="crest-sheet-slate rounded-[32px] sm:rounded-[40px] px-6 sm:px-10 py-10 sm:py-14 flex flex-col sm:flex-row sm:items-end justify-between gap-6 shadow-md">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink-900">
+          <h1 className="font-display text-[clamp(38px,5vw,64px)] leading-[0.95] font-extrabold tracking-tight text-cream">
             Rencana Perjalanan Saya
           </h1>
-          <p className="text-sm sm:text-base text-ink-500 mt-1.5">
+          <p className="text-crest-on-dark text-lg mt-3 max-w-2xl leading-relaxed">
             Kelola jadwal perjalanan, rute harian, dan estimasi anggaranmu dalam satu tempat.
           </p>
         </div>
 
         <Button
           variant="primary"
-          size="md"
-          pill
-          leftIcon={<Plus size={16} strokeWidth={2.2} />}
+          size="lg"
+          leftIcon={<Plus size={18} strokeWidth={2.4} />}
           onClick={() => setIsCreateOpen(true)}
-          className="self-start sm:self-auto shrink-0"
+          className="self-start sm:self-auto shrink-0 !bg-paper !text-primary-700 hover:!bg-cream shadow-sm"
         >
           Buat Itinerary
         </Button>
@@ -259,10 +262,11 @@ export function TripsPage() {
                 key={trip.id}
                 padding="none"
                 hoverable
-                className="rounded-3xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col justify-between"
+                ribbon={VISIBILITY_RIBBONS[trip.visibility] ?? 'butter'}
+                className="rounded-[28px] overflow-hidden flex flex-col justify-between"
               >
                 <Link to={`/itinerary/${trip.id}`} className="block group">
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-surface-subtle relative">
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-field relative">
                     <img
                       src={trip.cover_image_url || DEFAULT_IMAGE_FALLBACK}
                       alt={trip.title}
@@ -271,15 +275,15 @@ export function TripsPage() {
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                       loading="lazy"
                     />
-                    <div className="absolute top-3 left-3">
+                    <div className="absolute top-3.5 left-3.5">
                       <Badge variant={vis.variant} className="shadow-xs backdrop-blur-xs">
                         {vis.label}
                       </Badge>
                     </div>
                   </div>
 
-                  <div className="p-5 pb-3.5 space-y-2">
-                    <h2 className="font-display text-base sm:text-lg font-semibold text-ink-900 line-clamp-1 group-hover:text-primary-700 transition-colors">
+                  <div className="p-6 pb-4 space-y-2.5">
+                    <h2 className="font-display text-lg sm:text-[19px] font-black text-ink-900 line-clamp-1 group-hover:text-primary-700 transition-colors">
                       {trip.title}
                     </h2>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
@@ -295,7 +299,7 @@ export function TripsPage() {
                       </span>
                     </div>
                     {editedDate && (
-                      <p className="text-xs text-ink-400 tabular-nums">
+                      <p className="text-xs text-ink-500 tabular-nums">
                         Diperbarui{' '}
                         {new Date(editedDate).toLocaleDateString('id-ID', {
                           day: 'numeric',
@@ -307,22 +311,22 @@ export function TripsPage() {
                   </div>
                 </Link>
 
-                <div className="px-5 py-3.5 border-t-2 border-ink-200 bg-surface-cream flex items-center justify-between gap-2">
+                <div className="px-6 py-4 border-t border-divider bg-field/65 flex items-center justify-between gap-2">
                   <Link
                     to={`/itinerary/${trip.id}`}
                     aria-label={`Buka itinerary ${trip.title}`}
-                    className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-pastel-sky hover:bg-primary-100 text-pastel-sky-ink text-xs font-ui-round font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-[12px] bg-pastel-sky hover:bg-primary-100 text-pastel-sky-ink text-xs font-display font-extrabold transition-colors"
                   >
                     <span>Buka</span>
                     <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
                   </Link>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     {trip.visibility !== 'private' && (
                       <button
                         type="button"
                         onClick={() => handleCopyShareLink(trip)}
-                        className="w-9 h-9 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-10 h-10 rounded-[12px] bg-paper crest-hairline hover:bg-field text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
                         title={`Bagikan tautan ${trip.title}`}
                         aria-label={`Bagikan tautan ${trip.title}`}
                       >
@@ -335,7 +339,7 @@ export function TripsPage() {
                         setTripToRename(trip)
                         setRenameTitle(trip.title)
                       }}
-                      className="w-9 h-9 rounded-full border-2 border-ink-200 hover:border-ink-300 bg-surface-card hover:bg-surface-subtle text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-10 h-10 rounded-[12px] bg-paper crest-hairline hover:bg-field text-ink-600 hover:text-ink-900 flex items-center justify-center transition-colors cursor-pointer"
                       title={`Ubah judul ${trip.title}`}
                       aria-label={`Ubah judul ${trip.title}`}
                     >
@@ -344,7 +348,7 @@ export function TripsPage() {
                     <button
                       type="button"
                       onClick={() => setTripToDelete(trip)}
-                      className="w-9 h-9 rounded-full border-2 border-ink-200 bg-surface-card hover:bg-pastel-blush hover:border-pastel-blush text-ink-500 hover:text-error flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-10 h-10 rounded-[12px] bg-paper crest-hairline hover:bg-pastel-blush text-ink-500 hover:text-error flex items-center justify-center transition-colors cursor-pointer"
                       title={`Hapus ${trip.title}`}
                       aria-label={`Hapus ${trip.title}`}
                     >
@@ -426,17 +430,17 @@ export function TripsPage() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setVisibility(opt.value)}
-                    className={`rounded-2xl border-2 p-3 text-left transition-all cursor-pointer ${
+                    className={`rounded-[18px] p-3.5 text-left transition-all cursor-pointer ${
                       selected
                         ? opt.activeClass
-                        : 'bg-surface-card border-ink-200 text-ink-700 hover:bg-surface-subtle hover:border-ink-300'
+                        : 'bg-field text-ink-700 hover:bg-surface-hover'
                     }`}
                   >
-                    <div className="flex items-center gap-1.5 text-xs font-ui-round font-semibold">
+                    <div className="flex items-center gap-1.5 text-xs font-display font-extrabold">
                       <Icon size={14} strokeWidth={1.9} aria-hidden="true" />
                       <span>{opt.title}</span>
                     </div>
-                    <p className="text-[11px] opacity-80 mt-1 leading-snug">{opt.description}</p>
+                    <p className="text-xs opacity-85 mt-1 leading-snug">{opt.description}</p>
                   </button>
                 )
               })}

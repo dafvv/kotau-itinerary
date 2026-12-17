@@ -39,7 +39,7 @@ export function KotaUMap({
 
   return (
     <div
-      className={`overflow-hidden bg-surface-subtle ${height === '100%' ? 'w-full h-full' : 'w-full rounded-3xl border-2 border-ink-200 shadow-sm'} ${className}`}
+      className={`overflow-hidden bg-field ${height === '100%' ? 'w-full h-full' : 'w-full rounded-[22px] crest-hairline shadow-sm'} ${className}`}
       style={height !== '100%' ? { height } : undefined}
     >
       <Suspense fallback={<MapSkeleton />}>
