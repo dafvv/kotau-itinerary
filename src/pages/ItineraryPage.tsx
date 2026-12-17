@@ -525,7 +525,7 @@ export function ItineraryPage() {
   return (
     <div className="relative w-full h-full flex pointer-events-none">
       {/* Left Workspace Panel (Desktop side panel / Mobile bottom sheet content) */}
-      <section className="pointer-events-auto w-full lg:w-[54vw] lg:max-w-[760px] h-full bg-surface-card lg:border-r-2 border-ink-200 flex flex-col shrink-0 z-20">
+      <section className="pointer-events-auto w-full lg:w-[54vw] lg:max-w-[760px] h-full bg-cream lg:border-r lg:border-divider flex flex-col shrink-0 z-20">
         <ItineraryBuilderTopBar
           title={itinerary.title}
           visibility={itinerary.visibility}
@@ -543,8 +543,8 @@ export function ItineraryPage() {
           onSave={() => saveMutation.mutate(itinerary)}
         />
 
-        {/* Workspace Pill Tabs */}
-        <div className="px-3.5 sm:px-5 py-2.5 border-b-2 border-ink-200 bg-surface-cream shrink-0">
+        {/* Workspace Tabs */}
+        <div className="px-4 sm:px-6 py-3 border-b border-divider bg-field/60 shrink-0">
           <Tabs
             variant="pill"
             ariaLabel="Bagian itinerary"
@@ -587,7 +587,7 @@ export function ItineraryPage() {
         {activeTab === 'budget' && <ItineraryBudgetSubPanel itinerary={itinerary} />}
 
         {activeTab === 'info' && (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-surface">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-cream">
             <Card tone="cream" padding="md" className="space-y-4">
               <Input
                 id="info-city"
@@ -621,7 +621,7 @@ export function ItineraryPage() {
                     markDirty()
                   }}
                   placeholder="Tulis catatan logistik, barang bawaan, atau ringkasan perjalanan..."
-                  className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 disabled:bg-surface-subtle disabled:opacity-60 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
+                  className="w-full rounded-[16px] bg-paper crest-hairline px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 disabled:bg-field disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-primary-600 transition-all resize-none"
                 />
               </div>
             </Card>

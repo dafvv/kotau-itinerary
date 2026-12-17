@@ -209,13 +209,13 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
           />
         )}
 
-        <div className="rounded-2xl bg-surface-cream border-2 border-ink-200 p-3.5 space-y-3">
+        <div className="rounded-[20px] bg-field p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <span className="text-xs font-ui-round font-semibold text-ink-800 block">
+              <span className="text-xs font-display font-bold text-ink-800 block">
                 Koordinat Lokasi
               </span>
-              <span className="text-[11px] font-mono tabular-nums text-ink-500">
+              <span className="text-xs font-mono tabular-nums text-ink-500">
                 {isLatValid && isLngValid
                   ? `${parsedLat.toFixed(5)}, ${parsedLng.toFixed(5)}`
                   : 'Koordinat belum valid'}
@@ -286,7 +286,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
               Unggah Foto
             </Button>
             {coverImageUrl && (
-              <div className="relative w-12 h-12 rounded-2xl overflow-hidden border-2 border-ink-200 shadow-xs">
+              <div className="relative w-12 h-12 rounded-[14px] overflow-hidden crest-hairline shadow-xs">
                 <img src={coverImageUrl} alt="Pratinjau" className="w-full h-full object-cover" />
                 <button
                   type="button"
@@ -314,7 +314,7 @@ export function AddCustomPOIModal({ isOpen, onClose, onCreated }: AddCustomPOIMo
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Daya tarik utama atau tips berkunjung..."
-            className="w-full rounded-2xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-4 focus:ring-primary-500/12 transition-all resize-none"
+            className="w-full rounded-[16px] bg-paper crest-hairline px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-primary-600 transition-all resize-none"
           />
         </div>
 

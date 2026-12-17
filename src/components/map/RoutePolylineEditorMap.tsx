@@ -131,7 +131,7 @@ export function RoutePolylineEditorMap({
   return (
     <div className="space-y-3">
       <div
-        className="relative w-full rounded-2xl overflow-hidden border-2 border-ink-200 bg-surface-subtle shadow-xs"
+        className="relative w-full rounded-[22px] overflow-hidden crest-hairline bg-field shadow-xs"
         style={{ height }}
       >
         <MapContainer
@@ -183,7 +183,7 @@ export function RoutePolylineEditorMap({
           })}
         </MapContainer>
 
-        <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[400] px-3 py-1 rounded-full bg-surface-card border-2 border-ink-200 shadow-xs text-[11px] font-ui-round font-medium text-ink-700">
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[400] px-3 py-1 rounded-[12px] bg-paper crest-hairline shadow-xs text-xs font-display font-bold text-ink-700">
           Klik peta untuk menambah halte • Geser pin untuk ubah posisi
         </div>
       </div>
@@ -209,7 +209,7 @@ export function RoutePolylineEditorMap({
         </div>
 
         {stops.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-ink-300 bg-surface-subtle p-4 text-center text-xs text-ink-500 flex items-center justify-center gap-2">
+          <div className="rounded-[20px] border border-dashed border-border-strong bg-field p-4 text-center text-xs text-ink-500 flex items-center justify-center gap-2">
             <MapPin size={14} strokeWidth={1.75} className="text-primary-600 shrink-0" />
             <span>Belum ada halte. Klik peta di atas minimal 2 titik untuk membentuk jalur.</span>
           </div>
@@ -220,7 +220,7 @@ export function RoutePolylineEditorMap({
               return (
                 <div
                   key={`${idx}-${stop.sequence}`}
-                  className="flex items-center gap-2 p-2.5 rounded-2xl bg-surface-subtle"
+                  className="flex items-center gap-2 p-2.5 rounded-[18px] bg-field"
                 >
                   <span className="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-ui-round font-semibold flex items-center justify-center shrink-0 tabular-nums">
                     {idx + 1}
@@ -230,9 +230,9 @@ export function RoutePolylineEditorMap({
                     value={stop.name}
                     onChange={(e) => handleRenameStop(idx, e.target.value)}
                     placeholder={`Nama Halte ${idx + 1}`}
-                    className="flex-1 h-8 rounded-xl bg-surface-card border-2 border-ink-200 hover:border-ink-300 px-2.5 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-500/15"
+                    className="flex-1 h-8.5 rounded-[12px] bg-paper crest-hairline px-2.5 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-primary-600"
                   />
-                  <span className="hidden sm:inline text-[11px] font-mono tabular-nums text-ink-500 shrink-0">
+                  <span className="hidden sm:inline text-xs font-mono tabular-nums text-ink-500 shrink-0">
                     {pt.lat.toFixed(4)}, {pt.lng.toFixed(4)}
                   </span>
                   <div className="flex items-center gap-0.5 shrink-0">
@@ -240,7 +240,7 @@ export function RoutePolylineEditorMap({
                       type="button"
                       disabled={idx === 0}
                       onClick={() => handleReorder(idx, 'up')}
-                      className="p-1 rounded-full text-ink-500 hover:text-ink-900 hover:bg-surface-hover disabled:opacity-30 cursor-pointer transition-colors"
+                      className="p-1.5 rounded-[10px] text-ink-500 hover:text-ink-900 hover:bg-surface-hover disabled:opacity-30 cursor-pointer transition-colors"
                       aria-label="Geser ke atas"
                     >
                       <ArrowUp size={13} strokeWidth={1.75} />
@@ -249,7 +249,7 @@ export function RoutePolylineEditorMap({
                       type="button"
                       disabled={idx === stops.length - 1}
                       onClick={() => handleReorder(idx, 'down')}
-                      className="p-1 rounded-full text-ink-500 hover:text-ink-900 hover:bg-surface-hover disabled:opacity-30 cursor-pointer transition-colors"
+                      className="p-1.5 rounded-[10px] text-ink-500 hover:text-ink-900 hover:bg-surface-hover disabled:opacity-30 cursor-pointer transition-colors"
                       aria-label="Geser ke bawah"
                     >
                       <ArrowDown size={13} strokeWidth={1.75} />
@@ -257,7 +257,7 @@ export function RoutePolylineEditorMap({
                     <button
                       type="button"
                       onClick={() => handleRemove(idx)}
-                      className="p-1 rounded-full text-ink-400 hover:text-error hover:bg-pastel-blush cursor-pointer transition-colors"
+                      className="p-1.5 rounded-[10px] text-ink-400 hover:text-error hover:bg-pastel-blush cursor-pointer transition-colors"
                       aria-label="Hapus halte"
                     >
                       <Trash2 size={13} strokeWidth={1.75} />
